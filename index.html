@@ -1,10 +1,19 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="dark" data-accent="smart">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>mind-os</title>
-<meta name="description" content="Минималистичный орбитальный граф знаний и проектов в духе Obsidian.">
+<meta name="description" content="Минималистичный 3D/2D орбитальный граф знаний и проектов в духе Obsidian.">
+<meta name="theme-color" content="#030304" id="metaTheme">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="mind-os">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -13,8 +22,8 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #030304;
-  --bg-center: #0C0C0E;
-  --glass: rgba(11, 11, 13, 0.84);
+  --bg-center: #0C0C0F;
+  --glass: rgba(11, 11, 13, 0.82);
   --glass-strong: rgba(14, 14, 17, 0.94);
   --surface: #101012;
   --surface-2: #17171A;
@@ -23,11 +32,11 @@
   --border-strong: rgba(255, 255, 255, 0.22);
   --ink: #F5F5F7;
   --ink-2: #A1A1AA;
-  --ink-3: #63636B;
+  --ink-3: #6B6B75;
   --inv-bg: #F5F5F7;
   --inv-ink: #060608;
 
-  /* Surgical semantic accents (restrained, refined) */
+  /* Surgical semantic accents */
   --c-work: #FF6224;
   --c-work-rgb: 255, 98, 36;
   --c-done: #2EC492;
@@ -49,7 +58,7 @@
   --border-strong: rgba(10, 10, 12, 0.24);
   --ink: #0A0A0C;
   --ink-2: #52525B;
-  --ink-3: #8E8E98;
+  --ink-3: #858590;
   --inv-bg: #0A0A0C;
   --inv-ink: #FFFFFF;
 
@@ -99,6 +108,13 @@ button {
   outline-offset: 2px;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .mono {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -111,24 +127,29 @@ button {
   height: 100vh;
   display: block;
   touch-action: none;
+  cursor: grab;
+}
+
+#cv.dragging {
+  cursor: grabbing;
 }
 
 /* Floating Minimal HUD */
 .hud-tl {
   position: fixed;
-  top: 16px;
-  left: 18px;
+  top: max(14px, env(safe-area-inset-top));
+  left: 16px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   z-index: 20;
   transition: opacity 220ms ease;
 }
 
 .hud-tr {
   position: fixed;
-  top: 16px;
-  right: 18px;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -138,8 +159,8 @@ button {
 
 .hud-bl {
   position: fixed;
-  left: 18px;
-  bottom: 16px;
+  left: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
   align-items: center;
@@ -150,8 +171,8 @@ button {
 
 .hud-br {
   position: fixed;
-  right: 18px;
-  bottom: 16px;
+  right: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
   align-items: center;
@@ -176,7 +197,90 @@ body.focus-mode .hint-text {
   opacity: 0;
 }
 
-/* Brand Whisper */
+/* Safe Demo Floating Banner */
+.demo-bar {
+  position: fixed;
+  top: max(54px, calc(env(safe-area-inset-top) + 42px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 4px 4px 13px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.drawer-open .demo-bar {
+  transform: translateX(calc(-50% - 198px));
+}
+
+@media (max-width: 820px) {
+  body.drawer-open .demo-bar { transform: translateX(-50%); }
+}
+
+.demo-bar[hidden] {
+  display: none;
+}
+
+/* Empty Vault Centered Prompt */
+.empty-overlay {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 15;
+  padding: 24px;
+}
+
+.empty-overlay[hidden] {
+  display: none;
+}
+
+.empty-card {
+  pointer-events: auto;
+  max-width: 340px;
+  text-align: center;
+  margin-top: 155px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.empty-card h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.empty-card p {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.empty-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Brand & Pills */
 .brand-pill {
   display: inline-flex;
   align-items: center;
@@ -202,12 +306,11 @@ body.focus-mode .hint-text {
   box-shadow: 0 0 8px var(--ink);
 }
 
-/* Sleek Monochrome Pills (echoing reference top-right HUD) */
 .pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   height: 30px;
   padding: 0 11px;
   border-radius: 999px;
@@ -220,6 +323,10 @@ body.focus-mode .hint-text {
   font-weight: 500;
   white-space: nowrap;
   transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.pill[hidden] {
+  display: none;
 }
 
 .pill:hover {
@@ -246,6 +353,12 @@ body.focus-mode .hint-text {
   opacity: 0.88;
 }
 
+.pill-sm {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
 .pill-badge {
   font-family: "JetBrains Mono", monospace;
   font-size: 10.5px;
@@ -260,7 +373,7 @@ body.focus-mode .hint-text {
 .telemetry {
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--ink-3);
 }
 
@@ -268,16 +381,19 @@ body.focus-mode .hint-text {
   font-family: "JetBrains Mono", monospace;
   font-size: 10.5px;
   color: var(--ink-3);
-  margin-right: 6px;
-}
-
-@media (max-width: 760px) {
-  .hint-text, .hide-sm { display: none; }
+  margin-right: 4px;
 }
 
 @media (max-width: 1120px) {
   body.drawer-open .hint-text,
   body.drawer-open #searchTrigger span { display: none; }
+}
+
+@media (max-width: 720px) {
+  .hint-text, .hide-sm { display: none; }
+  .pill { height: 34px; padding: 0 10px; font-size: 12px; }
+  .brand-pill { height: 34px; }
+  .hud-tr { gap: 5px; }
 }
 
 /* Status Dots */
@@ -323,9 +439,11 @@ body.focus-mode .hint-text {
 /* Customize Popover */
 .popover {
   position: fixed;
-  top: 54px;
-  right: 18px;
-  width: 268px;
+  top: max(52px, calc(env(safe-area-inset-top) + 40px));
+  right: 16px;
+  width: 274px;
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
   background: var(--glass-strong);
   border: 1px solid var(--border-strong);
   border-radius: 12px;
@@ -333,7 +451,7 @@ body.focus-mode .hint-text {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-  z-index: 40;
+  z-index: 45;
   display: none;
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -352,15 +470,15 @@ body.drawer-open .popover {
 
 .pop-title {
   font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
-  margin: 0 0 10px;
+  margin: 0 0 9px;
 }
 
 .pop-group {
-  margin-bottom: 12px;
+  margin-bottom: 11px;
 }
 
 .pop-row {
@@ -368,9 +486,9 @@ body.drawer-open .popover {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--ink-2);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .seg-2 {
@@ -434,7 +552,7 @@ body.drawer-open .popover {
   background: var(--c-danger-soft);
 }
 
-/* Floating Slide-Over Glass Drawer */
+/* Floating Slide-Over Drawer (Desktop) + Bottom Sheet (Mobile) */
 aside.drawer {
   position: fixed;
   top: 0;
@@ -459,8 +577,42 @@ body.drawer-open aside.drawer {
   box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35);
 }
 
+.sheet-handle {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  aside.drawer {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    max-height: 68dvh;
+    border-left: 0;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: translateY(104%);
+  }
+  body.drawer-open aside.drawer {
+    transform: translateY(0);
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.42);
+  }
+  .sheet-handle {
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    margin: 8px auto 0;
+    flex: none;
+  }
+}
+
 .drawer-top {
-  height: 52px;
+  height: 50px;
   flex: none;
   display: flex;
   align-items: center;
@@ -493,8 +645,8 @@ body.drawer-open aside.drawer {
 }
 
 .icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 6px;
   display: grid;
   place-items: center;
@@ -511,7 +663,7 @@ body.drawer-open aside.drawer {
 .drawer-body {
   flex: 1;
   overflow-y: auto;
-  padding: 18px 20px 24px;
+  padding: 16px 18px 24px;
   min-height: 0;
 }
 
@@ -557,7 +709,7 @@ body.drawer-open aside.drawer {
   font-weight: 600;
   letter-spacing: -0.025em;
   color: var(--ink);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .title-input:hover { border-bottom-color: var(--border); }
@@ -573,7 +725,7 @@ body.drawer-open aside.drawer {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
-  margin: 15px 0 6px;
+  margin: 14px 0 6px;
 }
 
 .status-seg {
@@ -626,7 +778,7 @@ body.drawer-open aside.drawer {
   padding: 7px 0;
   background: transparent;
   border: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.45;
   color: var(--ink);
   resize: none;
@@ -637,13 +789,13 @@ body.drawer-open aside.drawer {
 
 .notes-area {
   width: 100%;
-  min-height: 170px;
+  min-height: 165px;
   resize: vertical;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 7px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.6;
   color: var(--ink);
 }
@@ -696,15 +848,15 @@ body.drawer-open aside.drawer {
 
 .chip-ghost:hover { color: var(--ink); }
 
-/* Node Directory & Search */
+/* Directory & Search */
 .search-input {
   width: 100%;
-  height: 34px;
+  height: 36px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 7px;
   padding: 0 11px;
-  font-size: 13px;
+  font-size: 13.5px;
   margin-bottom: 10px;
 }
 
@@ -773,7 +925,7 @@ body.drawer-open aside.drawer {
   flex: none;
 }
 
-/* Inbox inside Drawer */
+/* Inbox */
 .inbox-form {
   display: flex;
   gap: 6px;
@@ -782,12 +934,12 @@ body.drawer-open aside.drawer {
 
 .inbox-input {
   flex: 1;
-  height: 34px;
+  height: 36px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 7px;
   padding: 0 10px;
-  font-size: 13px;
+  font-size: 13.5px;
 }
 
 .inbox-input:focus {
@@ -831,14 +983,14 @@ body.drawer-open aside.drawer {
   display: none;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 15vh;
+  padding-top: 14vh;
 }
 
 .cmd-backdrop.open { display: flex; }
 
 .cmd-box {
   width: 460px;
-  max-width: calc(100vw - 32px);
+  max-width: calc(100vw - 28px);
   background: var(--glass-strong);
   border: 1px solid var(--border-strong);
   border-radius: 12px;
@@ -877,9 +1029,7 @@ body.drawer-open aside.drawer {
   text-align: left;
 }
 
-.cmd-item:hover {
-  background: var(--surface-hover);
-}
+.cmd-item:hover { background: var(--surface-hover); }
 
 .cmd-item .sub {
   margin-left: auto;
@@ -891,8 +1041,8 @@ body.drawer-open aside.drawer {
 /* Toast */
 .toast {
   position: fixed;
-  left: 18px;
-  bottom: 44px;
+  left: 16px;
+  bottom: max(46px, calc(env(safe-area-inset-bottom) + 38px));
   transform: translateY(8px);
   background: var(--inv-bg);
   color: var(--inv-ink);
@@ -918,7 +1068,7 @@ body.drawer-open aside.drawer {
 
 <!-- Top-Left Minimal Brand & Search -->
 <div class="hud-tl">
-  <button class="brand-pill" id="openListBtn" title="Открыть все узлы">
+  <button class="brand-pill" id="openListBtn" title="Все узлы">
     <span class="brand-dot"></span>
     <span>mind-os</span>
   </button>
@@ -931,20 +1081,47 @@ body.drawer-open aside.drawer {
   </button>
 </div>
 
-<!-- Top-Right Floating Pill Controls (matching reference aesthetic) -->
+<!-- Top-Right Floating Pill Controls -->
 <div class="hud-tr">
-  <button class="pill" id="resetViewBtn" title="Сбросить масштаб и центр (R)">Сброс</button>
-  <button class="pill" id="focusBtn" title="Режим фокуса (F)">Фокус <span class="mono" style="opacity:.6">F</span></button>
-  <button class="pill" id="inboxToggleBtn" title="Входящие мысли">
+  <button class="pill" id="installBtn" hidden title="Установить mind-os как приложение">Установить</button>
+  <button class="pill hide-sm" id="resetViewBtn" title="Сбросить вид (R)">Сброс</button>
+  <button class="pill hide-sm" id="focusBtn" title="Фокус на узле (F)">Фокус <span class="mono" style="opacity:.6">F</span></button>
+  <button class="pill" id="inboxToggleBtn" title="Входящие">
     Входящие <span class="pill-badge" id="inboxBadge">0</span>
   </button>
   <button class="pill" id="customizeBtn" aria-expanded="false">Вид</button>
-  <button class="pill pill-primary" id="addBtn" title="Создать новый узел (N)">+ Узел</button>
+  <button class="pill pill-primary" id="addBtn" title="Создать узел (N)">+ Узел</button>
+</div>
+
+<!-- Safe Non-Destructive Demo Banner -->
+<div class="demo-bar" id="demoBar" hidden>
+  <span id="demoText">Демо-пространство</span>
+  <button class="pill pill-primary pill-sm" id="exitDemoBtn">Начать своё</button>
+</div>
+
+<!-- Clean Empty Vault Prompt -->
+<div class="empty-overlay" id="emptyOverlay" hidden>
+  <div class="empty-card">
+    <h2>Чистое пространство</h2>
+    <p>Создай первый узел — он станет орбитой. Каждая строка заметки превратится в звезду, а <span class="mono">[[ссылки]]</span> протянут связи.</p>
+    <div class="empty-actions">
+      <button class="pill pill-primary" id="emptyAddBtn">+ Создать узел</button>
+      <button class="pill" id="emptyDemoBtn">Показать демо</button>
+    </div>
+  </div>
 </div>
 
 <!-- Customize Popover -->
 <div class="popover" id="customizePop">
   <div class="pop-title">Отображение</div>
+
+  <div class="pop-group">
+    <div class="pop-row"><span>Проекция</span></div>
+    <div class="seg-2" id="dimSeg">
+      <button class="seg-btn active" data-dim-val="3d">3D космос</button>
+      <button class="seg-btn" data-dim-val="2d">2D карта</button>
+    </div>
+  </div>
 
   <div class="pop-group">
     <div class="pop-row"><span>Тема</span></div>
@@ -965,46 +1142,47 @@ body.drawer-open aside.drawer {
   <div class="pop-group">
     <div class="pop-row">
       <span>Паутина связей</span>
-      <span class="mono" id="webVal" style="font-size:11px">65%</span>
+      <span class="mono" id="webVal" style="font-size:11px">68%</span>
     </div>
-    <input class="slider" id="webSlider" type="range" min="15" max="100" value="65">
+    <input class="slider" id="webSlider" type="range" min="15" max="100" value="68">
   </div>
 
   <div class="pop-group">
     <div class="pop-row">
-      <span>Свечение ядра</span>
-      <span class="mono" id="glowVal" style="font-size:11px">80%</span>
+      <span>Свечение</span>
+      <span class="mono" id="glowVal" style="font-size:11px">85%</span>
     </div>
-    <input class="slider" id="glowSlider" type="range" min="20" max="120" value="80">
+    <input class="slider" id="glowSlider" type="range" min="25" max="125" value="85">
   </div>
 
   <div class="pop-div"></div>
   <div class="pop-title">Хранилище</div>
 
+  <button class="pop-action" id="toggleDemoAction"><span id="toggleDemoLabel">Показать демо</span><span class="mono">demo</span></button>
   <button class="pop-action" id="expJson"><span>Экспорт JSON</span><span class="mono">.json</span></button>
   <button class="pop-action" id="impJson"><span>Импорт JSON</span><span class="mono">↑</span></button>
   <button class="pop-action" id="expMdAll"><span>Экспорт сводки</span><span class="mono">.md</span></button>
-  <button class="pop-action" id="loadDemoBtn"><span>Сбросить к примеру</span><span class="mono">demo</span></button>
-  <button class="pop-action danger" id="clearAllBtn"><span>Очистить всё</span><span class="mono">×</span></button>
+  <button class="pop-action danger" id="clearAllBtn"><span>Очистить своё</span><span class="mono">×</span></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
 </div>
 
 <!-- Bottom-Left Whisper Telemetry -->
 <div class="hud-bl">
-  <span class="telemetry" id="telemetry">0 узлов · 0 связей · 0 входящих</span>
+  <span class="telemetry" id="telemetry"></span>
 </div>
 
 <!-- Bottom-Right Motion & Hint -->
 <div class="hud-br">
-  <span class="hint-text">колёсико — зум · драг — обзор</span>
+  <span class="hint-text" id="hintText">тяни — вращать 3D · Shift/ПКМ — сдвиг · колесо — зум</span>
   <button class="pill" id="motionBtn" title="Пауза / Движение (Пробел)" style="height:26px;padding:0 10px;font-size:11px;">
     <span id="motionIcon">❚❚</span>
     <span id="motionLabel">Пауза</span>
   </button>
 </div>
 
-<!-- Floating Slide-Over Inspector / Directory / Inbox Drawer -->
+<!-- Floating Slide-Over Inspector / Mobile Bottom Sheet -->
 <aside class="drawer" id="drawer" aria-label="Панель mind-os">
+  <div class="sheet-handle" aria-hidden="true"></div>
   <div class="drawer-top">
     <div class="drawer-tabs">
       <button class="drawer-tab active" data-tab="node">Узел</button>
@@ -1037,85 +1215,113 @@ body.drawer-open aside.drawer {
   const PREFS_KEY = 'mind-os.prefs';
 
   const STATUSES = {
-    work:  { label: 'В работе', dot: 'dot-work'  },
-    idea:  { label: 'Идея',     dot: 'dot-idea'  },
-    pause: { label: 'Пауза',    dot: 'dot-pause' },
-    done:  { label: 'Готово',   dot: 'dot-done'  }
+    work:  { label: 'В работе', dot: 'dot-work',  spd: 0.000095, br: 1.00 },
+    idea:  { label: 'Идея',     dot: 'dot-idea',  spd: 0.000055, br: 0.78 },
+    pause: { label: 'Пауза',    dot: 'dot-pause', spd: 0.000020, br: 0.50 },
+    done:  { label: 'Готово',   dot: 'dot-done',  spd: 0.000014, br: 0.62 }
   };
 
   const uid = () => Math.random().toString(36).slice(2, 9);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+  const pl = (n, forms) => `${n} ${forms[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2]}`;
 
-  // Rich, realistic initial constellation (editable or clearable in 1 click)
-  function createStarterVault() {
-    const mk = (name, status, ring, ph, next, notes) => ({
-      id: uid(), name, status, ring, ph, next, notes
-    });
-    const nodes = [
-      mk('Фокус', 'work', 0.28, -0.35,
-        'Закрыть 2 главных приоритета этой недели',
-        '- Глубокая работа утром 90 минут\n- Ежедневный пересмотр [[Цели]]\n- Зафиксировать ключевые [[Решения]]\n- Убрать лишний шум из [[Входящие]]\nСвязано с [[mind-os]] и [[Система]].'
-      ),
-      mk('mind-os', 'work', 0.34, 1.85,
-        'Выстроить ритуал заметок и связей',
-        '- Атомарные заметки через [[Zettelkasten]]\n- Граф связей и обратные ссылки\n- Минималистичная [[Дизайн-система]]\n- Еженедельный обзор [[Решения]]\n- Чистые шаблоны [[How-to]]'
-      ),
-      mk('Цели', 'work', 0.52, -1.62,
-        'Свести квартальные цели к трём измеримым вехам',
-        '- Запуск личного продукта\n- Системный рост в [[Английский]]\n- Ритм чтения из [[Библиотека]]\n- Синхронизация с [[Фокус]] и [[Решения]]'
-      ),
-      mk('Решения', 'done', 0.56, 0.38,
-        'Вести лог важных развилок и гипотез',
-        '- Принцип обратимых и необратимых решений\n- Критерии выбора проектов для [[Фокус]]\n- Итоги спринтов и ретроспектива [[Дневник]]\n- Опора на [[Принципы]]'
-      ),
-      mk('Дизайн-система', 'work', 0.62, -2.52,
-        'Отшлифовать монохромную типографику и сетку',
-        '- Чистый чёрно-белый контраст\n- Цвет только как смысловой статус\n- Стекло, тонкие линии и воздух\n- Основа для [[mind-os]] и [[Референсы]]'
-      ),
-      mk('Zettelkasten', 'done', 0.66, 2.75,
-        'Поддерживать плотность полезных связей',
-        '- Одна заметка — одна чистая идея\n- Связывать с [[Библиотека]] и [[Принципы]]\n- Перерабатывать сырые мысли из [[Дневник]]\n- База знаний для [[mind-os]]'
-      ),
-      mk('How-to', 'idea', 0.78, 1.32,
-        'Собрать короткие чек-листы повторяемых задач',
-        '- Деплой и публикация GitHub Pages\n- Настройка рабочего окружения\n- Шаблон разбора книги для [[Библиотека]]\n- Быстрые паттерны для [[Система]]'
-      ),
-      mk('Референсы', 'idea', 0.80, 3.05,
-        'Пополнять коллекцию сильных визуальных решений',
-        '- Швейцарская графика и Дитер Рамс\n- Астрономические карты и созвездия\n- Типографика для [[Дизайн-система]]\n- Примеры из [[Библиотека]]'
-      ),
-      mk('Библиотека', 'pause', 0.86, -0.92,
-        'Выписать главные тезисы текущей книги',
-        '- Выжимки вместо длинных конспектов\n- Цитаты с привязкой к [[Zettelkasten]]\n- Идеи для [[Принципы]] и [[Цели]]\n- Список книг на год'
-      ),
-      mk('Дневник', 'idea', 0.44, 0.96,
-        'Короткая запись вечером: что сдвинулось за день',
-        '- 3 факта дня без воды\n- Одна мысль в [[Zettelkasten]]\n- Проверка энергии и [[Фокус]]\n- Разбор [[Решения]]'
-      ),
-      mk('Принципы', 'done', 0.72, -2.02,
-        'Перечитывать раз в месяц перед планированием',
-        '- Меньше систем — больше ясности\n- Сначала структура, потом детали\n- Опора для [[Решения]] и [[Цели]]\n- Связь с [[Система]]'
-      ),
-      mk('Английский', 'pause', 0.90, -3.55,
-        '20 минут чтения технических эссе каждый день',
-        '- Активный словарь из статей\n- Краткий пересказ в [[Дневник]]\n- Связано с [[Цели]] и [[Библиотека]]'
-      ),
-      mk('Система', 'idea', 0.46, -2.95,
-        'Упростить еженедельный обзор до 15 минут',
-        '- Разбор входящих до нуля\n- Ревизия активных узлов в [[Фокус]]\n- Архив завершённого в [[mind-os]]\n- Опора на [[Принципы]]'
-      )
-    ];
+  // Deterministic PRNG for stable 3D orbit planes & star clouds
+  function rng(seed) {
+    let h = 2166136261;
+    for (let i = 0; i < seed.length; i++) {
+      h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+    }
+    return () => {
+      h = Math.imul(h ^ (h >>> 15), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    };
+  }
 
+  // 3D Matrix Math
+  const mul3 = (A, B) => {
+    const C = new Array(9);
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
+      }
+    }
+    return C;
+  };
+  const ap3 = (M, v) => [
+    M[0] * v[0] + M[1] * v[1] + M[2] * v[2],
+    M[3] * v[0] + M[4] * v[1] + M[5] * v[2],
+    M[6] * v[0] + M[7] * v[1] + M[8] * v[2]
+  ];
+  const Rx = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, -s, 0, s, c]; };
+  const Ry = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
+  const I3 = () => [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const V3_DEFAULT = () => mul3(Rx(-0.44), Ry(0.28));
+
+  // Universal, clean, non-personal Demo Constellation
+  function createDemoState() {
+    const mk = (id, name, status, ph, next, notes) => ({ id, name, status, ph, next, notes });
     return {
+      demo: true,
       sel: null,
-      nodes,
+      nodes: [
+        mk('d-focus', 'Фокус', 'work', -0.4,
+          'Завершить 2 главных приоритета этой недели',
+          'Утренний слот глубокой работы 90 минут\nСверить план с [[Цели]]\nЗафиксировать ключевые [[Решения]]\nУбрать лишнее из [[Система]]\nКороткий итог дня в [[Дневник]]'
+        ),
+        mk('d-core', 'База знаний', 'work', 1.85,
+          'Связать новые конспекты с ключевыми темами',
+          'Атомарные заметки в стиле [[Zettelkasten]]\nГраф связей и обратные ссылки\nМинималистичные шаблоны в [[Чек-листы]]\nОбщая структура для [[Система]]\nВизуальный стиль из [[Дизайн]]'
+        ),
+        mk('d-goals', 'Цели', 'work', -1.65,
+          'Свести квартал к трём измеримым ориентирам',
+          'Запуск основного проекта\nРегулярное чтение из [[Библиотека]]\nЕженедельная проверка [[Фокус]]\nСверка с [[Принципы]] и [[Решения]]'
+        ),
+        mk('d-decisions', 'Решения', 'done', 0.42,
+          'Вести журнал развилок и гипотез',
+          'Обратимые и необратимые решения\nКритерии отбора задач для [[Фокус]]\nРазбор результатов в [[Дневник]]\nОпора на [[Принципы]]'
+        ),
+        mk('d-design', 'Дизайн', 'work', -2.45,
+          'Собрать чистую чёрно-белую типографику',
+          'Строгий монохром без визуального шума\nЦвет только как смысловой сигнал статуса\nПространство, линии и ритм\nПримеры из [[Референсы]] для [[База знаний]]'
+        ),
+        mk('d-zk', 'Zettelkasten', 'done', 2.75,
+          'Одна заметка — одна законченная мысль',
+          'Связывать новые идеи с [[Библиотека]]\nПерерабатывать черновики из [[Дневник]]\nВыстраивать фундамент [[Принципы]]\nЯдро для [[База знаний]]'
+        ),
+        mk('d-howto', 'Чек-листы', 'idea', 1.25,
+          'Описать повторяемые рабочие процессы',
+          'Еженедельный обзор за 15 минут\nРазбор книги для [[Библиотека]]\nЗапуск нового проекта в [[Система]]\nПубликация и резервное копирование'
+        ),
+        mk('d-refs', 'Референсы', 'idea', 3.02,
+          'Пополнять подборку сильных примеров',
+          'Швейцарская графика и минимализм\nАстрономические карты и созвездия\nКомпозиция для [[Дизайн]]\nЗаметки по книгам из [[Библиотека]]'
+        ),
+        mk('d-lib', 'Библиотека', 'pause', -0.95,
+          'Выписать 5 главных тезисов текущей книги',
+          'Короткие выжимки вместо пересказа\nЦитаты с привязкой к [[Zettelkasten]]\nМысли для [[Принципы]] и [[Цели]]\nСписок чтения на сезон'
+        ),
+        mk('d-journal', 'Дневник', 'idea', 0.98,
+          'Три коротких факта вечера без воды',
+          'Что реально сдвинулось сегодня\nОдна новая мысль в [[Zettelkasten]]\nПроверка ритма и [[Фокус]]\nВыводы для [[Решения]]'
+        ),
+        mk('d-princ', 'Принципы', 'done', -2.02,
+          'Перечитывать перед новым циклом планирования',
+          'Меньше инструментов — больше ясности\nСначала главное, потом детали\nКритерии выбора для [[Решения]] и [[Цели]]\nОснова [[Система]]'
+        ),
+        mk('d-sys', 'Система', 'idea', -2.95,
+          'Упростить еженедельный обзор до 10 минут',
+          'Разбор входящих до нуля\nРевизия активных узлов в [[Фокус]]\nАрхив завершённого в [[База знаний]]\nСверка с [[Принципы]] и [[Чек-листы]]'
+        )
+      ],
       inbox: [
-        { id: uid(), t: 'Сделать шаблон еженедельного ревью' },
-        { id: uid(), t: 'Идея: режим чтения длинных заметок без отвлечений' },
-        { id: uid(), t: 'Связать конспекты книг с личными принципами' },
-        { id: uid(), t: 'Разобрать старые закладки и оставить 10 лучших' }
+        { id: 'di-1', t: 'Собрать шаблон еженедельного обзора' },
+        { id: 'di-2', t: 'Зафиксировать 3 главные идеи недели' },
+        { id: 'di-3', t: 'Разобрать закладки и оставить лучшие' },
+        { id: 'di-4', t: 'Связать конспекты книг с целями' }
       ]
     };
   }
@@ -1125,14 +1331,15 @@ body.drawer-open aside.drawer {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
       return {
+        dim: p.dim === '2d' ? '2d' : '3d',
         theme: p.theme === 'light' ? 'light' : 'dark',
         accent: p.accent === 'mono' ? 'mono' : 'smart',
-        web: typeof p.web === 'number' ? p.web : 65,
-        glow: typeof p.glow === 'number' ? p.glow : 80,
+        web: typeof p.web === 'number' ? p.web : 68,
+        glow: typeof p.glow === 'number' ? p.glow : 85,
         paused: Boolean(p.paused)
       };
     } catch {
-      return { theme: 'dark', accent: 'smart', web: 65, glow: 80, paused: false };
+      return { dim: '3d', theme: 'dark', accent: 'smart', web: 68, glow: 85, paused: false };
     }
   })();
 
@@ -1140,32 +1347,61 @@ body.drawer-open aside.drawer {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch {}
   }
 
-  // State
-  let S = (() => {
+  // Real Vault Loading (strictly local to each user's browser; never mixes with demo!)
+  function loadRealVault() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.nodes)) return parsed;
+        if (parsed && Array.isArray(parsed.nodes)) {
+          return { demo: false, sel: null, nodes: parsed.nodes, inbox: Array.isArray(parsed.inbox) ? parsed.inbox : [] };
+        }
       }
-      const old = localStorage.getItem(LEGACY_KEY);
-      if (old) {
-        const parsed = JSON.parse(old);
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
         if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
-          return { sel: null, nodes: parsed.nodes, inbox: parsed.inbox || [] };
+          return { demo: false, sel: null, nodes: parsed.nodes, inbox: Array.isArray(parsed.inbox) ? parsed.inbox : [] };
         }
       }
     } catch {}
-    return createStarterVault();
-  })();
-
-  function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {}
+    return null;
   }
 
-  // Color tokens (declared BEFORE applyPrefs!)
+  let realBackup = loadRealVault();
+  let S = realBackup ? realBackup : createDemoState();
+
+  function save() {
+    if (S.demo) return;
+    realBackup = S;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        nodes: S.nodes,
+        inbox: S.inbox
+      }));
+    } catch {}
+  }
+
+  // Tokens & Cached Glow Sprites (declared BEFORE applyPrefs!)
   let TOK = {};
-  function readTokens() {
+  let SPR = {};
+
+  function makeGlowSprite(px, rgb, coreRgb, hard, softAlpha = 0.22) {
+    const c = document.createElement('canvas');
+    c.width = c.height = px;
+    const g = c.getContext('2d');
+    const h = px / 2;
+    const gr = g.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, `rgba(${coreRgb},1)`);
+    gr.addColorStop(hard, `rgba(${rgb},0.82)`);
+    gr.addColorStop(Math.min(0.65, hard * 2.5), `rgba(${rgb},${softAlpha})`);
+    gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, px, px);
+    return c;
+  }
+
+  function rebuildTokensAndSprites() {
     const dark = PREFS.theme === 'dark';
     const mono = PREFS.accent === 'mono';
     TOK = {
@@ -1176,17 +1412,270 @@ body.drawer-open aside.drawer {
       rgb: dark ? '255,255,255' : '12,12,14',
       ink: dark ? '#F5F5F7' : '#0A0A0C',
       ink2: dark ? '#A1A1AA' : '#52525B',
-      ink3: dark ? '#63636B' : '#8E8E98',
+      ink3: dark ? '#6B6B75' : '#858590',
       workRgb: mono ? (dark ? '255,255,255' : '12,12,14') : (dark ? '255,98,36' : '217,72,15'),
       doneRgb: mono ? (dark ? '195,195,205' : '70,70,78') : (dark ? '46,196,146' : '14,138,98'),
-      pauseRgb: dark ? '130,130,142' : '125,125,136'
+      pauseRgb: dark ? '138,138,150' : '120,120,132'
     };
+
+    document.getElementById('metaTheme').setAttribute('content', TOK.bg);
+
+    if (dark) {
+      SPR = {
+        sun:   makeGlowSprite(256, '255,255,255', '255,255,255', 0.08, 0.16),
+        star:  makeGlowSprite(64,  '255,255,255', '255,255,255', 0.08, 0.16),
+        work:  makeGlowSprite(64,  TOK.workRgb,   '255,255,255', 0.11, 0.24),
+        done:  makeGlowSprite(64,  TOK.doneRgb,   '255,255,255', 0.10, 0.20),
+        pause: makeGlowSprite(64,  TOK.pauseRgb,  '210,210,220', 0.08, 0.14)
+      };
+    } else {
+      SPR = {
+        sun:   makeGlowSprite(256, '12,12,14',    '12,12,14',    0.09, 0.08),
+        star:  makeGlowSprite(64,  '12,12,14',    '12,12,14',    0.11, 0.12),
+        work:  makeGlowSprite(64,  TOK.workRgb,   TOK.workRgb,   0.13, 0.18),
+        done:  makeGlowSprite(64,  TOK.doneRgb,   TOK.doneRgb,   0.12, 0.16),
+        pause: makeGlowSprite(64,  TOK.pauseRgb,  TOK.pauseRgb,  0.10, 0.10)
+      };
+    }
+  }
+
+  // UI State
+  let drawerOpen = false;
+  let drawerTab = 'node';
+  let listFilter = 'all';
+  let listQuery = '';
+  let focusMode = false;
+  let hoveredId = null;
+  let dirty = true;
+  let reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Toast
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // Parsing Helpers
+  const cur = () => S.nodes.find(n => n.id === S.sel) || null;
+  const byName = name => {
+    const clean = name.trim().toLowerCase();
+    return S.nodes.find(n => n.name.trim().toLowerCase() === clean) || null;
+  };
+  const noteLines = node => (node.notes || '')
+    .split('\n')
+    .map(l => l.replace(/^[-*•#]+\s*/, '').trim())
+    .filter(Boolean);
+
+  function rawLinkNames(text) {
+    const res = [], seen = new Set();
+    for (const m of (text || '').matchAll(/\[\[([^\]]+)\]\]/g)) {
+      const n = m[1].trim();
+      const k = n.toLowerCase();
+      if (n && !seen.has(k)) { seen.add(k); res.push(n); }
+    }
+    return res;
+  }
+
+  function resolvedLinks(node) {
+    return rawLinkNames(node.notes).map(byName).filter(t => t && t.id !== node.id);
+  }
+
+  function unresolvedLinkNames(node) {
+    return rawLinkNames(node.notes).filter(name => !byName(name));
+  }
+
+  function backlinks(node) {
+    return S.nodes.filter(o => o.id !== node.id && resolvedLinks(o).some(t => t.id === node.id));
+  }
+
+  // Graph Topology Builder (rebuilt only when nodes/notes/inbox change)
+  let G = { hubs: [], stars: [], comets: [], localEdges: [], linkEdges: [], Rmax: 300 };
+
+  function buildGraph() {
+    dirty = false;
+    const hubs = [];
+    const stars = [];
+    const localEdges = [];
+    const linkEdges = [];
+    const n = S.nodes.length;
+
+    S.nodes.forEach((node, i) => {
+      const r = rng(node.id);
+      const st = STATUSES[node.status] || STATUSES.idea;
+      // Active nodes naturally sit closer to the radiant core; others spread smoothly outward
+      const ringBias = node.status === 'work' ? 0.24 + (i % 4) * 0.14 :
+                       node.status === 'pause' ? 0.72 + (i % 3) * 0.09 :
+                       0.32 + ((i + 0.5) / Math.max(n, 1)) * 0.62;
+      const R = 105 + ringBias * 245;
+      // 3D inclined orbital plane matrix (evenly distributed in azimuth via golden angle)
+      const tilt = ((i % 2 === 0 ? 1 : -1) * (0.22 + r() * 0.62));
+      const M3 = mul3(Ry(i * 2.39996 + r() * 0.35), Rx(tilt));
+      const H = {
+        node,
+        R,
+        M3,
+        ph: typeof node.ph === 'number' ? node.ph : r() * Math.PI * 2,
+        sp: st.spd,
+        br: st.br,
+        w: [0, 0, 0],
+        s: [0, 0, 1],
+        lineCount: 0,
+        linkCount: 0
+      };
+      hubs.push(H);
+    });
+
+    const byId = new Map(hubs.map(H => [H.node.id, H]));
+
+    hubs.forEach(H => {
+      const ls = noteLines(H.node).slice(0, 36);
+      H.lineCount = ls.length;
+      const r = rng(H.node.id + ':stars');
+      const spread = 24 + Math.sqrt(Math.max(ls.length, 2)) * 12;
+      const clusterStars = [];
+
+      // Each real note line becomes a 3D satellite star (plus 2 anchor micro-stars if empty)
+      const count = Math.max(2, ls.length);
+      for (let j = 0; j < count; j++) {
+        const lineText = ls[j] || '';
+        const u = r() * 2 - 1;
+        const th = j * 2.39996 + r() * 1.4;
+        const q = Math.sqrt(Math.max(0, 1 - u * u));
+        const d = spread * (0.42 + 0.58 * Math.cbrt(r()));
+        const star = {
+          H,
+          real: j < ls.length,
+          off3: [q * Math.cos(th) * d, u * d * 0.78, q * Math.sin(th) * d],
+          off2: [Math.cos(th) * d, Math.sin(th) * d, 0],
+          w: [0, 0, 0],
+          s: [0, 0, 1]
+        };
+        stars.push(star);
+        clusterStars.push(star);
+
+        // Connect satellite to its parent hub
+        localEdges.push([star, H, 1]);
+        // Connect adjacent stars into crystalline constellation facets
+        if (j > 0 && r() < 0.72) localEdges.push([star, clusterStars[j - 1], 0.65]);
+        if (j > 2 && r() < 0.35) localEdges.push([star, clusterStars[j - 2], 0.45]);
+
+        // Direct star-line [[wikilink]] beams!
+        if (lineText) {
+          for (const targetName of rawLinkNames(lineText)) {
+            const targetNode = byName(targetName);
+            const targetHub = targetNode && targetNode.id !== H.node.id ? byId.get(targetNode.id) : null;
+            if (targetHub) {
+              linkEdges.push({ from: star, fromHub: H, toHub: targetHub });
+            }
+          }
+        }
+      }
+
+      // Close constellation loop lightly for small clusters
+      if (clusterStars.length >= 3) {
+        localEdges.push([clusterStars[0], clusterStars[clusterStars.length - 1], 0.55]);
+      }
+
+      // Count unique links for label metadata
+      H.linkCount = resolvedLinks(H.node).length + backlinks(H.node).length;
+    });
+
+    const Rmax = hubs.length ? Math.max(...hubs.map(H => H.R)) + 52 : 310;
+
+    // Outer 3D Inbox Comets
+    const comets = S.inbox.slice(0, 14).map((item, idx) => {
+      const r = rng(item.id);
+      const R = Rmax + 26 + (idx % 3) * 18;
+      const M3 = mul3(Ry(r() * Math.PI * 2), Rx((r() - 0.5) * 0.75));
+      return {
+        item,
+        R,
+        M3,
+        ph: idx * (Math.PI * 2 / Math.max(S.inbox.length, 4)) + r() * 0.6,
+        sp: 0.000075 + (idx % 3) * 0.000018,
+        w: [0, 0, 0],
+        s: [0, 0, 1]
+      };
+    });
+
+    G = { hubs, stars, comets, localEdges, linkEdges, Rmax };
+    syncOverlaysAndTelemetry();
+  }
+
+  function syncOverlaysAndTelemetry() {
+    const uniquePairs = new Set(G.linkEdges.map(e => [e.fromHub.node.id, e.toHub.node.id].sort().join(':')));
+    const totalNotes = G.hubs.reduce((acc, H) => acc + H.lineCount, 0);
+    document.getElementById('telemetry').textContent = S.nodes.length
+      ? `${pl(S.nodes.length, ['узел', 'узла', 'узлов'])} · ${pl(totalNotes, ['заметка', 'заметки', 'заметок'])} · ${pl(uniquePairs.size, ['связь', 'связи', 'связей'])} · ${S.inbox.length} вх.`
+      : `пусто · ${S.inbox.length} вх.`;
+
+    document.getElementById('inboxBadge').textContent = S.inbox.length;
+
+    const demoBar = document.getElementById('demoBar');
+    const exitDemoBtn = document.getElementById('exitDemoBtn');
+    const toggleDemoLabel = document.getElementById('toggleDemoLabel');
+    if (S.demo) {
+      demoBar.hidden = false;
+      exitDemoBtn.textContent = realBackup && realBackup.nodes.length > 0 ? 'Вернуться к своим' : 'Начать своё';
+      toggleDemoLabel.textContent = realBackup && realBackup.nodes.length > 0 ? 'Вернуться к своим' : 'Выйти из демо';
+    } else {
+      demoBar.hidden = true;
+      toggleDemoLabel.textContent = 'Показать демо';
+    }
+
+    document.getElementById('emptyOverlay').hidden = S.demo || S.nodes.length > 0 || drawerOpen;
+  }
+
+  // Camera & Rendering
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, bgStars = [];
+  let Rv = V3_DEFAULT();
+  let zoom = 1, targetZoom = 1;
+  let pan = [0, 0], targetPan = [0, 0];
+  let foc = [0, 0, 0];
+  let simTime = 0, lastTs = 0, lastInput = -1e9;
+  let pickList = [];
+  let cometPick = [];
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.max(1, Math.round(W * DPR));
+    cv.height = Math.max(1, Math.round(H * DPR));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    const r = rng('ambient-dust');
+    const count = Math.min(200, Math.round((W * H) / 6800));
+    bgStars = Array.from({ length: count }, () => [r() * W, r() * H, r() * 0.8 + 0.35, 0.08 + r() * 0.22]);
+  }
+  window.addEventListener('resize', resize);
+
+  function resetCamera(silent = false) {
+    Rv = PREFS.dim === '3d' ? V3_DEFAULT() : I3();
+    targetZoom = 1;
+    targetPan = [drawerOpen && W > 820 ? -185 : 0, 0];
+    if (!silent) showToast('Вид сброшен');
+  }
+
+  function frameSelected(zoomGoal = 1.65) {
+    targetZoom = Math.max(targetZoom, zoomGoal);
+    targetPan = [drawerOpen && W > 820 ? -190 : 0, drawerOpen && W <= 720 ? -H * 0.16 : 0];
   }
 
   function applyPrefs() {
     document.documentElement.setAttribute('data-theme', PREFS.theme);
     document.documentElement.setAttribute('data-accent', PREFS.accent);
-    readTokens();
+    rebuildTokensAndSprites();
+
+    document.querySelectorAll('#dimSeg .seg-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.dimVal === PREFS.dim)
+    );
     document.querySelectorAll('#themeSeg .seg-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.themeVal === PREFS.theme)
     );
@@ -1197,151 +1686,14 @@ body.drawer-open aside.drawer {
     document.getElementById('webVal').textContent = `${PREFS.web}%`;
     document.getElementById('glowSlider').value = PREFS.glow;
     document.getElementById('glowVal').textContent = `${PREFS.glow}%`;
-    updateMotionUI();
+    document.getElementById('hintText').textContent = PREFS.dim === '3d'
+      ? 'тяни — вращать 3D · Shift/ПКМ — сдвиг · колесо — зум'
+      : 'тяни — сдвиг · колесо — зум · клик — открыть';
+
+    const paused = PREFS.paused || reduceMotion;
+    document.getElementById('motionIcon').textContent = paused ? '▶' : '❚❚';
+    document.getElementById('motionLabel').textContent = paused ? 'Пуск' : 'Пауза';
     savePrefs();
-  }
-
-  // UI state
-  let drawerOpen = false;
-  let drawerTab = 'node'; // 'node' | 'list' | 'inbox'
-  let listFilter = 'all';
-  let listQuery = '';
-  let focusMode = false;
-  let hoveredId = null;
-  let reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Toast
-  let toastTimer = null;
-  function showToast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
-  }
-
-  // Graph & Satellite Parsing
-  const cur = () => S.nodes.find(n => n.id === S.sel) || null;
-  const byName = name => {
-    const clean = name.trim().toLowerCase();
-    return S.nodes.find(n => n.name.trim().toLowerCase() === clean) || null;
-  };
-
-  function rawLinkNames(node) {
-    const res = [], seen = new Set();
-    for (const m of (node.notes || '').matchAll(/\[\[([^\]]+)\]\]/g)) {
-      const n = m[1].trim();
-      const k = n.toLowerCase();
-      if (n && !seen.has(k)) { seen.add(k); res.push(n); }
-    }
-    return res;
-  }
-
-  function resolvedLinks(node) {
-    return rawLinkNames(node).map(byName).filter(t => t && t.id !== node.id);
-  }
-
-  function unresolvedLinkNames(node) {
-    return rawLinkNames(node).filter(name => !byName(name));
-  }
-
-  function backlinks(node) {
-    return S.nodes.filter(o => o.id !== node.id && resolvedLinks(o).some(t => t.id === node.id));
-  }
-
-  // Extract bullet / sub-thought items from notes -> become real constellation micro-stars!
-  function subNotesOf(node) {
-    const lines = (node.notes || '').split('\n')
-      .map(l => l.trim())
-      .filter(l => /^[-*•#]\s+/.test(l))
-      .map(l => l.replace(/^[-*•#]+\s+/, '').trim())
-      .filter(Boolean);
-    return lines.slice(0, 8);
-  }
-
-  // Deterministic pseudo-random from string (stable satellite positions)
-  function hashStr(str) {
-    let h = 2166136261;
-    for (let i = 0; i < str.length; i++) {
-      h ^= str.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return (h >>> 0) / 4294967296;
-  }
-
-  function edgeSummary() {
-    const pairs = new Set();
-    let subCount = 0;
-    for (const n of S.nodes) {
-      subCount += subNotesOf(n).length;
-      for (const t of resolvedLinks(n)) {
-        pairs.add([n.id, t.id].sort().join(':'));
-      }
-    }
-    return { links: pairs.size, subs: subCount };
-  }
-
-  // Camera (smooth pan + zoom)
-  const cam = { x: 0, y: 0, z: 1, tx: 0, ty: 0, tz: 1 };
-  let dragging = false, dragMoved = false, dragStart = { x: 0, y: 0, cx: 0, cy: 0 };
-
-  function resetCamera() {
-    cam.tx = drawerOpen && window.innerWidth > 820 ? -180 : 0;
-    cam.ty = 0;
-    cam.tz = 1;
-  }
-
-  // Canvas & Stars
-  const cv = document.getElementById('cv');
-  const ctx = cv.getContext('2d');
-  let W = 0, H = 0, DPR = 1, bgStars = [], simTime = 0, lastTs = 0;
-  let screenPos = {}; // nodeId -> { sx, sy, wx, wy, r }
-  let cometHits = []; // { id, sx, sy }
-
-  function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    cv.width = Math.max(1, Math.round(W * DPR));
-    cv.height = Math.max(1, Math.round(H * DPR));
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-
-    // Subtle deep-field micro-dust
-    const count = Math.min(180, Math.round((W * H) / 7500));
-    bgStars = Array.from({ length: count }, () => ({
-      x: Math.random() * W,
-      y: Math.random() * H,
-      r: Math.random() > 0.85 ? 1.15 : 0.65,
-      a: 0.08 + Math.random() * 0.22,
-      ph: Math.random() * Math.PI * 2
-    }));
-  }
-  window.addEventListener('resize', resize);
-
-  function worldToScreen(wx, wy) {
-    return {
-      x: W / 2 + cam.x + wx * cam.z,
-      y: H / 2 + cam.y + wy * cam.z
-    };
-  }
-
-  function screenToWorld(sx, sy) {
-    return {
-      x: (sx - W / 2 - cam.x) / cam.z,
-      y: (sy - H / 2 - cam.y) / cam.z
-    };
-  }
-
-  // Radial Glow Helper
-  function drawGlow(x, y, radius, rgbaInner, rgbaMid) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    g.addColorStop(0, rgbaInner);
-    if (rgbaMid) g.addColorStop(0.35, rgbaMid);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   function draw() {
@@ -1350,509 +1702,508 @@ body.drawer-open aside.drawer {
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
 
-    // Smooth camera interpolation
-    const ease = 0.11;
-    cam.x += (cam.tx - cam.x) * ease;
-    cam.y += (cam.ty - cam.y) * ease;
-    cam.z += (cam.tz - cam.z) * ease;
+    // Smooth camera easing
+    zoom += (targetZoom - zoom) * 0.12;
+    pan[0] += (targetPan[0] - pan[0]) * 0.12;
+    pan[1] += (targetPan[1] - pan[1]) * 0.12;
 
+    const is3D = PREFS.dim === '3d';
     const webAlpha = PREFS.web / 100;
     const glowScale = PREFS.glow / 100;
-    const maxR = Math.min(W, H) * 0.41;
-    const minR = Math.max(58, maxR * 0.22);
+    const cx = W / 2 + pan[0];
+    const cy = H / 2 + pan[1];
+    const baseScale = (Math.min(W, H) / (2 * G.Rmax)) * 0.86 * zoom;
+    const perspD = G.Rmax * 2.55;
+    const zs = Math.sqrt(zoom);
 
-    // 1. Deep radial obsidian (or soft paper) backdrop
-    const bgGrad = ctx.createRadialGradient(
-      W / 2 + cam.x, H / 2 + cam.y, 0,
-      W / 2 + cam.x, H / 2 + cam.y, Math.max(W, H) * 0.68
-    );
+    // 1. Update live orbital world coordinates
+    for (const H of G.hubs) {
+      const a = H.ph + simTime * H.sp;
+      if (is3D) {
+        H.w = ap3(H.M3, [Math.cos(a) * H.R, 0, Math.sin(a) * H.R]);
+      } else {
+        H.w = [Math.cos(a) * H.R, Math.sin(a) * H.R, 0];
+      }
+    }
+
+    for (const st of G.stars) {
+      const hw = st.H.w;
+      const o = is3D ? st.off3 : st.off2;
+      st.w = [hw[0] + o[0], hw[1] + o[1], hw[2] + o[2]];
+    }
+
+    for (const C of G.comets) {
+      const a = C.ph + simTime * C.sp;
+      C.ang = a;
+      if (is3D) {
+        C.w = ap3(C.M3, [Math.cos(a) * C.R, 0, Math.sin(a) * C.R]);
+      } else {
+        C.w = [Math.cos(a) * C.R, Math.sin(a) * C.R, 0];
+      }
+    }
+
+    // 2. Smooth 3D focus flight toward selected hub (when focused or drawer open)
+    const activeTargetHub = (focusMode || drawerOpen) && S.sel
+      ? G.hubs.find(H => H.node.id === S.sel) || null
+      : null;
+    const tgt = activeTargetHub ? activeTargetHub.w : [0, 0, 0];
+    for (let i = 0; i < 3; i++) foc[i] += (tgt[i] - foc[i]) * 0.085;
+
+    const project = w => {
+      const dx = w[0] - foc[0];
+      const dy = w[1] - foc[1];
+      const dz = w[2] - foc[2];
+      if (!is3D) return [cx + dx * baseScale, cy + dy * baseScale, 1];
+      const v = ap3(Rv, [dx, dy, dz]);
+      const k = perspD / Math.max(perspD * 0.26, perspD + v[2]);
+      return [cx + v[0] * k * baseScale, cy + v[1] * k * baseScale, k];
+    };
+    const depthAlpha = k => is3D ? Math.max(0.24, Math.min(1, 0.34 + (k - 0.72) * 1.15)) : 1;
+
+    // 3. Radial obsidian (or crisp paper) background + ambient dust
+    const sunS = project([0, 0, 0]);
+    const bgGrad = ctx.createRadialGradient(sunS[0], sunS[1], 0, sunS[0], sunS[1], Math.max(W, H) * 0.72);
     bgGrad.addColorStop(0, TOK.bgCenter);
     bgGrad.addColorStop(1, TOK.bg);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // 2. Subtle deep-field ambient dust
+    ctx.fillStyle = TOK.ink;
     for (const s of bgStars) {
-      const pulse = 0.72 + 0.28 * Math.sin(s.ph + simTime * 0.0005);
-      ctx.fillStyle = `rgba(${TOK.rgb},${(s.a * pulse).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = s[3];
+      ctx.fillRect(s[0], s[1], s[2], s[2]);
     }
+    ctx.globalAlpha = 1;
 
-    // Enter World Coordinate Space
-    ctx.save();
-    ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
-    ctx.scale(cam.z, cam.z);
-
-    // 3. Concentric celestial rings (pure circular architecture from reference)
-    const ringCount = 6;
-    for (let i = 1; i <= ringCount; i++) {
-      const r = minR + ((maxR - minR) * i) / ringCount;
-      ctx.strokeStyle = `rgba(${TOK.rgb},${(0.045 + (i % 2 === 0 ? 0.035 : 0)).toFixed(3)})`;
-      ctx.lineWidth = 0.85 / cam.z;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Subtle sweeping outer architectural arc
-    const outerOrbitR = maxR + 34;
-    ctx.strokeStyle = `rgba(${TOK.rgb},0.06)`;
-    ctx.lineWidth = 0.85 / cam.z;
-    ctx.beginPath();
-    ctx.arc(0, 0, outerOrbitR, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 4. Compute Hub Nodes + Satellite Constellation Stars
+    // Focus/Hover subgraph detection
     const focusId = hoveredId || S.sel;
-    const focusNode = focusId ? S.nodes.find(n => n.id === focusId) || null : null;
+    const focusHub = focusId ? G.hubs.find(H => H.node.id === focusId) || null : null;
     const focusSet = new Set();
-    if (focusNode) {
-      focusSet.add(focusNode.id);
-      for (const q of resolvedLinks(focusNode)) focusSet.add(q.id);
-      for (const q of backlinks(focusNode)) focusSet.add(q.id);
-    }
-
-    const worldNodes = [];
-    const allStars = []; // hubs + satellites for geometric constellation mesh
-    screenPos = {};
-
-    const nCount = S.nodes.length;
-    S.nodes.forEach((node, idx) => {
-      // Orbit radius: active nodes closer to the radiant core, paused further out
-      const baseRing = typeof node.ring === 'number'
-        ? node.ring
-        : (node.status === 'work' ? 0.25 + (idx % 4) * 0.12 :
-           node.status === 'pause' ? 0.78 + (idx % 3) * 0.08 :
-           0.38 + ((idx + 0.5) / Math.max(nCount, 1)) * 0.52);
-
-      const R = minR + (maxR - minR) * Math.min(0.98, Math.max(0.18, baseRing));
-      const speed =
-        node.status === 'work'  ? 0.000055 / (0.85 + baseRing * 0.7) :
-        node.status === 'idea'  ? 0.000038 / (0.85 + baseRing * 0.7) :
-        node.status === 'done'  ? 0.000024 :
-                                  0.000014;
-      const ang = (node.ph ?? (idx * 2.39996)) + simTime * speed;
-      const wx = Math.cos(ang) * R;
-      const wy = Math.sin(ang) * R;
-      const linksCount = resolvedLinks(node).length + backlinks(node).length;
-      const subs = subNotesOf(node);
-      const r = node.status === 'work' ? 4.4 : node.status === 'done' ? 3.4 : 3.2;
-
-      const sc = worldToScreen(wx, wy);
-      screenPos[node.id] = { sx: sc.x, sy: sc.y, wx, wy, r };
-
-      const entry = { node, wx, wy, r, R, ang, linksCount, subs, sats: [] };
-
-      // Spawn real satellite micro-stars around each hub from its bullet thoughts
-      const satCount = Math.max(3, subs.length);
-      for (let k = 0; k < satCount; k++) {
-        const seed = hashStr(node.id + ':' + k);
-        const seed2 = hashStr(node.id + ':r:' + k);
-        const satAng = k * 2.39996 + seed * 2.2 + simTime * 0.000025 * (k % 2 ? 1 : -1);
-        const satDist = 22 + seed2 * 56;
-        const sx = wx + Math.cos(satAng) * satDist;
-        const sy = wy + Math.sin(satAng) * satDist;
-        const isRealBullet = k < subs.length;
-        const sat = {
-          x: sx, y: sy,
-          parentId: node.id,
-          r: isRealBullet ? 1.45 : 0.95,
-          bright: isRealBullet ? 0.62 : 0.30
-        };
-        entry.sats.push(sat);
-        allStars.push(sat);
+    if (focusHub) {
+      focusSet.add(focusHub.node.id);
+      for (const e of G.linkEdges) {
+        if (e.fromHub === focusHub) focusSet.add(e.toHub.node.id);
+        if (e.toHub === focusHub) focusSet.add(e.fromHub.node.id);
       }
-      allStars.push({ x: wx, y: wy, parentId: node.id, isHub: true });
-      worldNodes.push(entry);
-    });
+    }
+    const subDim = hubId => {
+      if (!focusHub) return 1;
+      if (focusSet.has(hubId)) return 1;
+      return focusMode ? 0.14 : 0.34;
+    };
 
-    const mapById = Object.fromEntries(worldNodes.map(w => [w.node.id, w]));
+    // Project all points once
+    for (const H of G.hubs) H.s = project(H.w);
+    for (const st of G.stars) st.s = project(st.w);
+    for (const C of G.comets) C.s = project(C.w);
 
-    // 5. Delicate Constellation Geometric Mesh (the signature spiderweb of the reference!)
+    // 4. Additive Space Pass (rings, constellation filaments, beams, sprites)
     ctx.save();
     if (TOK.dark) ctx.globalCompositeOperation = 'lighter';
 
-    // 5a. Hub -> Satellite filaments + intra-cluster constellation triangles
-    for (const w of worldNodes) {
-      const isFocused = !focusNode || focusSet.has(w.node.id);
-      const dimMul = focusMode && focusNode && !isFocused ? 0.12 : (focusNode && !isFocused ? 0.28 : 1);
-
-      ctx.lineWidth = 0.65 / cam.z;
-      for (let i = 0; i < w.sats.length; i++) {
-        const a = w.sats[i];
-        // Connect satellite to its hub
-        ctx.strokeStyle = `rgba(${TOK.rgb},${(0.16 * webAlpha * dimMul).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(w.wx, w.wy);
-        ctx.lineTo(a.x, a.y);
-        ctx.stroke();
-
-        // Connect adjacent satellites into geometric facets
-        const b = w.sats[(i + 1) % w.sats.length];
-        if (w.sats.length > 2) {
-          ctx.strokeStyle = `rgba(${TOK.rgb},${(0.10 * webAlpha * dimMul).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+    // 4a. Orbital Rings (tilted 3D rings or concentric 2D circles)
+    ctx.lineWidth = 0.85;
+    for (const H of G.hubs) {
+      const dm = subDim(H.node.id);
+      const isHi = focusHub && H === focusHub;
+      const a = (isHi ? 0.22 : (0.045 + 0.055 * H.br)) * dm;
+      ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+      ctx.beginPath();
+      if (is3D) {
+        for (let i = 0; i <= 72; i++) {
+          const ang = (i / 72) * Math.PI * 2;
+          const pt = project(ap3(H.M3, [Math.cos(ang) * H.R, 0, Math.sin(ang) * H.R]));
+          i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]);
         }
+      } else {
+        ctx.arc(sunS[0], sunS[1], H.R * baseScale, 0, Math.PI * 2);
       }
+      ctx.stroke();
     }
 
-    // 5b. Ambient proximity filaments between nearby stars across clusters (gossamer nebula web)
-    const maxWebDist = 132;
-    const maxWebDistSq = maxWebDist * maxWebDist;
-    ctx.lineWidth = 0.55 / cam.z;
-    for (let i = 0; i < allStars.length; i++) {
-      const A = allStars[i];
-      let connections = 0;
-      for (let j = i + 1; j < allStars.length && connections < 5; j++) {
-        const B = allStars[j];
-        if (A.parentId === B.parentId) continue;
-        const dx = A.x - B.x;
-        const dy = A.y - B.y;
+    // 4b. Core radial spokes (softly tying active hubs to the central singularity)
+    ctx.lineWidth = 0.65;
+    for (const H of G.hubs) {
+      const dm = subDim(H.node.id);
+      const a = (H.node.status === 'work' ? 0.12 : 0.055) * webAlpha * dm;
+      ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(sunS[0], sunS[1]);
+      ctx.lineTo(H.s[0], H.s[1]);
+      ctx.stroke();
+    }
+
+    // 4c. Cluster constellation edges (Hub <-> Satellites & crystalline facets)
+    ctx.lineWidth = 0.6;
+    for (const [A, B, weight] of G.localEdges) {
+      const hubId = A.H ? A.H.node.id : A.node.id;
+      const dm = subDim(hubId);
+      const depth = depthAlpha((A.s[2] + B.s[2]) * 0.5);
+      const a = 0.14 * weight * webAlpha * dm * depth;
+      if (a < 0.01) continue;
+      ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(A.s[0], A.s[1]);
+      ctx.lineTo(B.s[0], B.s[1]);
+      ctx.stroke();
+    }
+
+    // 4d. Subtle cross-cluster ambient web filaments (screen-space proximity on stars)
+    const proxMax = Math.max(54, Math.min(108, 78 * zs));
+    const proxMaxSq = proxMax * proxMax;
+    ctx.lineWidth = 0.5;
+    const starStep = G.stars.length > 140 ? 2 : 1;
+    for (let i = 0; i < G.stars.length; i += starStep) {
+      const A = G.stars[i];
+      let c = 0;
+      for (let j = i + starStep; j < G.stars.length && c < 3; j += starStep) {
+        const B = G.stars[j];
+        if (A.H === B.H) continue;
+        const dx = A.s[0] - B.s[0];
+        const dy = A.s[1] - B.s[1];
         const dSq = dx * dx + dy * dy;
-        if (dSq < maxWebDistSq) {
-          connections++;
-          const falloff = 1 - Math.sqrt(dSq) / maxWebDist;
-          const bothFocused = !focusNode || (focusSet.has(A.parentId) && focusSet.has(B.parentId));
-          const dimMul = focusMode && focusNode && !bothFocused ? 0.08 : (focusNode && !bothFocused ? 0.22 : 1);
-          const alpha = 0.14 * falloff * webAlpha * dimMul;
-          if (alpha > 0.008) {
-            ctx.strokeStyle = `rgba(${TOK.rgb},${alpha.toFixed(3)})`;
+        if (dSq < proxMaxSq) {
+          c++;
+          const falloff = 1 - Math.sqrt(dSq) / proxMax;
+          const dm = Math.min(subDim(A.H.node.id), subDim(B.H.node.id));
+          const a = 0.11 * falloff * webAlpha * dm;
+          if (a > 0.01) {
+            ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
             ctx.beginPath();
-            ctx.moveTo(A.x, A.y);
-            ctx.lineTo(B.x, B.y);
+            ctx.moveTo(A.s[0], A.s[1]);
+            ctx.lineTo(B.s[0], B.s[1]);
             ctx.stroke();
           }
         }
       }
     }
 
-    // 5c. Explicit [[Wikilink]] Filaments (crisp straight & luminous threads between hubs)
-    const drawnPairs = new Set();
-    for (const w of worldNodes) {
-      for (const target of resolvedLinks(w.node)) {
-        const B = mapById[target.id];
-        if (!B) continue;
-        const pairKey = [w.node.id, B.node.id].sort().join(':');
-        if (drawnPairs.has(pairKey)) continue;
-        drawnPairs.add(pairKey);
+    // 4e. Exact Star-Line [[Wikilink]] Beams
+    for (const edge of G.linkEdges) {
+      const A = edge.from.s;
+      const B = edge.toHub.s;
+      const isDirect = focusHub && (edge.fromHub === focusHub || edge.toHub === focusHub);
+      const involvesWork = edge.fromHub.node.status === 'work' || edge.toHub.node.status === 'work';
 
-        const isDirectFocus = focusNode && (w.node.id === focusNode.id || B.node.id === focusNode.id);
-        const involvesWork = w.node.status === 'work' || B.node.status === 'work';
-
-        if (isDirectFocus) {
-          const rgb = (!TOK.mono && involvesWork) ? TOK.workRgb : TOK.rgb;
-          ctx.strokeStyle = `rgba(${rgb},${TOK.dark ? 0.72 : 0.78})`;
-          ctx.lineWidth = 1.2 / cam.z;
-        } else {
-          const base = focusNode ? (focusMode ? 0.05 : 0.10) : 0.24 * webAlpha;
-          ctx.strokeStyle = `rgba(${TOK.rgb},${base.toFixed(3)})`;
-          ctx.lineWidth = 0.75 / cam.z;
-        }
-        ctx.beginPath();
-        ctx.moveTo(w.wx, w.wy);
-        ctx.lineTo(B.wx, B.wy);
-        ctx.stroke();
+      if (isDirect) {
+        const rgb = (!TOK.mono && involvesWork) ? TOK.workRgb : TOK.rgb;
+        ctx.strokeStyle = `rgba(${rgb},${TOK.dark ? 0.68 : 0.72})`;
+        ctx.lineWidth = 1.1;
+      } else {
+        const base = focusHub ? (focusMode ? 0.04 : 0.09) : 0.22 * webAlpha;
+        ctx.strokeStyle = `rgba(${TOK.rgb},${base.toFixed(3)})`;
+        ctx.lineWidth = 0.7;
       }
-    }
-
-    // 5d. Subtle gossamer spokes from inner hubs softly toward the central core
-    for (const w of worldNodes) {
-      if (w.node.status === 'work' || w.R < minR + (maxR - minR) * 0.58) {
-        const isFocused = !focusNode || focusSet.has(w.node.id);
-        const a = (w.node.status === 'work' ? 0.14 : 0.075) * (isFocused ? 1 : 0.25) * webAlpha;
-        ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
-        ctx.lineWidth = 0.6 / cam.z;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(w.wx, w.wy);
-        ctx.stroke();
-      }
-    }
-
-    // 6. Radiant Central Singularity (The signature glowing core from the reference!)
-    if (TOK.dark) {
-      drawGlow(0, 0, 128 * glowScale, `rgba(255,255,255,${(0.11 * glowScale).toFixed(3)})`, `rgba(255,255,255,${(0.03 * glowScale).toFixed(3)})`);
-      drawGlow(0, 0, 52 * glowScale, `rgba(255,255,255,${(0.55 * glowScale).toFixed(3)})`, `rgba(255,255,255,${(0.16 * glowScale).toFixed(3)})`);
-      drawGlow(0, 0, 22, 'rgba(255,255,255,1)', 'rgba(255,255,255,0.82)');
-    } else {
-      // Light mode: luminous ink singularity with delicate halo
-      drawGlow(0, 0, 74 * glowScale, 'rgba(10,10,12,0.10)', 'rgba(10,10,12,0.03)');
-      ctx.fillStyle = '#0A0A0C';
       ctx.beginPath();
-      ctx.arc(0, 0, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(10,10,12,0.22)';
-      ctx.lineWidth = 1 / cam.z;
-      ctx.beginPath();
-      ctx.arc(0, 0, 21, 0, Math.PI * 2);
+      ctx.moveTo(A[0], A[1]);
+      ctx.lineTo(B[0], B[1]);
       ctx.stroke();
     }
 
-    // 7. Outer Sweeping Luminous Comets (Inbox Items — echoing outer luminous arcs in reference!)
-    cometHits = [];
-    S.inbox.slice(0, 10).forEach((item, i) => {
-      const trackR = outerOrbitR + (i % 2 === 0 ? 0 : 18);
-      const speed = 0.00008 + (i % 3) * 0.000018;
-      const ang = (i * (Math.PI * 2 / Math.max(S.inbox.length, 4))) + simTime * speed;
-      const tailLen = 0.58;
-
-      // Sweeping tapering arc trail
-      const segs = 14;
+    // 4f. Outer Sweeping Inbox Comets (with silky tapering orbital light trails)
+    cometPick = [];
+    for (const C of G.comets) {
+      const tailLen = 0.48;
+      const segs = 12;
       for (let s = 0; s < segs; s++) {
         const t0 = s / segs;
         const t1 = (s + 1) / segs;
-        const a0 = ang - tailLen * (1 - t0);
-        const a1 = ang - tailLen * (1 - t1);
-        ctx.strokeStyle = `rgba(${TOK.rgb},${(t1 * t1 * 0.42).toFixed(3)})`;
-        ctx.lineWidth = (0.5 + t1 * 1.1) / cam.z;
+        const a0 = C.ang - tailLen * (1 - t0);
+        const a1 = C.ang - tailLen * (1 - t1);
+        const p0 = project(is3D ? ap3(C.M3, [Math.cos(a0) * C.R, 0, Math.sin(a0) * C.R]) : [Math.cos(a0) * C.R, Math.sin(a0) * C.R, 0]);
+        const p1 = project(is3D ? ap3(C.M3, [Math.cos(a1) * C.R, 0, Math.sin(a1) * C.R]) : [Math.cos(a1) * C.R, Math.sin(a1) * C.R, 0]);
+        ctx.strokeStyle = `rgba(${TOK.rgb},${(t1 * t1 * 0.38 * depthAlpha(p1[2])).toFixed(3)})`;
+        ctx.lineWidth = 0.55 + t1 * 1.05;
         ctx.beginPath();
-        ctx.arc(0, 0, trackR, a0, a1);
+        ctx.moveTo(p0[0], p0[1]);
+        ctx.lineTo(p1[0], p1[1]);
         ctx.stroke();
       }
-
-      const cx = Math.cos(ang) * trackR;
-      const cy = Math.sin(ang) * trackR;
-      drawGlow(cx, cy, 12 * glowScale, `rgba(${TOK.rgb},${TOK.dark ? 0.72 : 0.45})`);
-      ctx.fillStyle = TOK.ink;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      const sc = worldToScreen(cx, cy);
-      cometHits.push({ id: item.id, sx: sc.x, sy: sc.y });
-    });
-
-    // 8. Satellite Micro-Stars
-    for (const w of worldNodes) {
-      const isFocused = !focusNode || focusSet.has(w.node.id);
-      const dimMul = focusMode && focusNode && !isFocused ? 0.14 : (focusNode && !isFocused ? 0.34 : 1);
-      for (const sat of w.sats) {
-        if (TOK.dark && sat.bright > 0.5) {
-          drawGlow(sat.x, sat.y, 7 * glowScale, `rgba(255,255,255,${(0.32 * dimMul).toFixed(3)})`);
-        }
-        ctx.fillStyle = `rgba(${TOK.rgb},${(sat.bright * dimMul).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(sat.x, sat.y, sat.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      const k = C.s[2];
+      const sz = 14 * k * zs * glowScale;
+      ctx.globalAlpha = depthAlpha(k) * 0.85;
+      ctx.drawImage(SPR.star, C.s[0] - sz / 2, C.s[1] - sz / 2, sz, sz);
+      cometPick.push({ item: C.item, x: C.s[0], y: C.s[1] });
     }
 
-    // 9. Hub Nodes (Luminous Monochrome Stars + Surgical Status Micro-Color)
-    for (const w of worldNodes) {
-      const { node, wx, wy, r } = w;
-      const isSelected = node.id === S.sel;
-      const isHovered = node.id === hoveredId;
-      const isConnected = !focusNode || focusSet.has(node.id);
-      const dimMul = focusMode && focusNode && !isConnected ? 0.16 : (focusNode && !isConnected ? 0.36 : 1);
+    // 4g. Central Radiant Singularity (cached sprite!)
+    const sunSize = Math.min(W, H) * 0.25 * sunS[2] * zs * glowScale;
+    ctx.globalAlpha = TOK.dark ? 0.94 : 0.72;
+    ctx.drawImage(SPR.sun, sunS[0] - sunSize / 2, sunS[1] - sunSize / 2, sunSize, sunSize);
+    const coreDot = 22 * sunS[2] * zs;
+    ctx.globalAlpha = 1;
+    ctx.drawImage(SPR.star, sunS[0] - coreDot / 2, sunS[1] - coreDot / 2, coreDot, coreDot);
 
-      // Soft starlight bloom
-      if (node.status === 'work') {
-        const haloRgb = TOK.mono ? TOK.rgb : TOK.workRgb;
-        drawGlow(wx, wy, 24 * glowScale, `rgba(${haloRgb},${(0.42 * dimMul).toFixed(3)})`, `rgba(${haloRgb},${(0.10 * dimMul).toFixed(3)})`);
-        if (TOK.dark) drawGlow(wx, wy, 11, `rgba(255,255,255,${(0.9 * dimMul).toFixed(3)})`);
-      } else if (node.status === 'done') {
-        const haloRgb = TOK.mono ? TOK.rgb : TOK.doneRgb;
-        drawGlow(wx, wy, 18 * glowScale, `rgba(${haloRgb},${(0.34 * dimMul).toFixed(3)})`);
-      } else if (node.status === 'idea') {
-        drawGlow(wx, wy, 16 * glowScale, `rgba(${TOK.rgb},${(0.32 * dimMul).toFixed(3)})`);
-      } else {
-        drawGlow(wx, wy, 10 * glowScale, `rgba(${TOK.pauseRgb},${(0.22 * dimMul).toFixed(3)})`);
-      }
+    // 4h. Satellite Note Stars (cached sprite!)
+    for (const st of G.stars) {
+      const k = st.s[2];
+      const dm = subDim(st.H.node.id);
+      const sz = (st.real ? 10 : 7) * k * zs * (0.65 + 0.35 * glowScale);
+      ctx.globalAlpha = depthAlpha(k) * (st.real ? 0.78 : 0.40) * dm;
+      ctx.drawImage(SPR.star, st.s[0] - sz / 2, st.s[1] - sz / 2, sz, sz);
+    }
 
-      // Crisp selection / hover reticle ring
-      if (isSelected || isHovered) {
-        ctx.strokeStyle = `rgba(${TOK.rgb},${isSelected ? 0.85 : 0.48})`;
-        ctx.lineWidth = (isSelected ? 1.15 : 0.85) / cam.z;
+    // 4i. Hub Stars (monochrome starlight + surgical semantic status sprite!)
+    for (const H of G.hubs) {
+      const k = H.s[2];
+      const dm = subDim(H.node.id);
+      const st = H.node.status;
+      const spr = st === 'work' ? SPR.work : st === 'done' ? SPR.done : st === 'pause' ? SPR.pause : SPR.star;
+      const baseSz = st === 'work' ? 36 : st === 'done' ? 28 : st === 'idea' ? 25 : 21;
+      const sz = baseSz * k * zs * (0.65 + 0.35 * glowScale);
+      ctx.globalAlpha = depthAlpha(k) * H.br * dm;
+      ctx.drawImage(spr, H.s[0] - sz / 2, H.s[1] - sz / 2, sz, sz);
+    }
+
+    ctx.restore(); // end additive pass
+
+    // 5. Crisp Screen-Space Reticles & Floating Labels (never blurry!)
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    // Sort hubs front-to-back for clean screen-space label collision avoidance
+    const sortedHubs = [...G.hubs].sort((a, b) => b.s[2] - a.s[2]);
+    const placedLabels = [];
+
+    for (const H of sortedHubs) {
+      const [sx, sy, k] = H.s;
+      const isSel = H.node.id === S.sel;
+      const isHov = H.node.id === hoveredId;
+      const dm = subDim(H.node.id);
+      const da = depthAlpha(k);
+
+      // Selection / hover reticle
+      if (isSel || isHov) {
+        const rr = Math.max(10, 11 * k * zs + 3);
+        ctx.globalAlpha = isSel ? 0.9 : 0.5;
+        ctx.strokeStyle = TOK.ink;
+        ctx.lineWidth = isSel ? 1.2 : 0.85;
         ctx.beginPath();
-        ctx.arc(wx, wy, r + 6.5, 0, Math.PI * 2);
+        ctx.arc(sx, sy, rr, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Core star dot
-      if (node.status === 'work') {
-        ctx.fillStyle = TOK.dark ? `rgba(255,255,255,${dimMul})` : `rgba(10,10,12,${dimMul})`;
-        ctx.beginPath();
-        ctx.arc(wx, wy, r, 0, Math.PI * 2);
-        ctx.fill();
-        if (!TOK.mono) {
-          ctx.fillStyle = `rgba(${TOK.workRgb},${dimMul})`;
+      // Crisp inner pinpoint for light mode & precision feel
+      if (!TOK.dark || H.node.status === 'pause') {
+        ctx.globalAlpha = da * dm;
+        if (H.node.status === 'pause') {
+          ctx.strokeStyle = `rgba(${TOK.pauseRgb},0.85)`;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
-          ctx.arc(wx, wy, 2.2, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 3.6 * k, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = H.node.status === 'work' && !TOK.mono ? `rgb(${TOK.workRgb})`
+                        : H.node.status === 'done' && !TOK.mono ? `rgb(${TOK.doneRgb})`
+                        : TOK.ink;
+          ctx.beginPath();
+          ctx.arc(sx, sy, (H.node.status === 'work' ? 3.5 : 2.6) * Math.min(1.4, k), 0, Math.PI * 2);
           ctx.fill();
         }
-      } else if (node.status === 'done') {
-        ctx.fillStyle = `rgba(${TOK.doneRgb},${dimMul})`;
-        ctx.beginPath();
-        ctx.arc(wx, wy, r, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (node.status === 'idea') {
-        ctx.fillStyle = `rgba(${TOK.rgb},${dimMul})`;
-        ctx.beginPath();
-        ctx.arc(wx, wy, r * 0.85, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.strokeStyle = `rgba(${TOK.pauseRgb},${dimMul})`;
-        ctx.lineWidth = 1.2 / cam.z;
-        ctx.beginPath();
-        ctx.arc(wx, wy, r, 0, Math.PI * 2);
-        ctx.stroke();
       }
-    }
 
-    ctx.restore(); // end additive blend save
-    ctx.restore(); // end world transform save
-
-    // 10. Crisp Floating Typography Labels (rendered in screen space for razor-sharp text at any zoom!)
-    ctx.save();
-    for (const w of worldNodes) {
-      const { node, linksCount, subs } = w;
-      const sc = screenPos[node.id];
-      const isSelected = node.id === S.sel;
-      const isHovered = node.id === hoveredId;
-      const isConnected = !focusNode || focusSet.has(node.id);
-      const alpha = focusMode && focusNode && !isConnected ? 0.14 : (focusNode && !isConnected ? 0.32 : 1);
-
-      const label = node.name.length > 22 ? node.name.slice(0, 21) + '…' : node.name;
-      const lx = Math.max(52, Math.min(W - 52, sc.sx));
-      const ly = sc.sy + (w.r * cam.z) + 15;
-
-      ctx.globalAlpha = alpha;
-      ctx.font = `${isSelected || isHovered ? 600 : 500} ${isSelected || isHovered ? 12 : 11}px "Inter", system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      // Subtle text shadow halo for contrast over filaments
-      ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.82)' : 'rgba(243,243,241,0.85)';
+      // Floating Title + Micro-Caption with gentle collision avoidance
+      const label = H.node.name.length > 22 ? H.node.name.slice(0, 21) + '…' : H.node.name;
+      const fontSize = Math.round((isSel || isHov ? 12 : 11) + Math.min(1.5, Math.max(0, (k - 0.9) * 2)));
+      ctx.font = `${isSel || isHov ? 600 : 500} ${fontSize}px "Inter", system-ui, sans-serif`;
       const tw = ctx.measureText(label).width;
+      const lx = Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, sx));
+      const offsetBelow = Math.max(15, 12 * k * zs + 7);
+      let ly = sy + offsetBelow;
+
+      // Avoid colliding with closer placed labels
+      const boxW = Math.max(tw + 14, 62);
+      const boxH = 26;
+      const collides = (x, y) => placedLabels.some(b =>
+        Math.abs(x - b.x) < (boxW + b.w) * 0.48 && Math.abs(y - b.y) < (boxH + b.h) * 0.5
+      );
+      if (!isSel && !isHov && collides(lx, ly)) {
+        const altAbove = sy - offsetBelow - 6;
+        if (!collides(lx, altAbove)) ly = altAbove;
+        else if (!collides(lx, ly + 22)) ly = ly + 22;
+      }
+      placedLabels.push({ x: lx, y: ly, w: boxW, h: boxH });
+
+      const baseAlpha = isSel || isHov ? 1 : Math.min(1, da * (0.52 + 0.48 * H.br)) * dm;
+      ctx.globalAlpha = baseAlpha;
+
+      // Subtle background pill for razor-sharp readability over dense webs
+      ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.80)' : 'rgba(243,243,241,0.86)';
       ctx.fillRect(lx - tw / 2 - 4, ly - 7, tw + 8, 14);
 
-      ctx.fillStyle = isSelected || isHovered ? TOK.ink : (TOK.dark ? '#E4E4EA' : '#18181B');
+      ctx.fillStyle = isSel || isHov ? TOK.ink : (TOK.dark ? '#EBEBF2' : '#121216');
       ctx.fillText(label, lx, ly);
 
-      // Tiny muted sub-metadata (echoing reference "12 notes" micro-caption!)
-      const totalItems = subs.length + linksCount;
-      if (cam.z >= 0.78 && (totalItems > 0 || isSelected || isHovered)) {
-        const subText = isSelected || isHovered
-          ? STATUSES[node.status].label.toLowerCase()
-          : `${subs.length || 1} замет. · ${linksCount} св.`;
+      if (zoom >= 0.72 && (k > 0.72 || isSel || isHov)) {
+        const sub = isSel || isHov
+          ? STATUSES[H.node.status].label.toLowerCase()
+          : `${pl(H.lineCount, ['заметка', 'заметки', 'заметок'])}`;
+        ctx.globalAlpha = baseAlpha * 0.78;
         ctx.font = '400 9.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = TOK.ink3;
-        ctx.fillText(subText, lx, ly + 12.5);
+        ctx.fillStyle = TOK.dark ? '#8E8E9A' : '#585862';
+        ctx.fillText(sub, lx, ly + 12.5);
       }
     }
     ctx.restore();
 
-    // Empty Vault Whisper
-    if (S.nodes.length === 0) {
-      ctx.save();
-      ctx.fillStyle = TOK.ink3;
-      ctx.font = '400 11.5px "JetBrains Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('ПУСТОЕ ПРОСТРАНСТВО · НАЖМИ «+ УЗЕЛ» ИЛИ N', W / 2 + cam.x, H / 2 + cam.y + 66);
-      ctx.restore();
-    }
+    // Update click pick table (hubs have priority, plus clickable note stars!)
+    pickList = [
+      ...G.hubs.map(H => ({ x: H.s[0], y: H.s[1], node: H.node, r: 18 })),
+      ...G.stars.map(st => ({ x: st.s[0], y: st.s[1], node: st.H.node, r: 10 }))
+    ];
   }
 
-  function loop(ts) {
-    if (!lastTs) lastTs = ts;
-    const dt = Math.min(64, ts - lastTs);
+  function frame(ts) {
+    const dt = Math.min(50, lastTs ? ts - lastTs : 16);
     lastTs = ts;
-    if (!PREFS.paused && !reduceMotion) simTime += dt;
-    draw();
-    requestAnimationFrame(loop);
-  }
-
-  // Canvas Hit Testing & Pan/Zoom Interactions
-  function findHitNode(sx, sy) {
-    let best = null, bestD = Infinity;
-    for (const node of S.nodes) {
-      const p = screenPos[node.id];
-      if (!p) continue;
-      const d = Math.hypot(p.sx - sx, p.sy - sy);
-      const hitR = Math.max(18, p.r * cam.z + 14);
-      if (d < hitR && d < bestD) { best = node; bestD = d; }
+    if (!PREFS.paused && !reduceMotion) {
+      simTime += dt;
+      // Gentle autonomous 3D rotation when idle
+      if (PREFS.dim === '3d' && !dragInfo && pts.size === 0 && ts - lastInput > 2400) {
+        Rv = mul3(Ry(dt * 0.000055), Rv);
+      }
     }
-    return best;
+    if (dirty) buildGraph();
+    draw();
+    requestAnimationFrame(frame);
   }
 
-  function findHitComet(sx, sy) {
-    return cometHits.find(c => Math.hypot(c.sx - sx, c.sy - sy) < 15) || null;
-  }
+  // Multi-Touch + 3D Orbit + Pan + Zoom Interaction
+  const pts = new Map();
+  let dragInfo = null;
+  let totalMoved = 0;
+
+  cv.addEventListener('contextmenu', e => e.preventDefault());
 
   cv.addEventListener('pointerdown', e => {
-    dragging = true;
-    dragMoved = false;
-    dragStart = { x: e.clientX, y: e.clientY, cx: cam.tx, cy: cam.ty };
     cv.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) {
+      const isPan = PREFS.dim === '2d' || e.button === 2 || e.shiftKey;
+      dragInfo = { panMode: isPan };
+      totalMoved = 0;
+    }
+    cv.classList.add('dragging');
+    lastInput = performance.now();
   });
 
   cv.addEventListener('pointermove', e => {
-    if (dragging) {
-      const dx = e.clientX - dragStart.x;
-      const dy = e.clientY - dragStart.y;
-      if (Math.hypot(dx, dy) > 4) dragMoved = true;
-      cam.tx = dragStart.cx + dx;
-      cam.ty = dragStart.cy + dy;
-      cv.style.cursor = 'grabbing';
+    if (pts.has(e.pointerId)) {
+      const prev = pts.get(e.pointerId);
+      const dx = e.clientX - prev[0];
+      const dy = e.clientY - prev[1];
+
+      if (pts.size === 2) {
+        // Two-finger pinch-to-zoom + pan!
+        const other = [...pts.entries()].find(([id]) => id !== e.pointerId)[1];
+        const d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+        const d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+        if (d0 > 0) targetZoom = Math.min(4.5, Math.max(0.35, targetZoom * (d1 / d0)));
+        targetPan[0] += dx * 0.6;
+        targetPan[1] += dy * 0.6;
+        totalMoved += 99;
+      } else if (dragInfo) {
+        totalMoved += Math.abs(dx) + Math.abs(dy);
+        if (dragInfo.panMode) {
+          targetPan[0] += dx;
+          targetPan[1] += dy;
+        } else {
+          // Smooth 3D trackball orbit rotation
+          Rv = mul3(mul3(Ry(-dx * 0.0055), Rx(dy * 0.0055)), Rv);
+        }
+      }
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      lastInput = performance.now();
       return;
     }
-    const hit = findHitNode(e.clientX, e.clientY);
-    const comet = !hit ? findHitComet(e.clientX, e.clientY) : null;
+
+    // Hover feedback (desktop)
+    const hit = findHit(e.clientX, e.clientY);
+    const comet = !hit ? findCometHit(e.clientX, e.clientY) : null;
     hoveredId = hit ? hit.id : null;
     cv.style.cursor = hit || comet ? 'pointer' : 'grab';
   });
 
-  cv.addEventListener('pointerup', e => {
-    if (!dragging) return;
-    dragging = false;
-    try { cv.releasePointerCapture(e.pointerId); } catch {}
+  function findHit(sx, sy) {
+    let best = null, bd = Infinity;
+    for (const p of pickList) {
+      const d = Math.hypot(p.x - sx, p.y - sy);
+      if (d < p.r && d < bd) { bd = d; best = p.node; }
+    }
+    return best;
+  }
 
-    if (!dragMoved) {
-      const hit = findHitNode(e.clientX, e.clientY);
+  function findCometHit(sx, sy) {
+    return cometPick.find(c => Math.hypot(c.x - sx, c.y - sy) < 16) || null;
+  }
+
+  const endPointer = e => {
+    pts.delete(e.pointerId);
+    if (pts.size > 0) return;
+    cv.classList.remove('dragging');
+    if (dragInfo && totalMoved < 6) {
+      const hit = findHit(e.clientX, e.clientY);
       if (hit) {
         selectNode(hit.id, true);
-        return;
-      }
-      const comet = findHitComet(e.clientX, e.clientY);
-      if (comet) {
+      } else if (findCometHit(e.clientX, e.clientY)) {
         openDrawer('inbox');
-        return;
-      }
-      // Click on empty space deselects and closes drawer calmly
-      if (S.sel || drawerOpen) {
+      } else if (S.sel || drawerOpen) {
         S.sel = null;
         closeDrawer();
-        save();
-        updateTelemetry();
+        resetCamera(true);
       }
     }
-  });
+    dragInfo = null;
+  };
+
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', endPointer);
 
   cv.addEventListener('wheel', e => {
     e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.89;
-    const nextZ = Math.max(0.45, Math.min(2.6, cam.tz * factor));
-    // Zoom smoothly toward cursor
-    const mx = e.clientX - W / 2;
-    const my = e.clientY - H / 2;
-    const ratio = nextZ / cam.tz;
-    cam.tx = mx - (mx - cam.tx) * ratio;
-    cam.ty = my - (my - cam.ty) * ratio;
-    cam.tz = nextZ;
+    targetZoom = Math.min(4.5, Math.max(0.35, targetZoom * Math.exp(-e.deltaY * 0.0011)));
+    lastInput = performance.now();
   }, { passive: false });
+
+  // Safe Demo Transitions
+  function enterDemo() {
+    if (S.demo) return;
+    realBackup = S;
+    S = createDemoState();
+    closeDrawer();
+    focusMode = false;
+    document.body.classList.remove('focus-mode');
+    document.getElementById('focusBtn').classList.remove('active');
+    dirty = true;
+    resetCamera(true);
+    showToast('Демо-пространство (твои заметки сохранены)');
+  }
+
+  function exitDemo(silent = false) {
+    if (!S.demo) return;
+    S = realBackup ? realBackup : { demo: false, sel: null, nodes: [], inbox: [] };
+    save();
+    closeDrawer();
+    focusMode = false;
+    document.body.classList.remove('focus-mode');
+    document.getElementById('focusBtn').classList.remove('active');
+    dirty = true;
+    resetCamera(true);
+    if (!silent) {
+      showToast(S.nodes.length ? 'Возврат к твоему хранилищу' : 'Твоё чистое пространство готово');
+    }
+  }
 
   // Drawer Management
   function openDrawer(tab) {
     drawerOpen = true;
     if (tab) drawerTab = tab;
     document.body.classList.add('drawer-open');
+    document.getElementById('emptyOverlay').hidden = true;
     syncDrawerTabs();
     renderDrawer();
+    if (W > 820) targetPan[0] = -185;
   }
 
   function closeDrawer() {
@@ -1863,6 +2214,7 @@ body.drawer-open aside.drawer {
       document.body.classList.remove('focus-mode');
       document.getElementById('focusBtn').classList.remove('active');
     }
+    syncOverlaysAndTelemetry();
   }
 
   function syncDrawerTabs() {
@@ -1871,24 +2223,13 @@ body.drawer-open aside.drawer {
     );
   }
 
-  function frameNode(nodeId, zoomTo = null) {
-    const p = screenPos[nodeId];
-    if (!p) return;
-    const targetZ = zoomTo ?? Math.max(cam.tz, 1.15);
-    const offsetX = drawerOpen && window.innerWidth > 820 ? -190 : 0;
-    cam.tz = targetZ;
-    cam.tx = offsetX - p.wx * targetZ;
-    cam.ty = -p.wy * targetZ;
-  }
-
   function selectNode(id, openPanel = true) {
     S.sel = id;
-    save();
     if (openPanel) {
       openDrawer('node');
-      frameNode(id, focusMode ? 1.45 : Math.max(cam.tz, 1.08));
+      frameSelected(focusMode ? 1.85 : Math.max(targetZoom, 1.25));
     }
-    updateTelemetry();
+    syncOverlaysAndTelemetry();
   }
 
   // Drawer Rendering
@@ -1912,7 +2253,7 @@ body.drawer-open aside.drawer {
     drawerBody.innerHTML = `
       <input class="search-input" id="listSearch" placeholder="Поиск узлов и заметок…" value="${esc(listQuery)}">
       <div class="filter-strip" id="listFilters">
-        <button class="mini-pill ${listFilter === 'all' ? 'active' : ''}" data-lf="all" style="${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
+        <button class="mini-pill" data-lf="all" style="${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
         ${Object.entries(STATUSES).map(([k, v]) => `
           <button class="mini-pill" data-lf="${k}" style="${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
             <span class="dot ${v.dot}"></span>${v.label}
@@ -1949,18 +2290,14 @@ body.drawer-open aside.drawer {
               ${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}
             </div>
             <span class="node-row-meta">${lc ? '↔' + lc : ''}</span>
-          </li>
-        `;
+          </li>`;
       }).join('')}</ul>`;
 
       wrap.querySelectorAll('.node-row').forEach(row => {
         const id = row.dataset.go;
         row.addEventListener('mouseenter', () => { hoveredId = id; });
         row.addEventListener('mouseleave', () => { if (hoveredId === id) hoveredId = null; });
-        row.addEventListener('click', () => {
-          hoveredId = null;
-          selectNode(id, true);
-        });
+        row.addEventListener('click', () => { hoveredId = null; selectNode(id, true); });
       });
     };
 
@@ -1994,7 +2331,7 @@ body.drawer-open aside.drawer {
 
       <input class="title-input" id="fName" value="${esc(node.name)}" placeholder="Название узла">
 
-      <div class="field-label" style="margin-top:4px;"><span>Статус</span></div>
+      <div class="field-label" style="margin-top:2px;"><span>Статус</span></div>
       <div class="status-seg" id="statusSeg">
         ${Object.entries(STATUSES).map(([k, v]) => `
           <button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}">
@@ -2010,10 +2347,10 @@ body.drawer-open aside.drawer {
 
       <label class="field-label" for="fNotes">
         <span>Заметки</span>
-        <span style="opacity:.7">[[связь]] · - спутник</span>
+        <span style="opacity:.7">строка → звезда · [[связь]]</span>
       </label>
-      <textarea class="notes-area" id="fNotes" placeholder="- Подзаметка (создаёт звёздочку-спутник)&#10;Ссылка на другой узел: [[Название]]">${esc(node.notes)}</textarea>
-      <div class="notes-tip">Строки с <span class="mono">-</span> формируют звёзды-спутники в созвездии этого узла.</div>
+      <textarea class="notes-area" id="fNotes" placeholder="Каждая строка — отдельная звезда вокруг узла.&#10;Ссылка на другой узел: [[Название]]">${esc(node.notes)}</textarea>
+      <div class="notes-tip">Каждая строка становится звездой; <span class="mono">[[Узел]]</span> тянет луч прямо от этой звезды.</div>
 
       ${linkable.length ? `
         <div class="field-label"><span>Быстрая связь</span></div>
@@ -2037,36 +2374,42 @@ body.drawer-open aside.drawer {
     };
     autoSize();
 
-    fName.addEventListener('input', e => { node.name = e.target.value; save(); updateTelemetry(); });
+    fName.addEventListener('input', e => { node.name = e.target.value; dirty = true; save(); });
     fNext.addEventListener('input', e => { node.next = e.target.value; autoSize(); save(); });
     fNotes.addEventListener('input', e => {
       node.notes = e.target.value;
+      dirty = true;
       save();
       document.getElementById('linksSection').innerHTML =
         renderLinksHtml(resolvedLinks(node), backlinks(node), unresolvedLinkNames(node));
-      updateTelemetry();
     });
 
     document.getElementById('statusSeg').addEventListener('click', e => {
       const btn = e.target.closest('[data-st]');
       if (!btn) return;
       node.status = btn.dataset.st;
+      dirty = true;
       save();
       renderNodeTab(node);
-      updateTelemetry();
     });
 
     drawerBody.querySelectorAll('[data-insert]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const sep = node.notes && !/\s$/.test(node.notes) ? ' ' : '';
-        node.notes = (node.notes || '') + `${sep}[[${btn.dataset.insert}]]`;
+        const sep = node.notes && !node.notes.endsWith('\n') ? '\n' : '';
+        node.notes = (node.notes || '') + `${sep}Связано с [[${btn.dataset.insert}]]`;
+        dirty = true;
         save();
         renderNodeTab(node);
-        updateTelemetry();
       });
     });
 
-    document.getElementById('focusThisBtn').onclick = () => frameNode(node.id, 1.55);
+    document.getElementById('focusThisBtn').onclick = () => {
+      focusMode = true;
+      document.body.classList.add('focus-mode');
+      document.getElementById('focusBtn').classList.add('active');
+      frameSelected(1.9);
+    };
+
     document.getElementById('expOneMd').onclick = () => exportSingleMd(node);
 
     let armed = false;
@@ -2080,11 +2423,11 @@ body.drawer-open aside.drawer {
       }
       S.nodes = S.nodes.filter(n => n.id !== node.id);
       S.sel = null;
+      dirty = true;
       save();
       drawerTab = 'list';
       syncDrawerTabs();
       renderDrawer();
-      updateTelemetry();
       showToast('Узел удалён');
     };
   }
@@ -2125,7 +2468,7 @@ body.drawer-open aside.drawer {
     drawerBody.innerHTML = `
       <form class="inbox-form" id="inboxForm">
         <input class="inbox-input" id="inboxInput" placeholder="Мысль, идея, задача — Enter" autocomplete="off">
-        <button class="mini-pill" type="submit" style="height:34px;padding:0 12px;">+</button>
+        <button class="mini-pill" type="submit" style="height:36px;padding:0 12px;">+</button>
       </form>
       <div class="field-label" style="margin-top:0;">
         <span>На внешней орбите</span>
@@ -2157,10 +2500,11 @@ body.drawer-open aside.drawer {
       const inp = document.getElementById('inboxInput');
       const v = inp.value.trim();
       if (!v) return;
+      if (S.demo) exitDemo(true);
       S.inbox.unshift({ id: uid(), t: v });
+      dirty = true;
       save();
-      renderInboxTab();
-      updateTelemetry();
+      openDrawer('inbox');
       document.getElementById('inboxInput')?.focus();
     });
 
@@ -2171,14 +2515,25 @@ body.drawer-open aside.drawer {
         if (!b) return;
         if (b.dataset.rm) {
           S.inbox = S.inbox.filter(i => i.id !== b.dataset.rm);
+          dirty = true;
           save();
           renderInboxTab();
-          updateTelemetry();
         } else if (b.dataset.promote) {
           const item = S.inbox.find(i => i.id === b.dataset.promote);
           if (!item) return;
+          if (S.demo) {
+            const text = item.t;
+            exitDemo(true);
+            const created = createNode(text, 'idea');
+            dirty = true;
+            save();
+            selectNode(created.id, true);
+            showToast(`«${created.name}» добавлен в твоё хранилище`);
+            return;
+          }
           S.inbox = S.inbox.filter(i => i.id !== item.id);
           const created = createNode(item.t, 'idea');
+          dirty = true;
           save();
           selectNode(created.id, true);
           showToast(`«${created.name}» выведен на орбиту`);
@@ -2187,7 +2542,6 @@ body.drawer-open aside.drawer {
     }
   }
 
-  // Delegated link/spawn clicks inside drawer
   drawerBody.addEventListener('click', e => {
     const go = e.target.closest('[data-go]');
     if (go && drawerTab === 'node') {
@@ -2197,6 +2551,7 @@ body.drawer-open aside.drawer {
     const sp = e.target.closest('[data-spawn]');
     if (sp) {
       const created = createNode(sp.dataset.spawn, 'idea');
+      dirty = true;
       save();
       selectNode(created.id, true);
       showToast(`Создан узел «${created.name}»`);
@@ -2208,52 +2563,43 @@ body.drawer-open aside.drawer {
       id: uid(),
       name: (name || 'Новый узел').trim(),
       status,
-      ring: 0.32 + Math.random() * 0.56,
       ph: Math.random() * Math.PI * 2,
       next: '',
-      notes: '- Первая мысль'
+      notes: ''
     };
     S.nodes.push(node);
     return node;
   }
 
   function addAndEditNode() {
+    if (S.demo) exitDemo(true);
     const node = createNode('Новый узел', 'idea');
+    dirty = true;
     save();
     selectNode(node.id, true);
     const inp = document.getElementById('fName');
     if (inp) { inp.focus(); inp.select(); }
   }
 
-  function updateTelemetry() {
-    const { links, subs } = edgeSummary();
-    document.getElementById('telemetry').textContent =
-      `${S.nodes.length} узлов · ${subs} звёзд · ${links} связей · ${S.inbox.length} входящих`;
-    document.getElementById('inboxBadge').textContent = S.inbox.length;
-  }
-
-  function updateMotionUI() {
-    const p = PREFS.paused || reduceMotion;
-    document.getElementById('motionIcon').textContent = p ? '▶' : '❚❚';
-    document.getElementById('motionLabel').textContent = p ? 'Пуск' : 'Пауза';
-  }
-
-  // HUD Event Bindings
+  // HUD Controls
   document.getElementById('openListBtn').onclick = () => {
-    if (drawerOpen && drawerTab === 'list') closeDrawer();
+    if (drawerOpen && drawerTab === 'list') { closeDrawer(); resetCamera(true); }
     else openDrawer('list');
   };
 
   document.getElementById('inboxToggleBtn').onclick = () => {
-    if (drawerOpen && drawerTab === 'inbox') closeDrawer();
+    if (drawerOpen && drawerTab === 'inbox') { closeDrawer(); resetCamera(true); }
     else openDrawer('inbox');
   };
 
   document.getElementById('addBtn').onclick = addAndEditNode;
+  document.getElementById('emptyAddBtn').onclick = addAndEditNode;
+  document.getElementById('emptyDemoBtn').onclick = enterDemo;
+  document.getElementById('exitDemoBtn').onclick = () => exitDemo(false);
 
   document.getElementById('closeDrawerBtn').onclick = () => {
     closeDrawer();
-    resetCamera();
+    resetCamera(true);
   };
 
   document.querySelectorAll('.drawer-tab').forEach(b => {
@@ -2268,8 +2614,7 @@ body.drawer-open aside.drawer {
     focusMode = false;
     document.body.classList.remove('focus-mode');
     document.getElementById('focusBtn').classList.remove('active');
-    resetCamera();
-    showToast('Вид сброшен');
+    resetCamera(false);
   };
 
   document.getElementById('focusBtn').onclick = () => {
@@ -2280,12 +2625,12 @@ body.drawer-open aside.drawer {
       const target = cur() || S.nodes.find(n => n.status === 'work') || S.nodes[0];
       if (target) {
         S.sel = target.id;
-        frameNode(target.id, 1.48);
+        frameSelected(1.85);
         if (drawerOpen) renderDrawer();
       }
       showToast('Режим фокуса');
     } else {
-      resetCamera();
+      resetCamera(true);
     }
   };
 
@@ -2312,6 +2657,15 @@ body.drawer-open aside.drawer {
 
   document.addEventListener('click', e => {
     if (!custPop.contains(e.target) && e.target !== custBtn) closeCust();
+  });
+
+  document.getElementById('dimSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-dim-val]');
+    if (!b) return;
+    PREFS.dim = b.dataset.dimVal;
+    applyPrefs();
+    resetCamera(true);
+    showToast(PREFS.dim === '3d' ? 'Режим 3D космос' : 'Режим 2D карта');
   });
 
   document.getElementById('themeSeg').addEventListener('click', e => {
@@ -2341,7 +2695,13 @@ body.drawer-open aside.drawer {
     savePrefs();
   });
 
-  // Export / Import / Demo / Clear
+  document.getElementById('toggleDemoAction').onclick = () => {
+    closeCust();
+    if (S.demo) exitDemo(false);
+    else enterDemo();
+  };
+
+  // Export / Import / Clear
   function downloadFile(filename, content, type = 'text/plain;charset=utf-8') {
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
@@ -2373,7 +2733,7 @@ body.drawer-open aside.drawer {
 
   document.getElementById('expJson').onclick = () => {
     closeCust();
-    downloadFile('mind-os-backup.json', JSON.stringify(S, null, 2), 'application/json');
+    downloadFile('mind-os-backup.json', JSON.stringify({ nodes: S.nodes, inbox: S.inbox }, null, 2), 'application/json');
     showToast('Экспортирован mind-os-backup.json');
   };
 
@@ -2389,15 +2749,16 @@ body.drawer-open aside.drawer {
     reader.onload = () => {
       try {
         const data = JSON.parse(String(reader.result));
-        if (!Array.isArray(data.nodes)) throw new Error();
-        S = { sel: null, nodes: data.nodes, inbox: Array.isArray(data.inbox) ? data.inbox : [] };
+        const nodes = Array.isArray(data.nodes) ? data.nodes : (Array.isArray(data.projects) ? data.projects : null);
+        if (!nodes) throw new Error();
+        S = { demo: false, sel: null, nodes, inbox: Array.isArray(data.inbox) ? data.inbox : [] };
+        dirty = true;
         save();
-        updateTelemetry();
         if (drawerOpen) renderDrawer();
-        resetCamera();
-        showToast(`Импортировано узлов: ${S.nodes.length}`);
+        resetCamera(true);
+        showToast(`Импортировано: ${pl(S.nodes.length, ['узел', 'узла', 'узлов'])}`);
       } catch {
-        showToast('Ошибка чтения JSON');
+        showToast('Не удалось прочитать JSON');
       }
     };
     reader.readAsText(file);
@@ -2420,33 +2781,24 @@ body.drawer-open aside.drawer {
     showToast('Экспортирован mind-os.md');
   };
 
-  document.getElementById('loadDemoBtn').onclick = () => {
-    closeCust();
-    S = createStarterVault();
-    save();
-    updateTelemetry();
-    if (drawerOpen) renderDrawer();
-    resetCamera();
-    showToast('Загружен пример mind-os');
-  };
-
   let clearArmed = false;
   document.getElementById('clearAllBtn').onclick = e => {
     const btn = e.currentTarget;
     if (!clearArmed) {
       clearArmed = true;
       btn.querySelector('span').textContent = 'Точно очистить всё?';
-      setTimeout(() => { clearArmed = false; btn.querySelector('span').textContent = 'Очистить всё'; }, 3000);
+      setTimeout(() => { clearArmed = false; btn.querySelector('span').textContent = 'Очистить своё'; }, 3000);
       return;
     }
     clearArmed = false;
-    btn.querySelector('span').textContent = 'Очистить всё';
+    btn.querySelector('span').textContent = 'Очистить своё';
     closeCust();
-    S = { sel: null, nodes: [], inbox: [] };
+    S = { demo: false, sel: null, nodes: [], inbox: [] };
+    realBackup = S;
+    dirty = true;
     save();
-    updateTelemetry();
     closeDrawer();
-    resetCamera();
+    resetCamera(true);
     showToast('Хранилище очищено');
   };
 
@@ -2490,7 +2842,6 @@ body.drawer-open aside.drawer {
           <span class="sub">новый</span>
         </button>`;
     }
-
     cmdResults.innerHTML = html || `<div class="empty-note" style="padding:12px;">Ничего не найдено</div>`;
   }
 
@@ -2503,15 +2854,13 @@ body.drawer-open aside.drawer {
   });
   cmdResults.addEventListener('click', e => {
     const open = e.target.closest('[data-cmd-open]');
-    if (open) {
-      closeCmd();
-      selectNode(open.dataset.cmdOpen, true);
-      return;
-    }
+    if (open) { closeCmd(); selectNode(open.dataset.cmdOpen, true); return; }
     const create = e.target.closest('[data-cmd-create]');
     if (create) {
       closeCmd();
+      if (S.demo) exitDemo(true);
       const created = createNode(create.dataset.cmdCreate, 'idea');
+      dirty = true;
       save();
       selectNode(created.id, true);
       showToast(`Создан узел «${created.name}»`);
@@ -2534,10 +2883,10 @@ body.drawer-open aside.drawer {
         focusMode = false;
         document.body.classList.remove('focus-mode');
         document.getElementById('focusBtn').classList.remove('active');
-        resetCamera();
+        resetCamera(true);
         return;
       }
-      if (drawerOpen) { closeDrawer(); resetCamera(); }
+      if (drawerOpen) { closeDrawer(); resetCamera(true); }
       return;
     }
 
@@ -2551,11 +2900,35 @@ body.drawer-open aside.drawer {
     else if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') { e.preventDefault(); addAndEditNode(); }
   });
 
+  // PWA Service Worker & Install Prompt
+  if ('serviceWorker' in navigator && /^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  let deferredInstall = null;
+  const installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+    installBtn.hidden = false;
+  });
+  installBtn.onclick = async () => {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    await deferredInstall.userChoice.catch(() => {});
+    deferredInstall = null;
+    installBtn.hidden = true;
+  };
+  window.addEventListener('appinstalled', () => {
+    installBtn.hidden = true;
+    showToast('mind-os установлен');
+  });
+
   // Boot
   applyPrefs();
   resize();
-  updateTelemetry();
-  requestAnimationFrame(loop);
+  buildGraph();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
