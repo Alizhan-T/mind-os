@@ -17,6 +17,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+try{var _p=JSON.parse(localStorage.getItem('mind-os.prefs')||'{}');if(_p.theme==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}
+</script>
 <style>
 :root,
 [data-theme="dark"] {
@@ -1166,9 +1169,121 @@ body.drawer-open aside.drawer {
   z-index: 90;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
+
+/* ==================== SUBTLE LAUNCH ANIMATION ==================== */
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.boot-splash.is-leaving {
+  opacity: 0;
+  transform: scale(1.035);
+  pointer-events: none;
+}
+.boot-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: bootRise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.boot-emblem {
+  width: 68px;
+  height: 68px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.boot-emblem::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 68%);
+  animation: bootHalo 620ms ease-out both;
+}
+[data-theme="light"] .boot-emblem::before {
+  background: radial-gradient(circle, rgba(10, 10, 12, 0.08) 0%, rgba(10, 10, 12, 0) 68%);
+}
+.boot-svg {
+  width: 68px;
+  height: 68px;
+  position: relative;
+  z-index: 1;
+}
+.boot-peak-l { fill: #F8F8FA; }
+.boot-peak-r { fill: #9C9CA6; }
+.boot-bar-l  { fill: #E4E4EC; }
+.boot-bar-r  { fill: #8A8A94; }
+.boot-star   { fill: #FFFFFF; transform-origin: 32px 12px; animation: bootStar 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+[data-theme="light"] .boot-peak-l { fill: #0E0E12; }
+[data-theme="light"] .boot-peak-r { fill: #52525B; }
+[data-theme="light"] .boot-bar-l  { fill: #27272E; }
+[data-theme="light"] .boot-bar-r  { fill: #71717A; }
+[data-theme="light"] .boot-star   { fill: #0A0A0C; }
+
+.boot-word {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  opacity: 0;
+  animation: bootWord 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+}
+
+body.booting .app-shell {
+  opacity: 0;
+  transform: scale(0.992);
+}
+.app-shell {
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bootRise {
+  from { opacity: 0; transform: translateY(8px) scale(0.93); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bootStar {
+  0%   { opacity: 0; transform: translateY(-4px) scale(0.4); }
+  65%  { opacity: 1; transform: translateY(0) scale(1.18); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes bootHalo {
+  from { opacity: 0; transform: scale(0.65); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes bootWord {
+  from { opacity: 0; letter-spacing: 0.22em; }
+  to   { opacity: 0.68; letter-spacing: 0.12em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-splash { display: none !important; }
+  body.booting .app-shell { opacity: 1; transform: none; }
+}
 </style>
 </head>
-<body data-mode="graph">
+<body data-mode="graph" class="booting">
+<div class="boot-splash" id="bootSplash" aria-hidden="true">
+  <div class="boot-mark">
+    <div class="boot-emblem">
+      <svg class="boot-svg" viewBox="0 0 64 64" fill="none">
+        <circle class="boot-star" cx="32" cy="12" r="2.3"/>
+        <polygon class="boot-bar-r" points="32,34.6 42.6,37.8 45.1,42.0 32,38.8"/>
+        <polygon class="boot-bar-l" points="21.4,37.8 32,34.6 32,38.8 18.9,42.0"/>
+        <polygon class="boot-peak-r" points="32,17.3 50.0,46.7 43.5,46.7 32,27.8"/>
+        <polygon class="boot-peak-l" points="14.0,46.7 32,17.3 32,27.8 20.5,46.7"/>
+      </svg>
+    </div>
+    <span class="boot-word">mind-os</span>
+  </div>
+</div>
 <div class="app-shell">
   <!-- Native-style Minimalist Topbar -->
   <header class="topbar">
@@ -1959,6 +2074,7 @@ body.drawer-open aside.drawer {
   }
 
   async function openFolderVault() {
+    await flushDiskWrites();
     if (desktop) {
       try {
         const loaded = await desktop.pickVaultFolder();
@@ -2006,6 +2122,7 @@ body.drawer-open aside.drawer {
 
   async function reloadFolderVault() {
     if (!diskVault) return;
+    await flushDiskWrites();
     if (diskVault.kind === 'electron' && desktop) {
       const loaded = await desktop.readVault();
       if (loaded) applyLoadedDiskVault('electron', loaded.vaultName, loaded.vaultPath, loaded.nodes, loaded.inbox);
@@ -2016,6 +2133,7 @@ body.drawer-open aside.drawer {
   }
 
   async function closeFolderVault() {
+    await flushDiskWrites();
     for (const timer of writeTimers.values()) clearTimeout(timer);
     writeTimers.clear();
     pendingWrites.clear();
@@ -2032,9 +2150,28 @@ body.drawer-open aside.drawer {
     showToast(t('toastFolderClosed'));
   }
 
-  // Debounced disk persistence for individual notes
+  // Debounced disk persistence for individual notes + in-flight write tracking
   const writeTimers = new Map();
   const pendingWrites = new Map();
+  const inflightWrites = new Set();
+
+  function track(promise) {
+    const p = Promise.resolve(promise);
+    inflightWrites.add(p);
+    p.finally(() => inflightWrites.delete(p));
+    return p;
+  }
+
+  async function flushDiskWrites() {
+    const rn = flushPendingRename();
+    if (rn) track(rn);
+    for (const node of [...pendingWrites.values()]) persistNoteToDisk(node, true);
+    // a rename or write may queue another write, so wait until everything has settled
+    for (let i = 0; i < 5 && inflightWrites.size; i++) {
+      await Promise.allSettled([...inflightWrites]);
+    }
+  }
+
   function persistNoteToDisk(node, immediate = false) {
     if (S.demo || !diskVault || !node) return;
     const run = async () => {
@@ -2064,7 +2201,7 @@ body.drawer-open aside.drawer {
     };
     clearTimeout(writeTimers.get(node.id));
     pendingWrites.set(node.id, node);
-    const go = () => { writeTimers.delete(node.id); pendingWrites.delete(node.id); run(); };
+    const go = () => { writeTimers.delete(node.id); pendingWrites.delete(node.id); return track(run()); };
     if (immediate) go();
     else writeTimers.set(node.id, setTimeout(go, 320));
   }
@@ -2090,7 +2227,10 @@ body.drawer-open aside.drawer {
     pendingWrites.clear();
   });
 
-  async function renameNoteOnDisk(node, newName) {
+  function renameNoteOnDisk(node, newName) {
+    return track(renameNoteOnDiskRaw(node, newName));
+  }
+  async function renameNoteOnDiskRaw(node, newName) {
     if (S.demo || !diskVault || !node) return;
     clearTimeout(writeTimers.get(node.id));
     writeTimers.delete(node.id);
@@ -2183,8 +2323,9 @@ body.drawer-open aside.drawer {
     if (typeof pendingRenameCommit === 'function') {
       const fn = pendingRenameCommit;
       pendingRenameCommit = null;
-      fn();
+      return fn();
     }
+    return null;
   }
 
   function save(changedNode = null, immediateDisk = false) {
@@ -4218,8 +4359,30 @@ body.drawer-open aside.drawer {
   };
   window.addEventListener('appinstalled', () => { installBtn.hidden = true; showToast(t('toastInstalled')); });
 
-  // Boot (auto-reopen last desktop .md vault if available!)
+  // Boot (auto-reopen last desktop .md vault + subtle launch reveal)
+  function finishLaunchReveal(immediate = false) {
+    const splash = document.getElementById('bootSplash');
+    if (!document.body.classList.contains('booting') && !splash) return;
+    if (!reduceMotion && !immediate) {
+      zoom = 0.84;
+      if (PREFS.dim === '3d') Rv = mul3(Ry(-0.14), V3_DEFAULT());
+    }
+    document.body.classList.remove('booting');
+    if (!splash) return;
+    if (reduceMotion || immediate) {
+      splash.remove();
+      return;
+    }
+    splash.classList.add('is-leaving');
+    setTimeout(() => splash.remove(), 420);
+  }
+
   async function boot() {
+    const t0 = performance.now();
+    const skipSplash = () => finishLaunchReveal(true);
+    window.addEventListener('pointerdown', skipSplash, { once: true });
+    window.addEventListener('keydown', skipSplash, { once: true });
+
     applyPrefs();
     setMode(PREFS.mode);
     if (desktop) {
@@ -4234,6 +4397,14 @@ body.drawer-open aside.drawer {
     resize();
     renderAllViews();
     requestAnimationFrame(frame);
+
+    const minBeat = reduceMotion ? 0 : 440;
+    const wait = Math.max(0, minBeat - (performance.now() - t0));
+    setTimeout(() => {
+      window.removeEventListener('pointerdown', skipSplash);
+      window.removeEventListener('keydown', skipSplash);
+      finishLaunchReveal(false);
+    }, wait);
   }
   boot();
 })();
