@@ -2254,6 +2254,7 @@ body.intro-chrome .sidebar {
   }
 
   function save(changedNode = null, immediateDisk = false) {
+    wake(2, false);
     if (S.demo) {
       const dt = document.getElementById('demoText');
       if (dt) dt.textContent = t('demoUnsaved');
@@ -2671,6 +2672,25 @@ body.intro-chrome .sidebar {
   let simTime = 0, lastTs = 0, lastInput = -1e9;
   let pickList = [], cometPick = [];
 
+  // Precomputed 72-segment unit circle for 3D orbital rings (avoids thousands of cos/sin per frame)
+  const RING_CS = Array.from({ length: 73 }, (_, i) => {
+    const a = (i / 72) * Math.PI * 2;
+    return [Math.cos(a), Math.sin(a)];
+  });
+
+  // Power-saving render loop state (0% CPU in Editor / Pause / hidden tab; ~30 FPS calm drift; full FPS on input)
+  let rafId = 0, lastDrawTs = 0, settleFrames = 0, lastActivity = 0, focErr = 0, snapCamera = false;
+
+  function wake(frames = 3, boostFps = true) {
+    if (PREFS.mode === 'editor' || document.hidden) return;
+    if (boostFps) lastActivity = performance.now();
+    settleFrames = Math.max(settleFrames, frames);
+    if (!rafId) {
+      lastTs = 0; // no time jump after a long sleep
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+
   function resize() {
     const rect = graphPane.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -2684,6 +2704,7 @@ body.intro-chrome .sidebar {
     const r = rng('ambient-dust');
     const count = Math.min(180, Math.round((W * H) / 6800));
     bgStars = Array.from({ length: count }, () => [r() * W, r() * H, r() * 0.8 + 0.35, 0.08 + r() * 0.22]);
+    wake(2, false);
   }
   new ResizeObserver(resize).observe(graphPane);
 
@@ -2691,12 +2712,16 @@ body.intro-chrome .sidebar {
     Rv = PREFS.dim === '3d' ? V3_DEFAULT() : I3();
     targetZoom = 1;
     targetPan = [PREFS.mode === 'graph' && drawerOpen && W > 820 ? -185 : 0, 0];
+    focErr = 1;
+    wake(3, true);
     if (!silent) showToast(t('toastViewReset'));
   }
 
   function frameSelected(zoomGoal = 1.55) {
     targetZoom = Math.max(targetZoom, zoomGoal);
     targetPan = [PREFS.mode === 'graph' && drawerOpen && W > 820 ? -190 : 0, PREFS.mode === 'graph' && drawerOpen && W <= 720 ? -H * 0.16 : 0];
+    focErr = 1;
+    wake(3, true);
   }
 
   function setMode(mode) {
@@ -2758,6 +2783,7 @@ body.intro-chrome .sidebar {
     document.getElementById('motionIcon').textContent = paused ? '▶' : '❚❚';
     document.getElementById('motionLabel').textContent = paused ? t('resume') : t('pause');
     savePrefs();
+    wake(2, false);
   }
 
   // Comet Ignition Launch State (runs natively on the live 3D/2D canvas)
@@ -2773,6 +2799,7 @@ body.intro-chrome .sidebar {
   function skipIntro() {
     introStart = null;
     document.body.classList.remove('intro-chrome');
+    wake(2, false);
   }
 
   function draw() {
@@ -2838,6 +2865,8 @@ body.intro-chrome .sidebar {
       ? G.hubs.find(H => H.node.id === S.sel) || null : null;
     const tgt = activeTargetHub ? activeTargetHub.w : [0, 0, 0];
     for (let i = 0; i < 3; i++) foc[i] += (tgt[i] - foc[i]) * 0.085;
+    if (snapCamera) { foc = [tgt[0], tgt[1], tgt[2]]; snapCamera = false; }
+    focErr = Math.max(Math.abs(tgt[0] - foc[0]), Math.abs(tgt[1] - foc[1]), Math.abs(tgt[2] - foc[2]));
 
     const project = w => {
       const dx = w[0] - foc[0], dy = w[1] - foc[1], dz = w[2] - foc[2];
@@ -2888,9 +2917,10 @@ body.intro-chrome .sidebar {
         ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
         ctx.beginPath();
         if (is3D) {
+          const rRing = H.R * introSpread;
           for (let i = 0; i <= 72; i++) {
-            const ang = (i / 72) * Math.PI * 2;
-            const pt = project(ap3(H.M3, [Math.cos(ang) * H.R * introSpread, 0, Math.sin(ang) * H.R * introSpread]));
+            const [cs, sn] = RING_CS[i];
+            const pt = project(ap3(H.M3, [cs * rRing, 0, sn * rRing]));
             i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]);
           }
         } else {
@@ -3164,19 +3194,59 @@ body.intro-chrome .sidebar {
     ];
   }
 
+  function cameraSettled() {
+    return Math.abs(targetZoom - zoom) < 0.00005 * Math.max(zoom, 0.1)
+      && Math.abs(targetPan[0] - pan[0]) < 0.01
+      && Math.abs(targetPan[1] - pan[1]) < 0.01
+      && focErr < 0.002;
+  }
+
   function frame(ts) {
+    rafId = 0;
+    const graphVisible = PREFS.mode !== 'editor' && !document.hidden;
+    if (!graphVisible) return;
+
+    const drifting = !PREFS.paused && !reduceMotion;
+    const busy = dragInfo || pts.size > 0 || introStart !== null || !cameraSettled()
+      || ts - lastActivity < 900 || ts - lastInput < 900;
+
+    // Calm space drift: draw every ~33 ms (~30 FPS) when idle; full 60-120 FPS while interacting
+    if (drifting && !busy && !dirty && settleFrames === 0 && lastDrawTs && ts - lastDrawTs < 31) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+
     const dt = Math.min(50, lastTs ? ts - lastTs : 16);
     lastTs = ts;
-    if (!PREFS.paused && !reduceMotion && PREFS.mode !== 'editor') {
+    if (drifting) {
       simTime += dt;
       if (PREFS.dim === '3d' && !dragInfo && pts.size === 0 && ts - lastInput > 2400) {
         Rv = mul3(Ry(dt * 0.000055), Rv);
       }
     }
     if (dirty) buildGraph();
+    // Easing has settled: snap exactly to resting coordinates so idle frames are pixel-clean
+    if (settleFrames === 0 && cameraSettled()) {
+      zoom = targetZoom;
+      pan[0] = targetPan[0];
+      pan[1] = targetPan[1];
+      snapCamera = true;
+    }
     draw();
-    requestAnimationFrame(frame);
+    lastDrawTs = ts;
+    if (settleFrames > 0) settleFrames--;
+
+    if (drifting || busy || settleFrames > 0 || dirty || !cameraSettled()) {
+      rafId = requestAnimationFrame(frame);
+    }
   }
+
+  // Wake at full FPS on direct graph interaction; wake cleanly without 120 FPS revving elsewhere
+  for (const evt of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchstart']) {
+    cv.addEventListener(evt, () => wake(3, true), { passive: true });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(2, false); });
+  window.addEventListener('focus', () => wake(2, false));
 
   // Canvas Pointer & Touch Interactions (coordinates relative to canvas!)
   const pts = new Map();
@@ -3771,8 +3841,8 @@ body.intro-chrome .sidebar {
       }).join('')}</ul>` : `<p class="empty-note">${esc(t('noNotesFound'))}</p>`;
       wrap.querySelectorAll('.node-row').forEach(row => {
         const id = row.dataset.go;
-        row.addEventListener('mouseenter', () => { hoveredId = id; });
-        row.addEventListener('mouseleave', () => { if (hoveredId === id) hoveredId = null; });
+        row.addEventListener('mouseenter', () => { hoveredId = id; wake(2, false); });
+        row.addEventListener('mouseleave', () => { if (hoveredId === id) { hoveredId = null; wake(2, false); } });
         row.addEventListener('click', () => { hoveredId = null; selectNode(id, PREFS.mode === 'graph'); });
       });
     };
@@ -3988,6 +4058,7 @@ body.intro-chrome .sidebar {
   function selectNode(id, openGraphDrawer = true) {
     flushPendingRename();
     S.sel = id;
+    focErr = 1;
     if (PREFS.mode === 'graph' && openGraphDrawer) {
       openDrawer('node');
       frameSelected(focusMode ? 1.85 : Math.max(targetZoom, 1.22));
@@ -3995,6 +4066,7 @@ body.intro-chrome .sidebar {
       renderEditorPane();
       renderExplorerList();
       if (drawerOpen) renderDrawer();
+      wake(3, false);
     }
     syncOverlaysAndTelemetry();
   }
@@ -4055,6 +4127,7 @@ body.intro-chrome .sidebar {
     renderExplorerInbox();
     renderEditorPane();
     if (drawerOpen) renderDrawer();
+    wake(2, false);
   }
 
   // ==================== WIRE UP CONTROLS ====================
@@ -4167,11 +4240,13 @@ body.intro-chrome .sidebar {
     PREFS.web = Number(e.target.value);
     document.getElementById('webVal').textContent = `${PREFS.web}%`;
     savePrefs();
+    wake(2, true);
   });
   document.getElementById('glowSlider').addEventListener('input', e => {
     PREFS.glow = Number(e.target.value);
     document.getElementById('glowVal').textContent = `${PREFS.glow}%`;
     savePrefs();
+    wake(2, true);
   });
   document.getElementById('toggleDemoAction').onclick = () => { closeCust(); S.demo ? exitDemo(false) : enterDemo(); };
 
@@ -4406,7 +4481,7 @@ body.intro-chrome .sidebar {
         document.body.classList.remove('intro-chrome');
       }, 1200);
     }
-    requestAnimationFrame(frame);
+    wake(4, true);
   }
   boot();
 })();
