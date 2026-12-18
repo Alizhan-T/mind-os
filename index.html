@@ -1891,7 +1891,7 @@ body.drawer-open aside.drawer {
   }
 
   function parseMdBrowser(raw, fileName) {
-    const text = String(raw || '').replace(/\r\n/g, '\n');
+    const text = String(raw || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
     let body = text, status = 'idea', next = '', ph = null, extra = [];
     const m = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
     if (m) {
@@ -1904,7 +1904,8 @@ body.drawer-open aside.drawer {
         if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
           v = v.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
         }
-        if (k === 'status' && STATUSES[v.toLowerCase()]) status = v.toLowerCase();
+        if (k === 'mind-status' && STATUSES[v.toLowerCase()]) status = v.toLowerCase();
+        else if (k === 'status' && STATUSES[v.toLowerCase()] && !/^\s*mind-status\s*:/im.test(m[1])) status = v.toLowerCase();
         else if (k === 'next') next = v;
         else if (k === 'ph' && Number.isFinite(Number(v))) ph = Number(v);
         else extra.push(line);
@@ -1919,7 +1920,8 @@ body.drawer-open aside.drawer {
   }
 
   function serializeMdNote(note) {
-    const fm = [`status: ${STATUSES[note.status] ? note.status : 'idea'}`];
+    const foreignStatus = /^\s*status\s*:/im.test(String(note.extraFrontmatter || ''));
+    const fm = [`${foreignStatus ? 'mind-status' : 'status'}: ${STATUSES[note.status] ? note.status : 'idea'}`];
     if (note.next && note.next.trim()) {
       fm.push(`next: "${note.next.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ').trim()}"`);
     }
@@ -1947,7 +1949,7 @@ body.drawer-open aside.drawer {
         const file = await entry.getFile();
         const text = await file.text();
         if (name.toLowerCase() === '_inbox.md') {
-          inbox = text.split('\n').map(l => l.match(/^\s*[-*]\s*(?:\[\s\]\s*)?(.+)$/)?.[1]?.trim()).filter(Boolean).map(t => ({ id: uid(), t }));
+          inbox = text.replace(/^\uFEFF/, '').split('\n').filter(l => !/^\s*[-*]\s*\[[xX]\]/.test(l)).map(l => l.match(/^\s*[-*]\s*(?:\[\s\]\s*)?(.+)$/)?.[1]?.trim()).filter(Boolean).map(t => ({ id: uid(), t }));
         } else {
           nodes.push(parseMdBrowser(text, name));
         }
@@ -1985,6 +1987,9 @@ body.drawer-open aside.drawer {
 
   function applyLoadedDiskVault(kind, name, pathStr, nodes, inbox) {
     pendingRenameCommit = null;
+    for (const timer of writeTimers.values()) clearTimeout(timer);
+    writeTimers.clear();
+    pendingWrites.clear();
     diskVault = { kind, name, path: pathStr };
     const clean = cleanNodes(nodes);
     S = { demo: false, sel: clean[0]?.id || null, nodes: clean, inbox: cleanInbox(inbox) };
@@ -2011,6 +2016,9 @@ body.drawer-open aside.drawer {
   }
 
   async function closeFolderVault() {
+    for (const timer of writeTimers.values()) clearTimeout(timer);
+    writeTimers.clear();
+    pendingWrites.clear();
     if (desktop && diskVault?.kind === 'electron') await desktop.closeVault();
     webDirHandle = null;
     diskVault = null;
@@ -2026,6 +2034,7 @@ body.drawer-open aside.drawer {
 
   // Debounced disk persistence for individual notes
   const writeTimers = new Map();
+  const pendingWrites = new Map();
   function persistNoteToDisk(node, immediate = false) {
     if (S.demo || !diskVault || !node) return;
     const run = async () => {
@@ -2054,13 +2063,38 @@ body.drawer-open aside.drawer {
       }
     };
     clearTimeout(writeTimers.get(node.id));
-    if (immediate) run();
-    else writeTimers.set(node.id, setTimeout(run, 320));
+    pendingWrites.set(node.id, node);
+    const go = () => { writeTimers.delete(node.id); pendingWrites.delete(node.id); run(); };
+    if (immediate) go();
+    else writeTimers.set(node.id, setTimeout(go, 320));
   }
+
+  // Closing the window kills timers: write what is still waiting, synchronously
+  window.addEventListener('beforeunload', () => {
+    if (!diskVault || diskVault.kind !== 'electron' || !desktop?.writeNoteSync) return;
+    for (const node of pendingWrites.values()) {
+      if (!node.filePath) continue;
+      clearTimeout(writeTimers.get(node.id));
+      try {
+        desktop.writeNoteSync({
+          filePath: node.filePath,
+          name: node.name,
+          status: node.status,
+          next: node.next,
+          ph: node.ph,
+          notes: node.notes,
+          extraFrontmatter: node.extraFrontmatter
+        });
+      } catch {}
+    }
+    pendingWrites.clear();
+  });
 
   async function renameNoteOnDisk(node, newName) {
     if (S.demo || !diskVault || !node) return;
     clearTimeout(writeTimers.get(node.id));
+    writeTimers.delete(node.id);
+    pendingWrites.delete(node.id);
     try {
       if (diskVault.kind === 'electron' && desktop) {
         const res = await desktop.renameNote({
@@ -2101,6 +2135,8 @@ body.drawer-open aside.drawer {
   async function deleteNoteOnDisk(node) {
     if (S.demo || !diskVault || !node?.filePath) return;
     clearTimeout(writeTimers.get(node.id));
+    writeTimers.delete(node.id);
+    pendingWrites.delete(node.id);
     try {
       if (diskVault.kind === 'electron' && desktop) {
         await desktop.deleteNote(node.filePath);
@@ -3347,6 +3383,7 @@ body.drawer-open aside.drawer {
     const sp = e.target.closest('[data-spawn]');
     if (sp) {
       const created = createNode(sp.dataset.spawn, 'idea');
+      if (created.name !== sp.dataset.spawn) renameWikilinks(sp.dataset.spawn, created.name);
       dirty = true;
       save(created, true);
       selectNode(created.id, false);
@@ -3372,7 +3409,15 @@ body.drawer-open aside.drawer {
       if (renaming) return;
       renaming = true;
       try {
-        const fresh = node.name.trim();
+        let fresh = node.name.trim();
+        if (fresh && cleanNoteName(fresh) !== fresh) {
+          fresh = cleanNoteName(fresh);
+          node.name = fresh;
+          if (document.body.contains(inputEl)) inputEl.value = fresh;
+          showToast(PREFS.lang === 'ru'
+            ? 'Символы \\ / : * ? " < > | # ^ [ ] в названии заменены'
+            : 'Characters \\ / : * ? " < > | # ^ [ ] were removed from the name');
+        }
         if (!fresh) {
           node.name = committedName || t('untitled');
           if (document.body.contains(inputEl)) inputEl.value = node.name;
@@ -3694,6 +3739,7 @@ body.drawer-open aside.drawer {
     const sp = e.target.closest('[data-spawn]');
     if (sp) {
       const created = createNode(sp.dataset.spawn, 'idea');
+      if (created.name !== sp.dataset.spawn) renameWikilinks(sp.dataset.spawn, created.name);
       dirty = true;
       save(created, true);
       selectNode(created.id, true);
@@ -3749,12 +3795,15 @@ body.drawer-open aside.drawer {
   }
 
   // ==================== CORE NODE & DEMO ACTIONS ====================
+  // Names double as file names and [[link]] targets: drop what Obsidian forbids there
+  const cleanNoteName = s => sanitizeMdFileName(String(s || '').replace(/[#^\[\]|]+/g, ' '));
+
   function createNode(name, status = 'idea') {
     const node = {
       id: uid(),
       filePath: null,
       extraFrontmatter: '',
-      name: (name || t('newNoteName')).trim(),
+      name: uniqueNoteName(cleanNoteName(name || t('newNoteName'))),
       status,
       ph: Math.random() * Math.PI * 2,
       next: '',
@@ -3802,7 +3851,7 @@ body.drawer-open aside.drawer {
 
   function addAndEditNode() {
     if (S.demo) exitDemo(true);
-    const node = createNode(uniqueNoteName(t('newNoteName')), 'idea');
+    const node = createNode(t('newNoteName'), 'idea');
     dirty = true;
     save(node, true);
     PREFS.preview = false;

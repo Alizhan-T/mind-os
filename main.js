@@ -59,7 +59,7 @@ function fromPosixRel(vaultDir, relPath) {
 
 // ---------------- YAML Frontmatter Parser / Serializer ----------------
 function parseMarkdownNote(raw, relPath) {
-  const text = String(raw || '').replace(/\r\n/g, '\n');
+  const text = String(raw || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   let frontmatterRaw = '';
   let body = text;
   let status = 'idea';
@@ -82,8 +82,10 @@ function parseMarkdownNote(raw, relPath) {
       if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
         val = val.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
       }
-      if (key === 'status') {
-        if (VALID_STATUSES.has(val.toLowerCase())) status = val.toLowerCase();
+      if (key === 'mind-status' && VALID_STATUSES.has(val.toLowerCase())) {
+        status = val.toLowerCase();
+      } else if (key === 'status' && VALID_STATUSES.has(val.toLowerCase()) && !/^\s*mind-status\s*:/im.test(frontmatterRaw)) {
+        status = val.toLowerCase();
       } else if (key === 'next') {
         next = val;
       } else if (key === 'ph') {
@@ -111,7 +113,9 @@ function parseMarkdownNote(raw, relPath) {
 function serializeMarkdownNote(note) {
   const fm = [];
   const status = VALID_STATUSES.has(note.status) ? note.status : 'idea';
-  fm.push(`status: ${status}`);
+  // If the note already has its own status property (e.g. status: draft), keep it and store ours separately
+  const foreignStatus = /^\s*status\s*:/im.test(String(note.extraFrontmatter || ''));
+  fm.push(`${foreignStatus ? 'mind-status' : 'status'}: ${status}`);
   if (note.next && String(note.next).trim()) {
     const escaped = String(note.next).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ').trim();
     fm.push(`next: "${escaped}"`);
@@ -131,7 +135,8 @@ function serializeMarkdownNote(note) {
 function parseInboxMd(raw) {
   const items = [];
   let idx = 0;
-  for (const line of String(raw || '').replace(/\r\n/g, '\n').split('\n')) {
+  for (const line of String(raw || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').split('\n')) {
+    if (/^\s*[-*]\s*\[[xX]\]/.test(line)) continue; // checked = processed
     const m = line.match(/^\s*[-*]\s*(?:\[\s\]\s*)?(.+)$/);
     if (m && m[1].trim()) {
       items.push({ id: `in_${idx++}_${Math.random().toString(36).slice(2, 6)}`, t: m[1].trim() });
@@ -141,7 +146,7 @@ function parseInboxMd(raw) {
 }
 
 function serializeInboxMd(items) {
-  const lines = ['# Входящие', ''];
+  const lines = [currentLang === 'ru' ? '# Входящие' : '# Inbox', ''];
   for (const item of items || []) {
     const t = String(item?.t || '').replace(/\r?\n/g, ' ').trim();
     if (t) lines.push(`- [ ] ${t}`);
@@ -244,6 +249,20 @@ function registerIpc() {
     return true;
   });
 
+  // Synchronous save used when the window is closing, so the last keystrokes are never lost
+  ipcMain.on('vault:write-note-sync', (ev, note) => {
+    try {
+      if (!currentVaultDir || !note || !note.filePath) throw new Error('skip');
+      const absPath = fromPosixRel(currentVaultDir, note.filePath);
+      if (!isInsideVault(currentVaultDir, absPath) || !absPath.toLowerCase().endsWith('.md')) throw new Error('bad path');
+      fs.mkdirSync(path.dirname(absPath), { recursive: true });
+      fs.writeFileSync(absPath, serializeMarkdownNote(note), 'utf8');
+      ev.returnValue = true;
+    } catch {
+      ev.returnValue = false;
+    }
+  });
+
   ipcMain.handle('vault:write-note', async (_ev, note) => {
     if (!currentVaultDir) throw new Error('No vault open');
     let absPath;
@@ -253,7 +272,7 @@ function registerIpc() {
         throw new Error('Invalid note path');
       }
     } else {
-      absPath = await pickUniqueFilePath(currentVaultDir, '', note.name || 'Новая заметка');
+      absPath = await pickUniqueFilePath(currentVaultDir, '', note.name || 'Untitled');
     }
     await fsp.mkdir(path.dirname(absPath), { recursive: true });
     await fsp.writeFile(absPath, serializeMarkdownNote(note), 'utf8');
