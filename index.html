@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>mind-os</title>
-<meta name="description" content="Минималистичная орбитальная система заметок и проектов в духе Obsidian.">
+<meta name="description" content="Минималистичный орбитальный граф знаний и проектов в духе Obsidian.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -12,61 +12,53 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0A0A0A;
-  --surface: #111111;
-  --surface-2: #161616;
-  --surface-hover: #1D1D1D;
-  --border: #222222;
-  --border-strong: #363636;
-  --ink: #F5F5F5;
-  --ink-2: #A3A3A3;
-  --ink-3: #666666;
-  --inv-bg: #F5F5F5;
-  --inv-ink: #0A0A0A;
+  --bg: #030304;
+  --bg-center: #0C0C0E;
+  --glass: rgba(11, 11, 13, 0.84);
+  --glass-strong: rgba(14, 14, 17, 0.94);
+  --surface: #101012;
+  --surface-2: #17171A;
+  --surface-hover: #212126;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --ink: #F5F5F7;
+  --ink-2: #A1A1AA;
+  --ink-3: #63636B;
+  --inv-bg: #F5F5F7;
+  --inv-ink: #060608;
 
-  /* Calibrated semantic accents — used strictly for state */
-  --c-work: #FF4F00;
-  --c-work-soft: rgba(255, 79, 0, 0.14);
-  --c-done: #18A974;
-  --c-done-soft: rgba(24, 169, 116, 0.14);
-  --c-danger: #E5484D;
-  --c-danger-soft: rgba(229, 72, 77, 0.14);
-
-  --canvas-grid: rgba(255, 255, 255, 0.045);
-  --canvas-orbit: rgba(255, 255, 255, 0.09);
-  --canvas-orbit-hi: rgba(255, 255, 255, 0.28);
-  --canvas-dust: rgba(255, 255, 255, 0.16);
-  --canvas-link: rgba(255, 255, 255, 0.20);
-  --canvas-label-bg: rgba(10, 10, 10, 0.84);
+  /* Surgical semantic accents (restrained, refined) */
+  --c-work: #FF6224;
+  --c-work-rgb: 255, 98, 36;
+  --c-done: #2EC492;
+  --c-done-rgb: 46, 196, 146;
+  --c-danger: #EF4444;
+  --c-danger-soft: rgba(239, 68, 68, 0.14);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #FAFAFA;
+  --bg: #F3F3F1;
+  --bg-center: #FFFFFF;
+  --glass: rgba(255, 255, 255, 0.84);
+  --glass-strong: rgba(255, 255, 255, 0.95);
   --surface: #FFFFFF;
-  --surface-2: #F4F4F4;
-  --surface-hover: #ECECEC;
-  --border: #E5E5E5;
-  --border-strong: #C9C9C9;
-  --ink: #0A0A0A;
-  --ink-2: #525252;
-  --ink-3: #8C8C8C;
-  --inv-bg: #0A0A0A;
+  --surface-2: #F4F4F2;
+  --surface-hover: #E9E9E6;
+  --border: rgba(10, 10, 12, 0.10);
+  --border-strong: rgba(10, 10, 12, 0.24);
+  --ink: #0A0A0C;
+  --ink-2: #52525B;
+  --ink-3: #8E8E98;
+  --inv-bg: #0A0A0C;
   --inv-ink: #FFFFFF;
 
-  --c-work: #E04400;
-  --c-work-soft: rgba(224, 68, 0, 0.10);
-  --c-done: #0F8A5F;
-  --c-done-soft: rgba(15, 138, 95, 0.10);
-  --c-danger: #C92A2A;
-  --c-danger-soft: rgba(201, 42, 42, 0.10);
-
-  --canvas-grid: rgba(10, 10, 10, 0.05);
-  --canvas-orbit: rgba(10, 10, 10, 0.10);
-  --canvas-orbit-hi: rgba(10, 10, 10, 0.30);
-  --canvas-dust: rgba(10, 10, 10, 0.15);
-  --canvas-link: rgba(10, 10, 10, 0.20);
-  --canvas-label-bg: rgba(250, 250, 250, 0.88);
+  --c-work: #D9480F;
+  --c-work-rgb: 217, 72, 15;
+  --c-done: #0E8A62;
+  --c-done-rgb: 14, 138, 98;
+  --c-danger: #DC2626;
+  --c-danger-soft: rgba(220, 38, 38, 0.10);
 }
 
 *, *::before, *::after {
@@ -75,18 +67,24 @@
 }
 
 html, body {
+  width: 100%;
   height: 100%;
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 14px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font: 13.5px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
+  overflow: hidden;
+  user-select: none;
 }
 
-button, input, textarea, select {
+button, input, textarea {
   font: inherit;
   color: inherit;
+}
+
+input, textarea {
+  user-select: text;
 }
 
 button {
@@ -101,456 +99,613 @@ button {
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
 .mono {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* App Shell */
-.app {
-  display: flex;
-  flex-direction: column;
+/* Full-Bleed Canvas Stage */
+#cv {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
   height: 100vh;
-  min-height: 100dvh;
+  display: block;
+  touch-action: none;
 }
 
-/* Topbar */
-header {
-  height: 56px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 20px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  position: relative;
-  z-index: 20;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.brand-mark {
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-}
-
-.brand-name {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-
-.brand-sep {
-  width: 1px;
-  height: 14px;
-  background: var(--border-strong);
-}
-
-.brand-sub {
-  font-size: 12.5px;
-  color: var(--ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media (max-width: 640px) {
-  .brand-sep, .brand-sub { display: none; }
-}
-
-.header-actions {
+/* Floating Minimal HUD */
+.hud-tl {
+  position: fixed;
+  top: 16px;
+  left: 18px;
   display: flex;
   align-items: center;
   gap: 8px;
+  z-index: 20;
+  transition: opacity 220ms ease;
 }
 
-.btn {
+.hud-tr {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 25;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud-bl {
+  position: fixed;
+  left: 18px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.hud-br {
+  position: fixed;
+  right: 18px;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+body.drawer-open .hud-tr,
+body.drawer-open .hud-br {
+  transform: translateX(-396px);
+}
+
+@media (max-width: 820px) {
+  body.drawer-open .hud-tr,
+  body.drawer-open .hud-br {
+    transform: none;
+  }
+}
+
+body.focus-mode .hud-bl,
+body.focus-mode .hint-text {
+  opacity: 0;
+}
+
+/* Brand Whisper */
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  letter-spacing: -0.01em;
+}
+
+.brand-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 8px var(--ink);
+}
+
+/* Sleek Monochrome Pills (echoing reference top-right HUD) */
+.pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
-  white-space: nowrap;
-}
-
-.btn-primary {
-  background: var(--inv-bg);
-  color: var(--inv-ink);
-}
-
-.btn-primary:hover {
-  opacity: 0.86;
-}
-
-.btn-ghost {
-  background: transparent;
-  color: var(--ink-2);
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--glass);
   border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
 }
 
-.btn-ghost:hover {
+.pill:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--glass-strong);
+}
+
+.pill.active {
   color: var(--ink);
   border-color: var(--border-strong);
   background: var(--surface-hover);
 }
 
-.btn-icon {
-  width: 34px;
-  padding: 0;
+.pill-primary {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  border-color: transparent;
 }
 
-.btn-danger {
-  color: var(--c-danger);
-  border-color: var(--c-danger);
-  background: var(--c-danger-soft);
+.pill-primary:hover {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  opacity: 0.88;
 }
 
-/* Data Menu Popover */
-.menu-wrap {
-  position: relative;
-}
-
-.menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: 224px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 4px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
-  display: none;
-  z-index: 50;
-}
-
-.menu.open {
-  display: block;
-}
-
-.menu-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 5px;
-  font-size: 13px;
-  color: var(--ink-2);
-  text-align: left;
-}
-
-.menu-item:hover {
-  background: var(--surface-hover);
-  color: var(--ink);
-}
-
-.menu-item .kbd {
+.pill-badge {
   font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: var(--ink-3);
-}
-
-.menu-div {
-  height: 1px;
-  background: var(--border);
-  margin: 4px 0;
-}
-
-/* Main Workspace Split */
-main {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 400px;
-  min-height: 0;
-}
-
-@media (max-width: 960px) {
-  .app { height: auto; }
-  main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Orbital Canvas Stage */
-#stage {
-  position: relative;
-  background: var(--bg);
-  overflow: hidden;
-  min-height: 540px;
-}
-
-@media (max-width: 960px) {
-  #stage {
-    height: 58vh;
-    min-height: 380px;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.stage-hud-top {
-  position: absolute;
-  top: 14px;
-  left: 16px;
-  right: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  pointer-events: none;
-}
-
-.filter-bar {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-}
-
-.filter-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 5px;
-  font-size: 12px;
-  color: var(--ink-2);
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.filter-pill:hover {
-  color: var(--ink);
-}
-
-.filter-pill.active {
+  font-size: 10.5px;
+  padding: 0 5px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: 999px;
   background: var(--surface-hover);
   color: var(--ink);
-  font-weight: 500;
-}
-
-.stage-hud-bottom {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  pointer-events: none;
 }
 
 .telemetry {
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   letter-spacing: 0.03em;
-  color: var(--ink-2);
-  opacity: 0.82;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--canvas-label-bg);
-  padding: 4px 8px;
-  border-radius: 4px;
+  color: var(--ink-3);
 }
 
-.stage-controls {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.hint-text {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-right: 6px;
 }
 
-.mini-btn {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--ink-2);
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+@media (max-width: 760px) {
+  .hint-text, .hide-sm { display: none; }
 }
 
-.mini-btn:hover {
-  color: var(--ink);
-  border-color: var(--border-strong);
+@media (max-width: 1120px) {
+  body.drawer-open .hint-text,
+  body.drawer-open #searchTrigger span { display: none; }
 }
 
-/* Status Indicators (Semantic Color Dots) */
+/* Status Dots */
 .dot {
-  width: 7px;
-  height: 7px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
   flex: none;
   display: inline-block;
 }
 
 .dot-idea {
-  border: 1.5px solid var(--ink);
+  border: 1.4px solid var(--ink);
   background: transparent;
 }
 
 .dot-work {
   background: var(--c-work);
-  box-shadow: 0 0 0 2.5px var(--c-work-soft);
+  box-shadow: 0 0 8px rgba(var(--c-work-rgb), 0.55);
 }
 
 .dot-pause {
-  border: 1.5px dashed var(--ink-2);
+  border: 1.4px dashed var(--ink-2);
   opacity: 0.72;
-  background: transparent;
 }
 
 .dot-done {
   background: var(--c-done);
+  box-shadow: 0 0 6px rgba(var(--c-done-rgb), 0.45);
 }
 
-/* Sidebar */
-aside {
-  background: var(--surface);
+[data-accent="mono"] .dot-work {
+  background: var(--ink);
+  box-shadow: 0 0 8px var(--ink);
+}
+
+[data-accent="mono"] .dot-done {
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* Customize Popover */
+.popover {
+  position: fixed;
+  top: 54px;
+  right: 18px;
+  width: 268px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 14px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  z-index: 40;
+  display: none;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.drawer-open .popover {
+  transform: translateX(-396px);
+}
+
+@media (max-width: 820px) {
+  body.drawer-open .popover { transform: none; }
+}
+
+.popover.open {
+  display: block;
+}
+
+.pop-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0 0 10px;
+}
+
+.pop-group {
+  margin-bottom: 12px;
+}
+
+.pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+
+.seg-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.seg-btn {
+  height: 26px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.seg-btn:hover { color: var(--ink); }
+
+.seg-btn.active {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  font-weight: 500;
+}
+
+.slider {
+  width: 100%;
+  accent-color: var(--ink);
+  cursor: pointer;
+  height: 4px;
+}
+
+.pop-div {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 0;
+}
+
+.pop-action {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.pop-action:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.pop-action.danger:hover {
+  color: var(--c-danger);
+  background: var(--c-danger-soft);
+}
+
+/* Floating Slide-Over Glass Drawer */
+aside.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 396px;
+  max-width: 100vw;
+  background: var(--glass-strong);
   border-left: 1px solid var(--border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  z-index: 35;
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
+  transform: translateX(100%);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  box-shadow: none;
 }
 
-@media (max-width: 960px) {
-  aside { border-left: 0; }
+body.drawer-open aside.drawer {
+  transform: translateX(0);
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35);
 }
 
-.inspector {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-  min-height: 0;
-}
-
-.section-head {
+.drawer-top {
+  height: 52px;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
 }
 
-.kicker {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.count-tag {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: var(--ink-3);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 1px 6px;
-}
-
-/* Empty State */
-.empty-box {
-  padding: 20px 0 8px;
-}
-
-.empty-title {
-  margin: 0 0 8px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.empty-desc {
-  margin: 0 0 18px;
-  color: var(--ink-2);
-  font-size: 13.5px;
-  line-height: 1.6;
-}
-
-.legend-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 20px;
-  padding: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.legend-item {
+.drawer-tabs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+}
+
+.drawer-tab {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
   font-size: 12px;
   color: var(--ink-2);
 }
 
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.drawer-tab:hover { color: var(--ink); }
+
+.drawer-tab.active {
+  background: var(--surface-hover);
+  color: var(--ink);
+  font-weight: 500;
 }
 
-/* Search & Node List */
-.search-wrap {
-  position: relative;
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  border: 1px solid transparent;
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px 24px;
+  min-height: 0;
+}
+
+/* Inspector Fields inside Drawer */
+.detail-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 12px;
 }
 
-.search-input {
+.mini-pill {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mini-pill:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.mini-pill.danger {
+  color: var(--c-danger);
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+}
+
+.title-input {
   width: 100%;
-  height: 36px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 2px 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.title-input:hover { border-bottom-color: var(--border); }
+.title-input:focus { outline: none; border-bottom-color: var(--ink); }
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 15px 0 6px;
+}
+
+.status-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0 12px 0 32px;
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.status-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 29px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.status-opt:hover { color: var(--ink); }
+
+.status-opt.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  border: 1px solid var(--border-strong);
+}
+
+.next-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--border-strong);
+  border-radius: 7px;
+  padding: 2px 10px;
+}
+
+.next-box.is-work { border-left-color: var(--c-work); }
+.next-box.is-done { border-left-color: var(--c-done); }
+[data-accent="mono"] .next-box.is-work,
+[data-accent="mono"] .next-box.is-done { border-left-color: var(--ink); }
+
+.next-input {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 0;
+  background: transparent;
+  border: 0;
   font-size: 13px;
-  transition: border-color 140ms ease;
+  line-height: 1.45;
+  color: var(--ink);
+  resize: none;
+  overflow: hidden;
+}
+
+.next-input:focus { outline: none; }
+
+.notes-area {
+  width: 100%;
+  min-height: 170px;
+  resize: vertical;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.notes-area:focus {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+.notes-tip {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 6px;
+}
+
+.links-section {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.chip-ghost {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+.chip-ghost:hover { color: var(--ink); }
+
+/* Node Directory & Search */
+.search-input {
+  width: 100%;
+  height: 34px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0 11px;
+  font-size: 13px;
+  margin-bottom: 10px;
 }
 
 .search-input:focus {
@@ -558,13 +713,11 @@ aside {
   border-color: var(--border-strong);
 }
 
-.search-icon {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--ink-3);
-  pointer-events: none;
+.filter-strip {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
 
 .node-list {
@@ -580,11 +733,10 @@ aside {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 10px;
-  border-radius: 6px;
+  padding: 8px 9px;
+  border-radius: 7px;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: background 120ms ease, border-color 120ms ease;
 }
 
 .node-row:hover {
@@ -598,7 +750,7 @@ aside {
 }
 
 .node-row-name {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--ink);
   white-space: nowrap;
@@ -607,254 +759,25 @@ aside {
 }
 
 .node-row-next {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--ink-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 1px;
 }
 
 .node-row-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: var(--ink-3);
-}
-
-/* Node Detail Inspector */
-.detail-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  padding: 4px 0;
-}
-
-.back-link:hover {
-  color: var(--ink);
-}
-
-.title-input {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  padding: 2px 0 6px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  margin-bottom: 14px;
-}
-
-.title-input:hover {
-  border-bottom-color: var(--border);
-}
-
-.title-input:focus {
-  outline: none;
-  border-bottom-color: var(--ink);
-}
-
-.field-label {
-  display: block;
   font-family: "JetBrains Mono", monospace;
   font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-3);
-  margin: 16px 0 6px;
-}
-
-/* Segmented Status Control */
-.status-seg {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 3px;
-}
-
-.status-opt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 30px;
-  border-radius: 5px;
-  font-size: 12px;
-  color: var(--ink-2);
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.status-opt:hover {
-  color: var(--ink);
-}
-
-.status-opt.active {
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 500;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
-  border: 1px solid var(--border);
-}
-
-/* Next Step Box */
-.next-box {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-left: 2.5px solid var(--border-strong);
-  border-radius: 6px;
-  padding: 2px 10px;
-  transition: border-color 140ms ease;
-}
-
-.next-box.is-work {
-  border-left-color: var(--c-work);
-}
-
-.next-box.is-done {
-  border-left-color: var(--c-done);
-}
-
-.next-input {
-  display: block;
-  width: 100%;
-  min-height: 36px;
-  padding: 8px 0;
-  background: transparent;
-  border: 0;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--ink);
-  resize: none;
-  overflow: hidden;
-}
-
-.next-input:focus {
-  outline: none;
-}
-
-.next-input::placeholder,
-.notes-area::placeholder,
-.inbox-input::placeholder,
-.search-input::placeholder {
-  color: var(--ink-3);
-}
-
-/* Notes Textarea */
-.notes-area {
-  width: 100%;
-  min-height: 148px;
-  resize: vertical;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 10px 12px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--ink);
-}
-
-.notes-area:focus {
-  outline: none;
-  border-color: var(--border-strong);
-}
-
-/* Links & Backlinks Chips */
-.links-section {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.link-group-title {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  margin-bottom: 5px;
-}
-
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border-radius: 5px;
-  font-size: 12.5px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--ink);
-  transition: border-color 120ms ease, background 120ms ease;
-}
-
-.chip:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
-}
-
-.chip-ghost {
-  border-style: dashed;
-  color: var(--ink-2);
-}
-
-.chip-ghost:hover {
-  color: var(--ink);
-}
-
-.quick-link-row {
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.quick-link-label {
-  font-size: 11.5px;
-  color: var(--ink-3);
-}
-
-/* Inbox Footer Section */
-.inbox-pane {
   flex: none;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: 16px 20px 18px;
-  max-height: 36%;
-  display: flex;
-  flex-direction: column;
 }
 
+/* Inbox inside Drawer */
 .inbox-form {
   display: flex;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
 .inbox-input {
@@ -862,7 +785,7 @@ aside {
   height: 34px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 0 10px;
   font-size: 13px;
 }
@@ -876,70 +799,111 @@ aside {
   list-style: none;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .inbox-item {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 4px;
+  padding: 9px 2px;
   border-bottom: 1px solid var(--border);
   font-size: 13px;
 }
 
-.inbox-item:last-child {
-  border-bottom: 0;
-}
-
 .inbox-text {
   flex: 1;
-  color: var(--ink);
   overflow-wrap: anywhere;
 }
 
-.inbox-act {
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
-  display: grid;
-  place-items: center;
-  color: var(--ink-3);
-  border: 1px solid transparent;
-  flex: none;
-}
-
-.inbox-act:hover {
-  color: var(--ink);
-  background: var(--surface-hover);
-  border-color: var(--border);
-}
-
-.inbox-empty {
+.empty-note {
   font-size: 12.5px;
   color: var(--ink-3);
-  padding: 6px 0;
+  padding: 8px 0;
 }
 
-/* Toast Notification */
+/* Command Palette Modal (⌘K / /) */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(6px);
+  z-index: 60;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
+}
+
+.cmd-backdrop.open { display: flex; }
+
+.cmd-box {
+  width: 460px;
+  max-width: calc(100vw - 32px);
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.cmd-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.cmd-input:focus { outline: none; }
+
+.cmd-results {
+  max-height: 298px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--ink);
+  text-align: left;
+}
+
+.cmd-item:hover {
+  background: var(--surface-hover);
+}
+
+.cmd-item .sub {
+  margin-left: auto;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Toast */
 .toast {
   position: fixed;
-  left: 16px;
-  bottom: 54px;
-  transform: translateY(10px);
+  left: 18px;
+  bottom: 44px;
+  transform: translateY(8px);
   background: var(--inv-bg);
   color: var(--inv-ink);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
-  padding: 8px 14px;
-  border-radius: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 160ms ease, transform 160ms ease;
-  z-index: 100;
+  z-index: 80;
 }
 
 .toast.show {
@@ -949,238 +913,314 @@ aside {
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-          <circle cx="9" cy="9" r="2.2" fill="currentColor"/>
-          <ellipse cx="9" cy="9" rx="7.5" ry="4.4" transform="rotate(-24 9 9)" stroke="currentColor" stroke-width="1.25"/>
-          <circle cx="14.7" cy="6.2" r="1.5" fill="var(--c-work)"/>
-        </svg>
-      </span>
-      <span class="brand-name">mind-os</span>
-      <span class="brand-sep"></span>
-      <span class="brand-sub">второй мозг и проекты на орбите</span>
+
+<canvas id="cv" aria-label="Орбитальный граф знаний mind-os"></canvas>
+
+<!-- Top-Left Minimal Brand & Search -->
+<div class="hud-tl">
+  <button class="brand-pill" id="openListBtn" title="Открыть все узлы">
+    <span class="brand-dot"></span>
+    <span>mind-os</span>
+  </button>
+  <button class="pill hide-sm" id="searchTrigger" title="Быстрый поиск (/)">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>
+    </svg>
+    <span>Поиск</span>
+    <span class="mono" style="font-size:10px;opacity:.6">/</span>
+  </button>
+</div>
+
+<!-- Top-Right Floating Pill Controls (matching reference aesthetic) -->
+<div class="hud-tr">
+  <button class="pill" id="resetViewBtn" title="Сбросить масштаб и центр (R)">Сброс</button>
+  <button class="pill" id="focusBtn" title="Режим фокуса (F)">Фокус <span class="mono" style="opacity:.6">F</span></button>
+  <button class="pill" id="inboxToggleBtn" title="Входящие мысли">
+    Входящие <span class="pill-badge" id="inboxBadge">0</span>
+  </button>
+  <button class="pill" id="customizeBtn" aria-expanded="false">Вид</button>
+  <button class="pill pill-primary" id="addBtn" title="Создать новый узел (N)">+ Узел</button>
+</div>
+
+<!-- Customize Popover -->
+<div class="popover" id="customizePop">
+  <div class="pop-title">Отображение</div>
+
+  <div class="pop-group">
+    <div class="pop-row"><span>Тема</span></div>
+    <div class="seg-2" id="themeSeg">
+      <button class="seg-btn active" data-theme-val="dark">Обсидиан</button>
+      <button class="seg-btn" data-theme-val="light">Бумага</button>
     </div>
+  </div>
 
-    <div class="header-actions">
-      <div class="menu-wrap">
-        <button class="btn btn-ghost" id="dataBtn" aria-haspopup="true" aria-expanded="false">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
-            <path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M2.5 11.5v1.2A1.3 1.3 0 0 0 3.8 14h8.4a1.3 1.3 0 0 0 1.3-1.3v-1.2"/>
-          </svg>
-          Данные
-        </button>
-        <div class="menu" id="dataMenu" role="menu">
-          <button class="menu-item" id="expJson" role="menuitem">
-            <span>Экспорт JSON</span><span class="kbd">.json</span>
-          </button>
-          <button class="menu-item" id="impJson" role="menuitem">
-            <span>Импорт JSON</span><span class="kbd">↑</span>
-          </button>
-          <button class="menu-item" id="expMdAll" role="menuitem">
-            <span>Экспорт сводки</span><span class="kbd">.md</span>
-          </button>
-          <div class="menu-div"></div>
-          <button class="menu-item" id="loadDemoMenu" role="menuitem">
-            <span>Загрузить пример</span><span class="kbd">demo</span>
-          </button>
-        </div>
-        <input type="file" id="impFile" accept=".json,application/json" hidden>
-      </div>
-
-      <button class="btn btn-ghost btn-icon" id="themeBtn" title="Переключить тему (тёмная / светлая)" aria-label="Переключить тему">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
-          <circle cx="8" cy="8" r="5.5"/>
-          <path d="M8 2.5A5.5 5.5 0 0 1 8 13.5Z" fill="currentColor" stroke="none"/>
-        </svg>
-      </button>
-
-      <button class="btn btn-primary" id="addBtn">
-        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M7 2v10M2 7h10"/>
-        </svg>
-        Узел
-      </button>
+  <div class="pop-group">
+    <div class="pop-row"><span>Цвет</span></div>
+    <div class="seg-2" id="accentSeg">
+      <button class="seg-btn active" data-accent-val="smart">Акценты</button>
+      <button class="seg-btn" data-accent-val="mono">Чистый ч/б</button>
     </div>
-  </header>
+  </div>
 
-  <main>
-    <section id="stage">
-      <canvas id="cv" aria-label="Орбитальная карта узлов и связей mind-os"></canvas>
+  <div class="pop-group">
+    <div class="pop-row">
+      <span>Паутина связей</span>
+      <span class="mono" id="webVal" style="font-size:11px">65%</span>
+    </div>
+    <input class="slider" id="webSlider" type="range" min="15" max="100" value="65">
+  </div>
 
-      <div class="stage-hud-top">
-        <div class="filter-bar" id="filterBar" role="tablist" aria-label="Фильтр по статусу">
-          <button class="filter-pill active" data-filter="all">Все</button>
-          <button class="filter-pill" data-filter="work"><span class="dot dot-work"></span>В работе</button>
-          <button class="filter-pill" data-filter="idea"><span class="dot dot-idea"></span>Идеи</button>
-          <button class="filter-pill" data-filter="pause"><span class="dot dot-pause"></span>Пауза</button>
-          <button class="filter-pill" data-filter="done"><span class="dot dot-done"></span>Готово</button>
-        </div>
-      </div>
+  <div class="pop-group">
+    <div class="pop-row">
+      <span>Свечение ядра</span>
+      <span class="mono" id="glowVal" style="font-size:11px">80%</span>
+    </div>
+    <input class="slider" id="glowSlider" type="range" min="20" max="120" value="80">
+  </div>
 
-      <div class="stage-hud-bottom">
-        <div class="telemetry" id="telemetry">УЗЛЫ 00 · СВЯЗИ 00 · ВХОДЯЩИЕ 00</div>
-        <div class="stage-controls">
-          <button class="mini-btn" id="motionBtn" title="Пауза / Движение орбит (Пробел)">
-            <span id="motionIcon">❚❚</span>
-            <span id="motionLabel">Пауза</span>
-          </button>
-        </div>
-      </div>
-    </section>
+  <div class="pop-div"></div>
+  <div class="pop-title">Хранилище</div>
 
-    <aside>
-      <div class="inspector" id="inspector"></div>
+  <button class="pop-action" id="expJson"><span>Экспорт JSON</span><span class="mono">.json</span></button>
+  <button class="pop-action" id="impJson"><span>Импорт JSON</span><span class="mono">↑</span></button>
+  <button class="pop-action" id="expMdAll"><span>Экспорт сводки</span><span class="mono">.md</span></button>
+  <button class="pop-action" id="loadDemoBtn"><span>Сбросить к примеру</span><span class="mono">demo</span></button>
+  <button class="pop-action danger" id="clearAllBtn"><span>Очистить всё</span><span class="mono">×</span></button>
+  <input type="file" id="impFile" accept=".json,application/json" hidden>
+</div>
 
-      <section class="inbox-pane" aria-label="Входящие">
-        <div class="section-head">
-          <span class="kicker">Входящие</span>
-          <span class="count-tag" id="inboxCount">0</span>
-        </div>
-        <form class="inbox-form" id="inboxForm">
-          <input class="inbox-input" id="inboxInput" placeholder="Мысль, идея, задача — Enter" autocomplete="off">
-          <button class="btn btn-ghost" type="submit" style="height:34px;padding:0 11px;">+</button>
-        </form>
-        <ul class="inbox-list" id="inboxList"></ul>
-      </section>
-    </aside>
-  </main>
+<!-- Bottom-Left Whisper Telemetry -->
+<div class="hud-bl">
+  <span class="telemetry" id="telemetry">0 узлов · 0 связей · 0 входящих</span>
+</div>
+
+<!-- Bottom-Right Motion & Hint -->
+<div class="hud-br">
+  <span class="hint-text">колёсико — зум · драг — обзор</span>
+  <button class="pill" id="motionBtn" title="Пауза / Движение (Пробел)" style="height:26px;padding:0 10px;font-size:11px;">
+    <span id="motionIcon">❚❚</span>
+    <span id="motionLabel">Пауза</span>
+  </button>
+</div>
+
+<!-- Floating Slide-Over Inspector / Directory / Inbox Drawer -->
+<aside class="drawer" id="drawer" aria-label="Панель mind-os">
+  <div class="drawer-top">
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-tab="node">Узел</button>
+      <button class="drawer-tab" data-tab="list">Все узлы</button>
+      <button class="drawer-tab" data-tab="inbox">Входящие</button>
+    </div>
+    <button class="icon-btn" id="closeDrawerBtn" title="Закрыть панель (Esc)" aria-label="Закрыть">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M4 4l8 8M12 4l-8 8"/>
+      </svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- Command Palette Search Modal -->
+<div class="cmd-backdrop" id="cmdBackdrop">
+  <div class="cmd-box">
+    <input class="cmd-input" id="cmdInput" placeholder="Найти узел, заметку или создать новый…" autocomplete="off">
+    <div class="cmd-results" id="cmdResults"></div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
-  const STORE_KEY = 'mind-os.v1';
-  const THEME_KEY = 'mind-os.theme';
-  const PAUSE_KEY = 'mind-os.paused';
+  const STORE_KEY = 'mind-os.v2';
+  const LEGACY_KEY = 'mind-os.v1';
+  const PREFS_KEY = 'mind-os.prefs';
 
   const STATUSES = {
-    idea:  { label: 'Идея',     dotClass: 'dot-idea'  },
-    work:  { label: 'В работе', dotClass: 'dot-work'  },
-    pause: { label: 'Пауза',    dotClass: 'dot-pause' },
-    done:  { label: 'Готово',   dotClass: 'dot-done'  }
+    work:  { label: 'В работе', dot: 'dot-work'  },
+    idea:  { label: 'Идея',     dot: 'dot-idea'  },
+    pause: { label: 'Пауза',    dot: 'dot-pause' },
+    done:  { label: 'Готово',   dot: 'dot-done'  }
   };
 
   const uid = () => Math.random().toString(36).slice(2, 9);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
-  const pad2 = n => String(n).padStart(2, '0');
 
-  const emptyState = () => ({ sel: null, inbox: [], nodes: [] });
+  // Rich, realistic initial constellation (editable or clearable in 1 click)
+  function createStarterVault() {
+    const mk = (name, status, ring, ph, next, notes) => ({
+      id: uid(), name, status, ring, ph, next, notes
+    });
+    const nodes = [
+      mk('Фокус', 'work', 0.28, -0.35,
+        'Закрыть 2 главных приоритета этой недели',
+        '- Глубокая работа утром 90 минут\n- Ежедневный пересмотр [[Цели]]\n- Зафиксировать ключевые [[Решения]]\n- Убрать лишний шум из [[Входящие]]\nСвязано с [[mind-os]] и [[Система]].'
+      ),
+      mk('mind-os', 'work', 0.34, 1.85,
+        'Выстроить ритуал заметок и связей',
+        '- Атомарные заметки через [[Zettelkasten]]\n- Граф связей и обратные ссылки\n- Минималистичная [[Дизайн-система]]\n- Еженедельный обзор [[Решения]]\n- Чистые шаблоны [[How-to]]'
+      ),
+      mk('Цели', 'work', 0.52, -1.62,
+        'Свести квартальные цели к трём измеримым вехам',
+        '- Запуск личного продукта\n- Системный рост в [[Английский]]\n- Ритм чтения из [[Библиотека]]\n- Синхронизация с [[Фокус]] и [[Решения]]'
+      ),
+      mk('Решения', 'done', 0.56, 0.38,
+        'Вести лог важных развилок и гипотез',
+        '- Принцип обратимых и необратимых решений\n- Критерии выбора проектов для [[Фокус]]\n- Итоги спринтов и ретроспектива [[Дневник]]\n- Опора на [[Принципы]]'
+      ),
+      mk('Дизайн-система', 'work', 0.62, -2.52,
+        'Отшлифовать монохромную типографику и сетку',
+        '- Чистый чёрно-белый контраст\n- Цвет только как смысловой статус\n- Стекло, тонкие линии и воздух\n- Основа для [[mind-os]] и [[Референсы]]'
+      ),
+      mk('Zettelkasten', 'done', 0.66, 2.75,
+        'Поддерживать плотность полезных связей',
+        '- Одна заметка — одна чистая идея\n- Связывать с [[Библиотека]] и [[Принципы]]\n- Перерабатывать сырые мысли из [[Дневник]]\n- База знаний для [[mind-os]]'
+      ),
+      mk('How-to', 'idea', 0.78, 1.32,
+        'Собрать короткие чек-листы повторяемых задач',
+        '- Деплой и публикация GitHub Pages\n- Настройка рабочего окружения\n- Шаблон разбора книги для [[Библиотека]]\n- Быстрые паттерны для [[Система]]'
+      ),
+      mk('Референсы', 'idea', 0.80, 3.05,
+        'Пополнять коллекцию сильных визуальных решений',
+        '- Швейцарская графика и Дитер Рамс\n- Астрономические карты и созвездия\n- Типографика для [[Дизайн-система]]\n- Примеры из [[Библиотека]]'
+      ),
+      mk('Библиотека', 'pause', 0.86, -0.92,
+        'Выписать главные тезисы текущей книги',
+        '- Выжимки вместо длинных конспектов\n- Цитаты с привязкой к [[Zettelkasten]]\n- Идеи для [[Принципы]] и [[Цели]]\n- Список книг на год'
+      ),
+      mk('Дневник', 'idea', 0.44, 0.96,
+        'Короткая запись вечером: что сдвинулось за день',
+        '- 3 факта дня без воды\n- Одна мысль в [[Zettelkasten]]\n- Проверка энергии и [[Фокус]]\n- Разбор [[Решения]]'
+      ),
+      mk('Принципы', 'done', 0.72, -2.02,
+        'Перечитывать раз в месяц перед планированием',
+        '- Меньше систем — больше ясности\n- Сначала структура, потом детали\n- Опора для [[Решения]] и [[Цели]]\n- Связь с [[Система]]'
+      ),
+      mk('Английский', 'pause', 0.90, -3.55,
+        '20 минут чтения технических эссе каждый день',
+        '- Активный словарь из статей\n- Краткий пересказ в [[Дневник]]\n- Связано с [[Цели]] и [[Библиотека]]'
+      ),
+      mk('Система', 'idea', 0.46, -2.95,
+        'Упростить еженедельный обзор до 15 минут',
+        '- Разбор входящих до нуля\n- Ревизия активных узлов в [[Фокус]]\n- Архив завершённого в [[mind-os]]\n- Опора на [[Принципы]]'
+      )
+    ];
 
-  const demoState = () => {
-    const n1 = {
-      id: uid(), name: 'mind-os', status: 'work',
-      next: 'Настроить базовую систему заметок и ежедневный ритуал',
-      notes: 'Центральный хаб личной базы знаний.\nОпирается на принципы [[Zettelkasten]] и связан с [[Английский B2]] и [[Дизайн-система]].',
-      ph: 0.4
-    };
-    const n2 = {
-      id: uid(), name: 'Дизайн-система', status: 'work',
-      next: 'Собрать минималистичную типографику и сетку',
-      notes: 'Чёрно-белая архитектура, нейтральные серые и акцент только для статуса. Используется в [[mind-os]].',
-      ph: 2.3
-    };
-    const n3 = {
-      id: uid(), name: 'Zettelkasten', status: 'done',
-      next: 'Поддерживать атомарные заметки через [[ссылки]]',
-      notes: 'Одна заметка — одна законченная мысль. Главный принцип для [[mind-os]] и [[Библиотека книг]].',
-      ph: 4.1
-    };
-    const n4 = {
-      id: uid(), name: 'Английский B2', status: 'pause',
-      next: '20 минут чтения технических статей в день',
-      notes: 'Словарь терминов и конспекты из [[Библиотека книг]].',
-      ph: 5.2
-    };
-    const n5 = {
-      id: uid(), name: 'Библиотека книг', status: 'idea',
-      next: 'Добавить первые 5 ключевых книг года',
-      notes: 'Выжимки и цитаты. Соединять с [[Zettelkasten]] и идеями новых проектов.',
-      ph: 1.4
-    };
     return {
-      sel: n1.id,
-      nodes: [n1, n2, n3, n4, n5],
+      sel: null,
+      nodes,
       inbox: [
-        { id: uid(), t: 'Собрать шаблон еженедельного обзора' },
-        { id: uid(), t: 'Идея: короткие конспекты после каждой книги' }
+        { id: uid(), t: 'Сделать шаблон еженедельного ревью' },
+        { id: uid(), t: 'Идея: режим чтения длинных заметок без отвлечений' },
+        { id: uid(), t: 'Связать конспекты книг с личными принципами' },
+        { id: uid(), t: 'Разобрать старые закладки и оставить 10 лучших' }
       ]
     };
-  };
+  }
 
-  let S = loadState();
-  let filter = 'all';
-  let query = '';
-  let hoveredId = null;
-  let motionPaused = localStorage.getItem(PAUSE_KEY) === '1';
-  let reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Preferences
+  let PREFS = (() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+      return {
+        theme: p.theme === 'light' ? 'light' : 'dark',
+        accent: p.accent === 'mono' ? 'mono' : 'smart',
+        web: typeof p.web === 'number' ? p.web : 65,
+        glow: typeof p.glow === 'number' ? p.glow : 80,
+        paused: Boolean(p.paused)
+      };
+    } catch {
+      return { theme: 'dark', accent: 'smart', web: 65, glow: 80, paused: false };
+    }
+  })();
 
-  function loadState() {
+  function savePrefs() {
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch {}
+  }
+
+  // State
+  let S = (() => {
     try {
       const raw = localStorage.getItem(STORE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.nodes)) return parsed;
       }
+      const old = localStorage.getItem(LEGACY_KEY);
+      if (old) {
+        const parsed = JSON.parse(old);
+        if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+          return { sel: null, nodes: parsed.nodes, inbox: parsed.inbox || [] };
+        }
+      }
     } catch {}
-    return emptyState();
-  }
+    return createStarterVault();
+  })();
 
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {}
   }
 
-  // Canvas color tokens (declared before applyTheme)
+  // Color tokens (declared BEFORE applyPrefs!)
   let TOK = {};
   function readTokens() {
-    const s = getComputedStyle(document.documentElement);
-    const get = v => s.getPropertyValue(v).trim();
+    const dark = PREFS.theme === 'dark';
+    const mono = PREFS.accent === 'mono';
     TOK = {
-      bg: get('--bg'),
-      ink: get('--ink'),
-      ink2: get('--ink-2'),
-      ink3: get('--ink-3'),
-      borderStrong: get('--border-strong'),
-      work: get('--c-work'),
-      workSoft: get('--c-work-soft'),
-      done: get('--c-done'),
-      grid: get('--canvas-grid'),
-      orbit: get('--canvas-orbit'),
-      orbitHi: get('--canvas-orbit-hi'),
-      dust: get('--canvas-dust'),
-      link: get('--canvas-link'),
-      labelBg: get('--canvas-label-bg')
+      dark,
+      mono,
+      bg: dark ? '#030304' : '#F3F3F1',
+      bgCenter: dark ? '#0E0E12' : '#FFFFFF',
+      rgb: dark ? '255,255,255' : '12,12,14',
+      ink: dark ? '#F5F5F7' : '#0A0A0C',
+      ink2: dark ? '#A1A1AA' : '#52525B',
+      ink3: dark ? '#63636B' : '#8E8E98',
+      workRgb: mono ? (dark ? '255,255,255' : '12,12,14') : (dark ? '255,98,36' : '217,72,15'),
+      doneRgb: mono ? (dark ? '195,195,205' : '70,70,78') : (dark ? '46,196,146' : '14,138,98'),
+      pauseRgb: dark ? '130,130,142' : '125,125,136'
     };
   }
 
-  // Theme management
-  function applyTheme(theme) {
-    document.documentElement.setAttribute('data-theme', theme);
-    try { localStorage.setItem(THEME_KEY, theme); } catch {}
+  function applyPrefs() {
+    document.documentElement.setAttribute('data-theme', PREFS.theme);
+    document.documentElement.setAttribute('data-accent', PREFS.accent);
     readTokens();
+    document.querySelectorAll('#themeSeg .seg-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.themeVal === PREFS.theme)
+    );
+    document.querySelectorAll('#accentSeg .seg-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.accentVal === PREFS.accent)
+    );
+    document.getElementById('webSlider').value = PREFS.web;
+    document.getElementById('webVal').textContent = `${PREFS.web}%`;
+    document.getElementById('glowSlider').value = PREFS.glow;
+    document.getElementById('glowVal').textContent = `${PREFS.glow}%`;
+    updateMotionUI();
+    savePrefs();
   }
 
-  const savedTheme = (() => {
-    try { return localStorage.getItem(THEME_KEY); } catch { return null; }
-  })();
-  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+  // UI state
+  let drawerOpen = false;
+  let drawerTab = 'node'; // 'node' | 'list' | 'inbox'
+  let listFilter = 'all';
+  let listQuery = '';
+  let focusMode = false;
+  let hoveredId = null;
+  let reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Toast helper
+  // Toast
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
   }
 
-  // Graph helpers
+  // Graph & Satellite Parsing
   const cur = () => S.nodes.find(n => n.id === S.sel) || null;
   const byName = name => {
     const clean = name.trim().toLowerCase();
@@ -1188,17 +1228,13 @@ aside {
   };
 
   function rawLinkNames(node) {
-    const names = [];
-    const seen = new Set();
+    const res = [], seen = new Set();
     for (const m of (node.notes || '').matchAll(/\[\[([^\]]+)\]\]/g)) {
-      const name = m[1].trim();
-      const key = name.toLowerCase();
-      if (name && !seen.has(key)) {
-        seen.add(key);
-        names.push(name);
-      }
+      const n = m[1].trim();
+      const k = n.toLowerCase();
+      if (n && !seen.has(k)) { seen.add(k); res.push(n); }
     }
-    return names;
+    return res;
   }
 
   function resolvedLinks(node) {
@@ -1210,337 +1246,514 @@ aside {
   }
 
   function backlinks(node) {
-    return S.nodes.filter(other => other.id !== node.id && resolvedLinks(other).some(t => t.id === node.id));
+    return S.nodes.filter(o => o.id !== node.id && resolvedLinks(o).some(t => t.id === node.id));
   }
 
-  function totalLinksCount() {
-    let total = 0;
-    for (const n of S.nodes) total += resolvedLinks(n).length;
-    return total;
+  // Extract bullet / sub-thought items from notes -> become real constellation micro-stars!
+  function subNotesOf(node) {
+    const lines = (node.notes || '').split('\n')
+      .map(l => l.trim())
+      .filter(l => /^[-*•#]\s+/.test(l))
+      .map(l => l.replace(/^[-*•#]+\s+/, '').trim())
+      .filter(Boolean);
+    return lines.slice(0, 8);
   }
 
-  function isVisibleNode(node) {
-    return filter === 'all' || node.status === filter;
+  // Deterministic pseudo-random from string (stable satellite positions)
+  function hashStr(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967296;
   }
 
-  // Canvas & Rendering
+  function edgeSummary() {
+    const pairs = new Set();
+    let subCount = 0;
+    for (const n of S.nodes) {
+      subCount += subNotesOf(n).length;
+      for (const t of resolvedLinks(n)) {
+        pairs.add([n.id, t.id].sort().join(':'));
+      }
+    }
+    return { links: pairs.size, subs: subCount };
+  }
+
+  // Camera (smooth pan + zoom)
+  const cam = { x: 0, y: 0, z: 1, tx: 0, ty: 0, tz: 1 };
+  let dragging = false, dragMoved = false, dragStart = { x: 0, y: 0, cx: 0, cy: 0 };
+
+  function resetCamera() {
+    cam.tx = drawerOpen && window.innerWidth > 820 ? -180 : 0;
+    cam.ty = 0;
+    cam.tz = 1;
+  }
+
+  // Canvas & Stars
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
-  let W = 0, H = 0, dust = [], pos = {};
-  let simTime = 0, lastTs = 0;
+  let W = 0, H = 0, DPR = 1, bgStars = [], simTime = 0, lastTs = 0;
+  let screenPos = {}; // nodeId -> { sx, sy, wx, wy, r }
+  let cometHits = []; // { id, sx, sy }
 
   function resize() {
-    const r = cv.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = r.width;
-    H = r.height;
-    cv.width = Math.max(1, Math.round(W * dpr));
-    cv.height = Math.max(1, Math.round(H * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    cv.width = Math.max(1, Math.round(W * DPR));
+    cv.height = Math.max(1, Math.round(H * DPR));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
-    // Sparse, calm architectural dust points
-    const count = Math.min(90, Math.round((W * H) / 11000));
-    dust = Array.from({ length: count }, () => ({
+    // Subtle deep-field micro-dust
+    const count = Math.min(180, Math.round((W * H) / 7500));
+    bgStars = Array.from({ length: count }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
-      r: Math.random() > 0.8 ? 1.15 : 0.7
+      r: Math.random() > 0.85 ? 1.15 : 0.65,
+      a: 0.08 + Math.random() * 0.22,
+      ph: Math.random() * Math.PI * 2
     }));
   }
+  window.addEventListener('resize', resize);
 
-  new ResizeObserver(resize).observe(cv);
+  function worldToScreen(wx, wy) {
+    return {
+      x: W / 2 + cam.x + wx * cam.z,
+      y: H / 2 + cam.y + wy * cam.z
+    };
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - W / 2 - cam.x) / cam.z,
+      y: (sy - H / 2 - cam.y) / cam.z
+    };
+  }
+
+  // Radial Glow Helper
+  function drawGlow(x, y, radius, rgbaInner, rgbaMid) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, rgbaInner);
+    if (rgbaMid) g.addColorStop(0.35, rgbaMid);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   function draw() {
     if (!W || !H) return;
-    ctx.clearRect(0, 0, W, H);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
 
-    const cx = W / 2;
-    const cy = H / 2;
-    const minDim = Math.min(W, H);
-    const maxR = Math.max(110, Math.min(W * 0.43, H * 0.42) - 18);
-    const tilt = 0.64;
+    // Smooth camera interpolation
+    const ease = 0.11;
+    cam.x += (cam.tx - cam.x) * ease;
+    cam.y += (cam.ty - cam.y) * ease;
+    cam.z += (cam.tz - cam.z) * ease;
 
-    // 1. Subtle dust field
-    ctx.fillStyle = TOK.dust;
-    for (const d of dust) {
+    const webAlpha = PREFS.web / 100;
+    const glowScale = PREFS.glow / 100;
+    const maxR = Math.min(W, H) * 0.41;
+    const minR = Math.max(58, maxR * 0.22);
+
+    // 1. Deep radial obsidian (or soft paper) backdrop
+    const bgGrad = ctx.createRadialGradient(
+      W / 2 + cam.x, H / 2 + cam.y, 0,
+      W / 2 + cam.x, H / 2 + cam.y, Math.max(W, H) * 0.68
+    );
+    bgGrad.addColorStop(0, TOK.bgCenter);
+    bgGrad.addColorStop(1, TOK.bg);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Subtle deep-field ambient dust
+    for (const s of bgStars) {
+      const pulse = 0.72 + 0.28 * Math.sin(s.ph + simTime * 0.0005);
+      ctx.fillStyle = `rgba(${TOK.rgb},${(s.a * pulse).toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // 2. Architectural coordinate crosshairs & outer reference ring
+    // Enter World Coordinate Space
     ctx.save();
-    ctx.strokeStyle = TOK.grid;
-    ctx.lineWidth = 1;
+    ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
+    ctx.scale(cam.z, cam.z);
+
+    // 3. Concentric celestial rings (pure circular architecture from reference)
+    const ringCount = 6;
+    for (let i = 1; i <= ringCount; i++) {
+      const r = minR + ((maxR - minR) * i) / ringCount;
+      ctx.strokeStyle = `rgba(${TOK.rgb},${(0.045 + (i % 2 === 0 ? 0.035 : 0)).toFixed(3)})`;
+      ctx.lineWidth = 0.85 / cam.z;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Subtle sweeping outer architectural arc
+    const outerOrbitR = maxR + 34;
+    ctx.strokeStyle = `rgba(${TOK.rgb},0.06)`;
+    ctx.lineWidth = 0.85 / cam.z;
     ctx.beginPath();
-    ctx.moveTo(cx, 24);
-    ctx.lineTo(cx, H - 24);
-    ctx.moveTo(24, cy);
-    ctx.lineTo(W - 24, cy);
+    ctx.arc(0, 0, outerOrbitR, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Outer inbox perimeter ring (dotted)
-    const outerR = maxR + 24;
-    if (S.inbox.length > 0 && outerR < Math.min(W, H) * 0.49) {
-      ctx.setLineDash([2, 6]);
-      ctx.strokeStyle = TOK.orbit;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, outerR, outerR * tilt, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Inbox drifting micro-satellites
-      S.inbox.slice(0, 12).forEach((item, i) => {
-        const ang = (i * (Math.PI * 2 / Math.max(S.inbox.length, 4))) + simTime * 0.00011;
-        const ix = cx + Math.cos(ang) * outerR;
-        const iy = cy + Math.sin(ang) * outerR * tilt;
-
-        // Subtle arc trail
-        const trailStart = ang - 0.14;
-        ctx.strokeStyle = TOK.orbitHi;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, outerR, outerR * tilt, 0, trailStart, ang);
-        ctx.stroke();
-
-        // Crisp diamond satellite
-        ctx.fillStyle = TOK.ink2;
-        ctx.beginPath();
-        ctx.moveTo(ix, iy - 3);
-        ctx.lineTo(ix + 3, iy);
-        ctx.lineTo(ix, iy + 3);
-        ctx.lineTo(ix - 3, iy);
-        ctx.closePath();
-        ctx.fill();
-      });
-    }
-    ctx.restore();
-
-    // 3. Compute node positions & draw orbit tracks
-    const visible = S.nodes.filter(isVisibleNode);
+    // 4. Compute Hub Nodes + Satellite Constellation Stars
     const focusId = hoveredId || S.sel;
-    const focusNode = focusId ? visible.find(n => n.id === focusId) || null : null;
-    const connectedSet = new Set();
+    const focusNode = focusId ? S.nodes.find(n => n.id === focusId) || null : null;
+    const focusSet = new Set();
     if (focusNode) {
-      connectedSet.add(focusNode.id);
-      for (const q of resolvedLinks(focusNode)) connectedSet.add(q.id);
-      for (const q of backlinks(focusNode)) connectedSet.add(q.id);
+      focusSet.add(focusNode.id);
+      for (const q of resolvedLinks(focusNode)) focusSet.add(q.id);
+      for (const q of backlinks(focusNode)) focusSet.add(q.id);
     }
 
-    pos = {};
-    const total = visible.length;
-    const innerR = Math.min(72, maxR * 0.34);
+    const worldNodes = [];
+    const allStars = []; // hubs + satellites for geometric constellation mesh
+    screenPos = {};
 
-    visible.forEach((node, i) => {
-      const ratio = total === 1 ? 0.56 : (i + 1) / total;
-      const R = innerR + (maxR - innerR) * ratio;
+    const nCount = S.nodes.length;
+    S.nodes.forEach((node, idx) => {
+      // Orbit radius: active nodes closer to the radiant core, paused further out
+      const baseRing = typeof node.ring === 'number'
+        ? node.ring
+        : (node.status === 'work' ? 0.25 + (idx % 4) * 0.12 :
+           node.status === 'pause' ? 0.78 + (idx % 3) * 0.08 :
+           0.38 + ((idx + 0.5) / Math.max(nCount, 1)) * 0.52);
+
+      const R = minR + (maxR - minR) * Math.min(0.98, Math.max(0.18, baseRing));
       const speed =
-        node.status === 'work'  ? 0.00014 / (1 + i * 0.22) :
-        node.status === 'idea'  ? 0.00009 / (1 + i * 0.22) :
-        node.status === 'pause' ? 0.000025 :
-                                  0.00002;
-      const a = (node.ph || 0) + simTime * speed;
-      const x = cx + Math.cos(a) * R;
-      const y = cy + Math.sin(a) * R * tilt;
-      const r = node.status === 'work' ? 9.5 : node.status === 'idea' ? 7 : 7.5;
-      pos[node.id] = { x, y, r, R };
+        node.status === 'work'  ? 0.000055 / (0.85 + baseRing * 0.7) :
+        node.status === 'idea'  ? 0.000038 / (0.85 + baseRing * 0.7) :
+        node.status === 'done'  ? 0.000024 :
+                                  0.000014;
+      const ang = (node.ph ?? (idx * 2.39996)) + simTime * speed;
+      const wx = Math.cos(ang) * R;
+      const wy = Math.sin(ang) * R;
+      const linksCount = resolvedLinks(node).length + backlinks(node).length;
+      const subs = subNotesOf(node);
+      const r = node.status === 'work' ? 4.4 : node.status === 'done' ? 3.4 : 3.2;
 
-      const isHi = node.id === focusId;
-      ctx.save();
-      ctx.strokeStyle = isHi ? TOK.orbitHi : TOK.orbit;
-      ctx.lineWidth = isHi ? 1.2 : 1;
-      if (node.status === 'pause') ctx.setLineDash([3, 5]);
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, R, R * tilt, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+      const sc = worldToScreen(wx, wy);
+      screenPos[node.id] = { sx: sc.x, sy: sc.y, wx, wy, r };
+
+      const entry = { node, wx, wy, r, R, ang, linksCount, subs, sats: [] };
+
+      // Spawn real satellite micro-stars around each hub from its bullet thoughts
+      const satCount = Math.max(3, subs.length);
+      for (let k = 0; k < satCount; k++) {
+        const seed = hashStr(node.id + ':' + k);
+        const seed2 = hashStr(node.id + ':r:' + k);
+        const satAng = k * 2.39996 + seed * 2.2 + simTime * 0.000025 * (k % 2 ? 1 : -1);
+        const satDist = 22 + seed2 * 56;
+        const sx = wx + Math.cos(satAng) * satDist;
+        const sy = wy + Math.sin(satAng) * satDist;
+        const isRealBullet = k < subs.length;
+        const sat = {
+          x: sx, y: sy,
+          parentId: node.id,
+          r: isRealBullet ? 1.45 : 0.95,
+          bright: isRealBullet ? 0.62 : 0.30
+        };
+        entry.sats.push(sat);
+        allStars.push(sat);
+      }
+      allStars.push({ x: wx, y: wy, parentId: node.id, isHub: true });
+      worldNodes.push(entry);
     });
 
-    // 4. Draw [[wikilink]] curves
-    const drawnPairs = new Set();
-    for (const a of visible) {
-      const A = pos[a.id];
-      if (!A) continue;
-      for (const b of resolvedLinks(a)) {
-        const B = pos[b.id];
-        if (!B) continue;
-        const pairKey = [a.id, b.id].sort().join(':');
-        if (drawnPairs.has(pairKey)) continue;
-        drawnPairs.add(pairKey);
-        const isFocusLink = focusNode && (a.id === focusNode.id || b.id === focusNode.id);
+    const mapById = Object.fromEntries(worldNodes.map(w => [w.node.id, w]));
 
-        const mx = (A.x + B.x) / 2;
-        const my = (A.y + B.y) / 2;
-        const dx = B.x - A.x;
-        const dy = B.y - A.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const bend = Math.min(28, len * 0.14);
-        const cpx = mx - (dy / len) * bend;
-        const cpy = my + (dx / len) * bend;
+    // 5. Delicate Constellation Geometric Mesh (the signature spiderweb of the reference!)
+    ctx.save();
+    if (TOK.dark) ctx.globalCompositeOperation = 'lighter';
 
-        ctx.save();
-        if (isFocusLink) {
-          const involvesWork = a.status === 'work' || b.status === 'work';
-          ctx.strokeStyle = involvesWork ? TOK.work : TOK.ink;
-          ctx.globalAlpha = 0.85;
-          ctx.lineWidth = 1.35;
-        } else {
-          ctx.strokeStyle = TOK.link;
-          ctx.globalAlpha = focusNode ? 0.25 : 0.75;
-          ctx.setLineDash([3, 4]);
-          ctx.lineWidth = 1;
-        }
+    // 5a. Hub -> Satellite filaments + intra-cluster constellation triangles
+    for (const w of worldNodes) {
+      const isFocused = !focusNode || focusSet.has(w.node.id);
+      const dimMul = focusMode && focusNode && !isFocused ? 0.12 : (focusNode && !isFocused ? 0.28 : 1);
+
+      ctx.lineWidth = 0.65 / cam.z;
+      for (let i = 0; i < w.sats.length; i++) {
+        const a = w.sats[i];
+        // Connect satellite to its hub
+        ctx.strokeStyle = `rgba(${TOK.rgb},${(0.16 * webAlpha * dimMul).toFixed(3)})`;
         ctx.beginPath();
-        ctx.moveTo(A.x, A.y);
-        ctx.quadraticCurveTo(cpx, cpy, B.x, B.y);
+        ctx.moveTo(w.wx, w.wy);
+        ctx.lineTo(a.x, a.y);
         ctx.stroke();
-        ctx.restore();
+
+        // Connect adjacent satellites into geometric facets
+        const b = w.sats[(i + 1) % w.sats.length];
+        if (w.sats.length > 2) {
+          ctx.strokeStyle = `rgba(${TOK.rgb},${(0.10 * webAlpha * dimMul).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
       }
     }
 
-    // 5. Central Core ("Я" / mind-os center)
-    ctx.save();
-    // Outer precision dial ring
-    ctx.strokeStyle = TOK.borderStrong;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
-    ctx.stroke();
+    // 5b. Ambient proximity filaments between nearby stars across clusters (gossamer nebula web)
+    const maxWebDist = 132;
+    const maxWebDistSq = maxWebDist * maxWebDist;
+    ctx.lineWidth = 0.55 / cam.z;
+    for (let i = 0; i < allStars.length; i++) {
+      const A = allStars[i];
+      let connections = 0;
+      for (let j = i + 1; j < allStars.length && connections < 5; j++) {
+        const B = allStars[j];
+        if (A.parentId === B.parentId) continue;
+        const dx = A.x - B.x;
+        const dy = A.y - B.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < maxWebDistSq) {
+          connections++;
+          const falloff = 1 - Math.sqrt(dSq) / maxWebDist;
+          const bothFocused = !focusNode || (focusSet.has(A.parentId) && focusSet.has(B.parentId));
+          const dimMul = focusMode && focusNode && !bothFocused ? 0.08 : (focusNode && !bothFocused ? 0.22 : 1);
+          const alpha = 0.14 * falloff * webAlpha * dimMul;
+          if (alpha > 0.008) {
+            ctx.strokeStyle = `rgba(${TOK.rgb},${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
 
-    // 4 subtle cardinal ticks on core ring
-    for (let k = 0; k < 4; k++) {
-      const ang = (k * Math.PI) / 2;
+    // 5c. Explicit [[Wikilink]] Filaments (crisp straight & luminous threads between hubs)
+    const drawnPairs = new Set();
+    for (const w of worldNodes) {
+      for (const target of resolvedLinks(w.node)) {
+        const B = mapById[target.id];
+        if (!B) continue;
+        const pairKey = [w.node.id, B.node.id].sort().join(':');
+        if (drawnPairs.has(pairKey)) continue;
+        drawnPairs.add(pairKey);
+
+        const isDirectFocus = focusNode && (w.node.id === focusNode.id || B.node.id === focusNode.id);
+        const involvesWork = w.node.status === 'work' || B.node.status === 'work';
+
+        if (isDirectFocus) {
+          const rgb = (!TOK.mono && involvesWork) ? TOK.workRgb : TOK.rgb;
+          ctx.strokeStyle = `rgba(${rgb},${TOK.dark ? 0.72 : 0.78})`;
+          ctx.lineWidth = 1.2 / cam.z;
+        } else {
+          const base = focusNode ? (focusMode ? 0.05 : 0.10) : 0.24 * webAlpha;
+          ctx.strokeStyle = `rgba(${TOK.rgb},${base.toFixed(3)})`;
+          ctx.lineWidth = 0.75 / cam.z;
+        }
+        ctx.beginPath();
+        ctx.moveTo(w.wx, w.wy);
+        ctx.lineTo(B.wx, B.wy);
+        ctx.stroke();
+      }
+    }
+
+    // 5d. Subtle gossamer spokes from inner hubs softly toward the central core
+    for (const w of worldNodes) {
+      if (w.node.status === 'work' || w.R < minR + (maxR - minR) * 0.58) {
+        const isFocused = !focusNode || focusSet.has(w.node.id);
+        const a = (w.node.status === 'work' ? 0.14 : 0.075) * (isFocused ? 1 : 0.25) * webAlpha;
+        ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+        ctx.lineWidth = 0.6 / cam.z;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(w.wx, w.wy);
+        ctx.stroke();
+      }
+    }
+
+    // 6. Radiant Central Singularity (The signature glowing core from the reference!)
+    if (TOK.dark) {
+      drawGlow(0, 0, 128 * glowScale, `rgba(255,255,255,${(0.11 * glowScale).toFixed(3)})`, `rgba(255,255,255,${(0.03 * glowScale).toFixed(3)})`);
+      drawGlow(0, 0, 52 * glowScale, `rgba(255,255,255,${(0.55 * glowScale).toFixed(3)})`, `rgba(255,255,255,${(0.16 * glowScale).toFixed(3)})`);
+      drawGlow(0, 0, 22, 'rgba(255,255,255,1)', 'rgba(255,255,255,0.82)');
+    } else {
+      // Light mode: luminous ink singularity with delicate halo
+      drawGlow(0, 0, 74 * glowScale, 'rgba(10,10,12,0.10)', 'rgba(10,10,12,0.03)');
+      ctx.fillStyle = '#0A0A0C';
       ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ang) * 21, cy + Math.sin(ang) * 21);
-      ctx.lineTo(cx + Math.cos(ang) * 27, cy + Math.sin(ang) * 27);
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(10,10,12,0.22)';
+      ctx.lineWidth = 1 / cam.z;
+      ctx.beginPath();
+      ctx.arc(0, 0, 21, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Solid monochrome center core
-    ctx.fillStyle = TOK.ink;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
-    ctx.fill();
+    // 7. Outer Sweeping Luminous Comets (Inbox Items — echoing outer luminous arcs in reference!)
+    cometHits = [];
+    S.inbox.slice(0, 10).forEach((item, i) => {
+      const trackR = outerOrbitR + (i % 2 === 0 ? 0 : 18);
+      const speed = 0.00008 + (i % 3) * 0.000018;
+      const ang = (i * (Math.PI * 2 / Math.max(S.inbox.length, 4))) + simTime * speed;
+      const tailLen = 0.58;
 
-    ctx.fillStyle = TOK.bg;
-    ctx.font = '500 11px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Я', cx, cy + 0.5);
-    ctx.restore();
-
-    // 6. Draw Nodes (Monochrome + Surgical Semantic Status)
-    for (const node of visible) {
-      const P = pos[node.id];
-      const isSelected = node.id === S.sel;
-      const isHovered = node.id === hoveredId;
-      const isDimmed = focusNode && !connectedSet.has(node.id);
-
-      ctx.save();
-      ctx.globalAlpha = isDimmed ? 0.44 : 1;
-
-      // Selection / hover outer precision ring
-      if (isSelected || isHovered) {
-        ctx.strokeStyle = isSelected ? TOK.ink : TOK.ink2;
-        ctx.lineWidth = isSelected ? 1.5 : 1;
+      // Sweeping tapering arc trail
+      const segs = 14;
+      for (let s = 0; s < segs; s++) {
+        const t0 = s / segs;
+        const t1 = (s + 1) / segs;
+        const a0 = ang - tailLen * (1 - t0);
+        const a1 = ang - tailLen * (1 - t1);
+        ctx.strokeStyle = `rgba(${TOK.rgb},${(t1 * t1 * 0.42).toFixed(3)})`;
+        ctx.lineWidth = (0.5 + t1 * 1.1) / cam.z;
         ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r + 7, 0, Math.PI * 2);
+        ctx.arc(0, 0, trackR, a0, a1);
         ctx.stroke();
       }
 
-      if (node.status === 'work') {
-        // Active node: subtle Signal Orange outer halo + crisp monochrome body + orange core
-        ctx.fillStyle = TOK.workSoft;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r + 4.5, 0, Math.PI * 2);
-        ctx.fill();
+      const cx = Math.cos(ang) * trackR;
+      const cy = Math.sin(ang) * trackR;
+      drawGlow(cx, cy, 12 * glowScale, `rgba(${TOK.rgb},${TOK.dark ? 0.72 : 0.45})`);
+      ctx.fillStyle = TOK.ink;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.fillStyle = TOK.ink;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
-        ctx.fill();
+      const sc = worldToScreen(cx, cy);
+      cometHits.push({ id: item.id, sx: sc.x, sy: sc.y });
+    });
 
-        ctx.fillStyle = TOK.work;
+    // 8. Satellite Micro-Stars
+    for (const w of worldNodes) {
+      const isFocused = !focusNode || focusSet.has(w.node.id);
+      const dimMul = focusMode && focusNode && !isFocused ? 0.14 : (focusNode && !isFocused ? 0.34 : 1);
+      for (const sat of w.sats) {
+        if (TOK.dark && sat.bright > 0.5) {
+          drawGlow(sat.x, sat.y, 7 * glowScale, `rgba(255,255,255,${(0.32 * dimMul).toFixed(3)})`);
+        }
+        ctx.fillStyle = `rgba(${TOK.rgb},${(sat.bright * dimMul).toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(P.x, P.y, 3.6, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (node.status === 'idea') {
-        // Idea: hollow crisp monochrome ring
-        ctx.fillStyle = TOK.bg;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = TOK.ink;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (node.status === 'pause') {
-        // Paused: quiet dashed muted circle
-        ctx.fillStyle = TOK.bg;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = TOK.ink3;
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([2.5, 2.5]);
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = TOK.ink3;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, 2, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (node.status === 'done') {
-        // Done: calm settled node with muted botanical green precision center
-        ctx.fillStyle = TOK.bg;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = TOK.done;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = TOK.done;
-        ctx.beginPath();
-        ctx.arc(P.x, P.y, 2.8, 0, Math.PI * 2);
+        ctx.arc(sat.x, sat.y, sat.r, 0, Math.PI * 2);
         ctx.fill();
       }
-
-      // Crisp Label with subtle mask & horizontal bounds clamping
-      const label = node.name.length > 26 ? node.name.slice(0, 25) + '…' : node.name;
-      ctx.font = (isSelected || isHovered ? '600 ' : '500 ') + '12px "Inter", system-ui, sans-serif';
-      const tw = ctx.measureText(label).width;
-      const lx = Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, P.x));
-      const ly = P.y + P.r + 17;
-
-      ctx.fillStyle = TOK.labelBg;
-      ctx.fillRect(lx - tw / 2 - 4, ly - 8, tw + 8, 16);
-
-      ctx.fillStyle = isSelected || isHovered ? TOK.ink : TOK.ink2;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, lx, ly);
-
-      ctx.restore();
     }
 
-    // Empty system subtle label
-    if (visible.length === 0) {
+    // 9. Hub Nodes (Luminous Monochrome Stars + Surgical Status Micro-Color)
+    for (const w of worldNodes) {
+      const { node, wx, wy, r } = w;
+      const isSelected = node.id === S.sel;
+      const isHovered = node.id === hoveredId;
+      const isConnected = !focusNode || focusSet.has(node.id);
+      const dimMul = focusMode && focusNode && !isConnected ? 0.16 : (focusNode && !isConnected ? 0.36 : 1);
+
+      // Soft starlight bloom
+      if (node.status === 'work') {
+        const haloRgb = TOK.mono ? TOK.rgb : TOK.workRgb;
+        drawGlow(wx, wy, 24 * glowScale, `rgba(${haloRgb},${(0.42 * dimMul).toFixed(3)})`, `rgba(${haloRgb},${(0.10 * dimMul).toFixed(3)})`);
+        if (TOK.dark) drawGlow(wx, wy, 11, `rgba(255,255,255,${(0.9 * dimMul).toFixed(3)})`);
+      } else if (node.status === 'done') {
+        const haloRgb = TOK.mono ? TOK.rgb : TOK.doneRgb;
+        drawGlow(wx, wy, 18 * glowScale, `rgba(${haloRgb},${(0.34 * dimMul).toFixed(3)})`);
+      } else if (node.status === 'idea') {
+        drawGlow(wx, wy, 16 * glowScale, `rgba(${TOK.rgb},${(0.32 * dimMul).toFixed(3)})`);
+      } else {
+        drawGlow(wx, wy, 10 * glowScale, `rgba(${TOK.pauseRgb},${(0.22 * dimMul).toFixed(3)})`);
+      }
+
+      // Crisp selection / hover reticle ring
+      if (isSelected || isHovered) {
+        ctx.strokeStyle = `rgba(${TOK.rgb},${isSelected ? 0.85 : 0.48})`;
+        ctx.lineWidth = (isSelected ? 1.15 : 0.85) / cam.z;
+        ctx.beginPath();
+        ctx.arc(wx, wy, r + 6.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Core star dot
+      if (node.status === 'work') {
+        ctx.fillStyle = TOK.dark ? `rgba(255,255,255,${dimMul})` : `rgba(10,10,12,${dimMul})`;
+        ctx.beginPath();
+        ctx.arc(wx, wy, r, 0, Math.PI * 2);
+        ctx.fill();
+        if (!TOK.mono) {
+          ctx.fillStyle = `rgba(${TOK.workRgb},${dimMul})`;
+          ctx.beginPath();
+          ctx.arc(wx, wy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (node.status === 'done') {
+        ctx.fillStyle = `rgba(${TOK.doneRgb},${dimMul})`;
+        ctx.beginPath();
+        ctx.arc(wx, wy, r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (node.status === 'idea') {
+        ctx.fillStyle = `rgba(${TOK.rgb},${dimMul})`;
+        ctx.beginPath();
+        ctx.arc(wx, wy, r * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = `rgba(${TOK.pauseRgb},${dimMul})`;
+        ctx.lineWidth = 1.2 / cam.z;
+        ctx.beginPath();
+        ctx.arc(wx, wy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore(); // end additive blend save
+    ctx.restore(); // end world transform save
+
+    // 10. Crisp Floating Typography Labels (rendered in screen space for razor-sharp text at any zoom!)
+    ctx.save();
+    for (const w of worldNodes) {
+      const { node, linksCount, subs } = w;
+      const sc = screenPos[node.id];
+      const isSelected = node.id === S.sel;
+      const isHovered = node.id === hoveredId;
+      const isConnected = !focusNode || focusSet.has(node.id);
+      const alpha = focusMode && focusNode && !isConnected ? 0.14 : (focusNode && !isConnected ? 0.32 : 1);
+
+      const label = node.name.length > 22 ? node.name.slice(0, 21) + '…' : node.name;
+      const lx = Math.max(52, Math.min(W - 52, sc.sx));
+      const ly = sc.sy + (w.r * cam.z) + 15;
+
+      ctx.globalAlpha = alpha;
+      ctx.font = `${isSelected || isHovered ? 600 : 500} ${isSelected || isHovered ? 12 : 11}px "Inter", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Subtle text shadow halo for contrast over filaments
+      ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.82)' : 'rgba(243,243,241,0.85)';
+      const tw = ctx.measureText(label).width;
+      ctx.fillRect(lx - tw / 2 - 4, ly - 7, tw + 8, 14);
+
+      ctx.fillStyle = isSelected || isHovered ? TOK.ink : (TOK.dark ? '#E4E4EA' : '#18181B');
+      ctx.fillText(label, lx, ly);
+
+      // Tiny muted sub-metadata (echoing reference "12 notes" micro-caption!)
+      const totalItems = subs.length + linksCount;
+      if (cam.z >= 0.78 && (totalItems > 0 || isSelected || isHovered)) {
+        const subText = isSelected || isHovered
+          ? STATUSES[node.status].label.toLowerCase()
+          : `${subs.length || 1} замет. · ${linksCount} св.`;
+        ctx.font = '400 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = TOK.ink3;
+        ctx.fillText(subText, lx, ly + 12.5);
+      }
+    }
+    ctx.restore();
+
+    // Empty Vault Whisper
+    if (S.nodes.length === 0) {
       ctx.save();
       ctx.fillStyle = TOK.ink3;
-      ctx.font = '400 12px "JetBrains Mono", monospace';
+      ctx.font = '400 11.5px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(
-        S.nodes.length === 0 ? 'ОРБИТА ПУСТА · НАЖМИ «+ УЗЕЛ»' : 'НЕТ УЗЛОВ В ЭТОМ ФИЛЬТРЕ',
-        cx, cy + 54
-      );
+      ctx.fillText('ПУСТОЕ ПРОСТРАНСТВО · НАЖМИ «+ УЗЕЛ» ИЛИ N', W / 2 + cam.x, H / 2 + cam.y + 66);
       ctx.restore();
     }
   }
@@ -1549,266 +1762,283 @@ aside {
     if (!lastTs) lastTs = ts;
     const dt = Math.min(64, ts - lastTs);
     lastTs = ts;
-    if (!motionPaused && !reduceMotion) {
-      simTime += dt;
-    }
+    if (!PREFS.paused && !reduceMotion) simTime += dt;
     draw();
     requestAnimationFrame(loop);
   }
 
-  // Canvas hit-testing
-  function hitTest(clientX, clientY) {
-    const r = cv.getBoundingClientRect();
-    const x = clientX - r.left;
-    const y = clientY - r.top;
-    let best = null, bestDist = Infinity;
-    for (const node of S.nodes.filter(isVisibleNode)) {
-      const P = pos[node.id];
-      if (!P) continue;
-      const d = Math.hypot(P.x - x, P.y - y);
-      if (d < P.r + 16 && d < bestDist) {
-        best = node;
-        bestDist = d;
-      }
+  // Canvas Hit Testing & Pan/Zoom Interactions
+  function findHitNode(sx, sy) {
+    let best = null, bestD = Infinity;
+    for (const node of S.nodes) {
+      const p = screenPos[node.id];
+      if (!p) continue;
+      const d = Math.hypot(p.sx - sx, p.sy - sy);
+      const hitR = Math.max(18, p.r * cam.z + 14);
+      if (d < hitR && d < bestD) { best = node; bestD = d; }
     }
     return best;
   }
 
-  cv.addEventListener('mousemove', e => {
-    const hit = hitTest(e.clientX, e.clientY);
+  function findHitComet(sx, sy) {
+    return cometHits.find(c => Math.hypot(c.sx - sx, c.sy - sy) < 15) || null;
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    dragging = true;
+    dragMoved = false;
+    dragStart = { x: e.clientX, y: e.clientY, cx: cam.tx, cy: cam.ty };
+    cv.setPointerCapture(e.pointerId);
+  });
+
+  cv.addEventListener('pointermove', e => {
+    if (dragging) {
+      const dx = e.clientX - dragStart.x;
+      const dy = e.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) > 4) dragMoved = true;
+      cam.tx = dragStart.cx + dx;
+      cam.ty = dragStart.cy + dy;
+      cv.style.cursor = 'grabbing';
+      return;
+    }
+    const hit = findHitNode(e.clientX, e.clientY);
+    const comet = !hit ? findHitComet(e.clientX, e.clientY) : null;
     hoveredId = hit ? hit.id : null;
-    cv.style.cursor = hit ? 'pointer' : 'default';
+    cv.style.cursor = hit || comet ? 'pointer' : 'grab';
   });
 
-  cv.addEventListener('mouseleave', () => {
-    hoveredId = null;
-    cv.style.cursor = 'default';
-  });
+  cv.addEventListener('pointerup', e => {
+    if (!dragging) return;
+    dragging = false;
+    try { cv.releasePointerCapture(e.pointerId); } catch {}
 
-  cv.addEventListener('click', e => {
-    const hit = hitTest(e.clientX, e.clientY);
-    S.sel = hit ? hit.id : null;
-    render();
-    save();
-  });
-
-  // UI Rendering
-  const inspector = document.getElementById('inspector');
-  const inboxList = document.getElementById('inboxList');
-  const inboxCount = document.getElementById('inboxCount');
-  const telemetry = document.getElementById('telemetry');
-
-  function updateTelemetry() {
-    const workCount = S.nodes.filter(n => n.status === 'work').length;
-    telemetry.textContent =
-      `УЗЛЫ ${pad2(S.nodes.length)} · В РАБОТЕ ${pad2(workCount)} · СВЯЗИ ${pad2(totalLinksCount())} · ВХОДЯЩИЕ ${pad2(S.inbox.length)}`;
-  }
-
-  function updateMotionBtn() {
-    const paused = motionPaused || reduceMotion;
-    document.getElementById('motionIcon').textContent = paused ? '▶' : '❚❚';
-    document.getElementById('motionLabel').textContent = paused ? 'Запустить' : 'Пауза';
-  }
-
-  function createNode(name, status = 'idea') {
-    const node = {
-      id: uid(),
-      name: name.trim() || 'Новый узел',
-      status,
-      next: '',
-      notes: '',
-      ph: Math.random() * Math.PI * 2
-    };
-    S.nodes.push(node);
-    return node;
-  }
-
-  function renderInspector() {
-    const node = cur();
-
-    if (!node && S.nodes.length === 0) {
-      inspector.innerHTML = `
-        <div class="section-head">
-          <span class="kicker">Система</span>
-          <span class="count-tag">00</span>
-        </div>
-        <div class="empty-box">
-          <h2 class="empty-title">Чистая орбита</h2>
-          <p class="empty-desc">
-            Проекты и ключевые темы живут как узлы на орбитах. Ссылки вида <span class="mono">[[Название]]</span> соединяют заметки в граф, а быстрые мысли сначала падают во входящие.
-          </p>
-          <div class="legend-grid">
-            <div class="legend-item"><span class="dot dot-work"></span>В работе — фокус</div>
-            <div class="legend-item"><span class="dot dot-idea"></span>Идея — контур</div>
-            <div class="legend-item"><span class="dot dot-pause"></span>Пауза — на месте</div>
-            <div class="legend-item"><span class="dot dot-done"></span>Готово — завершено</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" id="emptyNew">+ Создать узел</button>
-            <button class="btn btn-ghost" id="emptyDemo">Загрузить пример</button>
-          </div>
-        </div>
-      `;
-      document.getElementById('emptyNew').onclick = () => addAndFocusNode();
-      document.getElementById('emptyDemo').onclick = () => {
-        S = demoState();
-        filter = 'all';
-        syncFilterUI();
-        render();
+    if (!dragMoved) {
+      const hit = findHitNode(e.clientX, e.clientY);
+      if (hit) {
+        selectNode(hit.id, true);
+        return;
+      }
+      const comet = findHitComet(e.clientX, e.clientY);
+      if (comet) {
+        openDrawer('inbox');
+        return;
+      }
+      // Click on empty space deselects and closes drawer calmly
+      if (S.sel || drawerOpen) {
+        S.sel = null;
+        closeDrawer();
         save();
-        showToast('Загружен пример mind-os');
-      };
-      return;
+        updateTelemetry();
+      }
     }
+  });
 
-    if (!node) {
-      inspector.innerHTML = `
-        <div class="section-head">
-          <span class="kicker">Узлы на орбите</span>
-          <span class="count-tag" id="overviewCount">00</span>
-        </div>
-        <div class="search-wrap">
-          <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>
-          </svg>
-          <input class="search-input" id="searchInput" placeholder="Поиск по узлам и заметкам…" value="${esc(query)}">
-        </div>
-        <div id="nodeListWrap"></div>
-      `;
+  cv.addEventListener('wheel', e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    const nextZ = Math.max(0.45, Math.min(2.6, cam.tz * factor));
+    // Zoom smoothly toward cursor
+    const mx = e.clientX - W / 2;
+    const my = e.clientY - H / 2;
+    const ratio = nextZ / cam.tz;
+    cam.tx = mx - (mx - cam.tx) * ratio;
+    cam.ty = my - (my - cam.ty) * ratio;
+    cam.tz = nextZ;
+  }, { passive: false });
 
-      const renderOverviewList = () => {
-        const q = query.trim().toLowerCase();
-        const filtered = S.nodes.filter(n => {
-          if (!isVisibleNode(n)) return false;
-          if (!q) return true;
-          return n.name.toLowerCase().includes(q) ||
-                 (n.next || '').toLowerCase().includes(q) ||
-                 (n.notes || '').toLowerCase().includes(q);
-        });
-        const order = { work: 0, idea: 1, pause: 2, done: 3 };
-        filtered.sort((a, b) => order[a.status] - order[b.status]);
+  // Drawer Management
+  function openDrawer(tab) {
+    drawerOpen = true;
+    if (tab) drawerTab = tab;
+    document.body.classList.add('drawer-open');
+    syncDrawerTabs();
+    renderDrawer();
+  }
 
-        document.getElementById('overviewCount').textContent = pad2(filtered.length);
-        const wrap = document.getElementById('nodeListWrap');
-        if (!filtered.length) {
-          wrap.innerHTML = `<p class="inbox-empty">Ничего не найдено.</p>`;
-          return;
-        }
-        wrap.innerHTML = `
-          <ul class="node-list" id="nodeList">
-            ${filtered.map(n => {
-              const lc = resolvedLinks(n).length + backlinks(n).length;
-              return `
-                <li class="node-row" data-open="${n.id}">
-                  <span class="dot ${STATUSES[n.status].dotClass}" title="${STATUSES[n.status].label}"></span>
-                  <div class="node-row-main">
-                    <div class="node-row-name">${esc(n.name)}</div>
-                    ${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}
-                  </div>
-                  <div class="node-row-meta">
-                    ${lc ? `<span>↔${lc}</span>` : ''}
-                    <span>→</span>
-                  </div>
-                </li>
-              `;
-            }).join('')}
-          </ul>
-        `;
-        wrap.querySelectorAll('.node-row').forEach(row => {
-          const id = row.dataset.open;
-          row.addEventListener('mouseenter', () => { hoveredId = id; });
-          row.addEventListener('mouseleave', () => { if (hoveredId === id) hoveredId = null; });
-          row.addEventListener('click', () => {
-            S.sel = id;
-            hoveredId = null;
-            render();
-            save();
-          });
-        });
-      };
+  function closeDrawer() {
+    drawerOpen = false;
+    document.body.classList.remove('drawer-open');
+    if (focusMode) {
+      focusMode = false;
+      document.body.classList.remove('focus-mode');
+      document.getElementById('focusBtn').classList.remove('active');
+    }
+  }
 
-      renderOverviewList();
-      document.getElementById('searchInput').addEventListener('input', e => {
-        query = e.target.value;
-        renderOverviewList();
+  function syncDrawerTabs() {
+    document.querySelectorAll('.drawer-tab').forEach(b =>
+      b.classList.toggle('active', b.dataset.tab === drawerTab)
+    );
+  }
+
+  function frameNode(nodeId, zoomTo = null) {
+    const p = screenPos[nodeId];
+    if (!p) return;
+    const targetZ = zoomTo ?? Math.max(cam.tz, 1.15);
+    const offsetX = drawerOpen && window.innerWidth > 820 ? -190 : 0;
+    cam.tz = targetZ;
+    cam.tx = offsetX - p.wx * targetZ;
+    cam.ty = -p.wy * targetZ;
+  }
+
+  function selectNode(id, openPanel = true) {
+    S.sel = id;
+    save();
+    if (openPanel) {
+      openDrawer('node');
+      frameNode(id, focusMode ? 1.45 : Math.max(cam.tz, 1.08));
+    }
+    updateTelemetry();
+  }
+
+  // Drawer Rendering
+  const drawerBody = document.getElementById('drawerBody');
+
+  function renderDrawer() {
+    if (drawerTab === 'inbox') {
+      renderInboxTab();
+    } else if (drawerTab === 'list' || !cur()) {
+      if (drawerTab === 'node' && !cur()) {
+        drawerTab = 'list';
+        syncDrawerTabs();
+      }
+      renderListTab();
+    } else {
+      renderNodeTab(cur());
+    }
+  }
+
+  function renderListTab() {
+    drawerBody.innerHTML = `
+      <input class="search-input" id="listSearch" placeholder="Поиск узлов и заметок…" value="${esc(listQuery)}">
+      <div class="filter-strip" id="listFilters">
+        <button class="mini-pill ${listFilter === 'all' ? 'active' : ''}" data-lf="all" style="${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
+        ${Object.entries(STATUSES).map(([k, v]) => `
+          <button class="mini-pill" data-lf="${k}" style="${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
+            <span class="dot ${v.dot}"></span>${v.label}
+          </button>
+        `).join('')}
+      </div>
+      <div id="listWrap"></div>
+    `;
+
+    const drawList = () => {
+      const q = listQuery.trim().toLowerCase();
+      const items = S.nodes.filter(n => {
+        if (listFilter !== 'all' && n.status !== listFilter) return false;
+        if (!q) return true;
+        return n.name.toLowerCase().includes(q) ||
+               (n.next || '').toLowerCase().includes(q) ||
+               (n.notes || '').toLowerCase().includes(q);
       });
-      return;
-    }
+      const ord = { work: 0, idea: 1, pause: 2, done: 3 };
+      items.sort((a, b) => ord[a.status] - ord[b.status]);
 
-    // Selected Node Inspector
+      const wrap = document.getElementById('listWrap');
+      if (!items.length) {
+        wrap.innerHTML = `<p class="empty-note">Узлов не найдено.</p>`;
+        return;
+      }
+      wrap.innerHTML = `<ul class="node-list">${items.map(n => {
+        const lc = resolvedLinks(n).length + backlinks(n).length;
+        return `
+          <li class="node-row" data-go="${n.id}">
+            <span class="dot ${STATUSES[n.status].dot}"></span>
+            <div class="node-row-main">
+              <div class="node-row-name">${esc(n.name)}</div>
+              ${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}
+            </div>
+            <span class="node-row-meta">${lc ? '↔' + lc : ''}</span>
+          </li>
+        `;
+      }).join('')}</ul>`;
+
+      wrap.querySelectorAll('.node-row').forEach(row => {
+        const id = row.dataset.go;
+        row.addEventListener('mouseenter', () => { hoveredId = id; });
+        row.addEventListener('mouseleave', () => { if (hoveredId === id) hoveredId = null; });
+        row.addEventListener('click', () => {
+          hoveredId = null;
+          selectNode(id, true);
+        });
+      });
+    };
+
+    drawList();
+    document.getElementById('listSearch').addEventListener('input', e => {
+      listQuery = e.target.value;
+      drawList();
+    });
+    document.getElementById('listFilters').addEventListener('click', e => {
+      const b = e.target.closest('[data-lf]');
+      if (!b) return;
+      listFilter = b.dataset.lf;
+      renderListTab();
+    });
+  }
+
+  function renderNodeTab(node) {
     const outLinks = resolvedLinks(node);
     const inLinks = backlinks(node);
-    const missingLinks = unresolvedLinkNames(node);
+    const missing = unresolvedLinkNames(node);
     const linkable = S.nodes.filter(n => n.id !== node.id && !outLinks.some(l => l.id === n.id)).slice(0, 5);
 
-    inspector.innerHTML = `
-      <div class="detail-bar">
-        <button class="back-link" id="backBtn">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M10 3.5L5.5 8 10 12.5"/>
-          </svg>
-          Все узлы
-        </button>
+    drawerBody.innerHTML = `
+      <div class="detail-actions">
+        <button class="mini-pill" id="focusThisBtn">⊕ Приблизить</button>
         <div style="display:flex;gap:6px;">
-          <button class="btn btn-ghost" id="expOneMd" style="height:28px;padding:0 9px;font-size:12px;" title="Скачать как заметку Obsidian (.md)">.md</button>
-          <button class="btn btn-ghost" id="delBtn" style="height:28px;padding:0 9px;font-size:12px;">Удалить</button>
+          <button class="mini-pill" id="expOneMd" title="Скачать заметку Obsidian (.md)">.md</button>
+          <button class="mini-pill" id="delNodeBtn">Удалить</button>
         </div>
       </div>
 
       <input class="title-input" id="fName" value="${esc(node.name)}" placeholder="Название узла">
 
-      <span class="field-label" style="margin-top:4px;">Статус</span>
+      <div class="field-label" style="margin-top:4px;"><span>Статус</span></div>
       <div class="status-seg" id="statusSeg">
         ${Object.entries(STATUSES).map(([k, v]) => `
           <button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}">
-            <span class="dot ${v.dotClass}"></span>${v.label}
+            <span class="dot ${v.dot}"></span>${v.label}
           </button>
         `).join('')}
       </div>
 
-      <label class="field-label" for="fNext">Следующий шаг</label>
-      <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}" id="nextBox">
+      <label class="field-label" for="fNext"><span>Следующий шаг</span></label>
+      <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}">
         <textarea class="next-input" id="fNext" rows="1" placeholder="Одно конкретное действие…">${esc(node.next)}</textarea>
       </div>
 
-      <label class="field-label" for="fNotes">Заметки · ссылки [[Название]]</label>
-      <textarea class="notes-area" id="fNotes" placeholder="Мысли, контекст, ссылки вида [[Название узла]]…">${esc(node.notes)}</textarea>
+      <label class="field-label" for="fNotes">
+        <span>Заметки</span>
+        <span style="opacity:.7">[[связь]] · - спутник</span>
+      </label>
+      <textarea class="notes-area" id="fNotes" placeholder="- Подзаметка (создаёт звёздочку-спутник)&#10;Ссылка на другой узел: [[Название]]">${esc(node.notes)}</textarea>
+      <div class="notes-tip">Строки с <span class="mono">-</span> формируют звёзды-спутники в созвездии этого узла.</div>
 
       ${linkable.length ? `
-        <div class="quick-link-row">
-          <span class="quick-link-label">Связать с:</span>
-          ${linkable.map(other => `<button type="button" class="chip chip-ghost" data-insert="${esc(other.name)}" style="padding:2px 7px;font-size:11.5px;">+ ${esc(other.name)}</button>`).join('')}
+        <div class="field-label"><span>Быстрая связь</span></div>
+        <div class="chip-row">
+          ${linkable.map(o => `<button type="button" class="chip chip-ghost" data-insert="${esc(o.name)}">+ ${esc(o.name)}</button>`).join('')}
         </div>
       ` : ''}
 
       <div class="links-section" id="linksSection">
-        ${renderLinksHtml(outLinks, inLinks, missingLinks)}
+        ${renderLinksHtml(outLinks, inLinks, missing)}
       </div>
     `;
 
-    // Bind detail controls
     const fName = document.getElementById('fName');
     const fNext = document.getElementById('fNext');
     const fNotes = document.getElementById('fNotes');
 
-    fName.addEventListener('input', e => {
-      node.name = e.target.value;
-      save();
-      updateTelemetry();
-    });
-
-    const autoSizeNext = () => {
+    const autoSize = () => {
       fNext.style.height = 'auto';
-      fNext.style.height = Math.max(36, fNext.scrollHeight) + 'px';
+      fNext.style.height = Math.max(34, fNext.scrollHeight) + 'px';
     };
-    autoSizeNext();
+    autoSize();
 
-    fNext.addEventListener('input', e => {
-      node.next = e.target.value;
-      autoSizeNext();
-      save();
-    });
-
+    fName.addEventListener('input', e => { node.name = e.target.value; save(); updateTelemetry(); });
+    fNext.addEventListener('input', e => { node.next = e.target.value; autoSize(); save(); });
     fNotes.addEventListener('input', e => {
       node.notes = e.target.value;
       save();
@@ -1822,232 +2052,296 @@ aside {
       if (!btn) return;
       node.status = btn.dataset.st;
       save();
-      render();
+      renderNodeTab(node);
+      updateTelemetry();
     });
 
-    inspector.querySelectorAll('[data-insert]').forEach(btn => {
+    drawerBody.querySelectorAll('[data-insert]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const target = btn.dataset.insert;
         const sep = node.notes && !/\s$/.test(node.notes) ? ' ' : '';
-        node.notes = (node.notes || '') + `${sep}[[${target}]]`;
+        node.notes = (node.notes || '') + `${sep}[[${btn.dataset.insert}]]`;
         save();
-        render();
+        renderNodeTab(node);
+        updateTelemetry();
       });
     });
 
-    document.getElementById('backBtn').onclick = () => {
-      S.sel = null;
-      render();
-      save();
-    };
-
+    document.getElementById('focusThisBtn').onclick = () => frameNode(node.id, 1.55);
     document.getElementById('expOneMd').onclick = () => exportSingleMd(node);
 
     let armed = false;
-    const delBtn = document.getElementById('delBtn');
+    const delBtn = document.getElementById('delNodeBtn');
     delBtn.onclick = () => {
       if (!armed) {
         armed = true;
         delBtn.textContent = 'Точно удалить?';
-        delBtn.classList.add('btn-danger');
+        delBtn.classList.add('danger');
         return;
       }
       S.nodes = S.nodes.filter(n => n.id !== node.id);
       S.sel = null;
       save();
-      render();
+      drawerTab = 'list';
+      syncDrawerTabs();
+      renderDrawer();
+      updateTelemetry();
       showToast('Узел удалён');
     };
   }
 
-  function renderLinksHtml(outLinks, inLinks, missingLinks) {
+  function renderLinksHtml(outLinks, inLinks, missing) {
     let html = '';
     if (outLinks.length) {
       html += `
         <div>
-          <div class="link-group-title">Ссылается на</div>
+          <div class="field-label" style="margin-top:4px;"><span>Ссылается на</span></div>
           <div class="chip-row">
-            ${outLinks.map(q => `
-              <button type="button" class="chip" data-go="${q.id}">
-                <span class="dot ${STATUSES[q.status].dotClass}"></span>${esc(q.name)}
-              </button>
-            `).join('')}
+            ${outLinks.map(q => `<button type="button" class="chip" data-go="${q.id}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')}
           </div>
-        </div>
-      `;
+        </div>`;
     }
     if (inLinks.length) {
       html += `
         <div>
-          <div class="link-group-title">Упоминается в</div>
+          <div class="field-label" style="margin-top:4px;"><span>Упоминается в</span></div>
           <div class="chip-row">
-            ${inLinks.map(q => `
-              <button type="button" class="chip" data-go="${q.id}">
-                <span class="dot ${STATUSES[q.status].dotClass}"></span>${esc(q.name)}
-              </button>
-            `).join('')}
+            ${inLinks.map(q => `<button type="button" class="chip" data-go="${q.id}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')}
           </div>
-        </div>
-      `;
+        </div>`;
     }
-    if (missingLinks.length) {
+    if (missing.length) {
       html += `
         <div>
-          <div class="link-group-title">Создать из ссылки</div>
+          <div class="field-label" style="margin-top:4px;"><span>Создать из ссылки</span></div>
           <div class="chip-row">
-            ${missingLinks.map(name => `
-              <button type="button" class="chip chip-ghost" data-spawn="${esc(name)}">+ [[${esc(name)}]]</button>
-            `).join('')}
+            ${missing.map(name => `<button type="button" class="chip chip-ghost" data-spawn="${esc(name)}">+ [[${esc(name)}]]</button>`).join('')}
           </div>
-        </div>
-      `;
+        </div>`;
     }
     return html;
   }
 
-  // Delegated clicks inside inspector (links + spawn)
-  inspector.addEventListener('click', e => {
-    const goBtn = e.target.closest('[data-go]');
-    if (goBtn) {
-      S.sel = goBtn.dataset.go;
-      render();
+  function renderInboxTab() {
+    drawerBody.innerHTML = `
+      <form class="inbox-form" id="inboxForm">
+        <input class="inbox-input" id="inboxInput" placeholder="Мысль, идея, задача — Enter" autocomplete="off">
+        <button class="mini-pill" type="submit" style="height:34px;padding:0 12px;">+</button>
+      </form>
+      <div class="field-label" style="margin-top:0;">
+        <span>На внешней орбите</span>
+        <span>${S.inbox.length}</span>
+      </div>
+      ${S.inbox.length ? `
+        <ul class="inbox-list" id="inboxList">
+          ${S.inbox.map(item => `
+            <li class="inbox-item">
+              <span class="inbox-text">${esc(item.t)}</span>
+              <button class="icon-btn" data-promote="${item.id}" title="Сделать узлом" aria-label="Сделать узлом">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+                </svg>
+              </button>
+              <button class="icon-btn" data-rm="${item.id}" title="Удалить" aria-label="Удалить">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>
+                </svg>
+              </button>
+            </li>
+          `).join('')}
+        </ul>
+      ` : `<p class="empty-note">Пусто. Голова чистая.</p>`}
+    `;
+
+    document.getElementById('inboxForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('inboxInput');
+      const v = inp.value.trim();
+      if (!v) return;
+      S.inbox.unshift({ id: uid(), t: v });
       save();
+      renderInboxTab();
+      updateTelemetry();
+      document.getElementById('inboxInput')?.focus();
+    });
+
+    const list = document.getElementById('inboxList');
+    if (list) {
+      list.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.rm) {
+          S.inbox = S.inbox.filter(i => i.id !== b.dataset.rm);
+          save();
+          renderInboxTab();
+          updateTelemetry();
+        } else if (b.dataset.promote) {
+          const item = S.inbox.find(i => i.id === b.dataset.promote);
+          if (!item) return;
+          S.inbox = S.inbox.filter(i => i.id !== item.id);
+          const created = createNode(item.t, 'idea');
+          save();
+          selectNode(created.id, true);
+          showToast(`«${created.name}» выведен на орбиту`);
+        }
+      });
+    }
+  }
+
+  // Delegated link/spawn clicks inside drawer
+  drawerBody.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go && drawerTab === 'node') {
+      selectNode(go.dataset.go, true);
       return;
     }
-    const spawnBtn = e.target.closest('[data-spawn]');
-    if (spawnBtn) {
-      const created = createNode(spawnBtn.dataset.spawn, 'idea');
-      S.sel = created.id;
+    const sp = e.target.closest('[data-spawn]');
+    if (sp) {
+      const created = createNode(sp.dataset.spawn, 'idea');
       save();
-      render();
+      selectNode(created.id, true);
       showToast(`Создан узел «${created.name}»`);
     }
   });
 
-  // Inbox rendering & actions
-  function renderInbox() {
-    inboxCount.textContent = S.inbox.length;
-    if (!S.inbox.length) {
-      inboxList.innerHTML = `<li class="inbox-empty">Пусто. Голова чистая.</li>`;
-      return;
-    }
-    inboxList.innerHTML = S.inbox.map(item => `
-      <li class="inbox-item">
-        <span class="inbox-text">${esc(item.t)}</span>
-        <button class="inbox-act" data-promote="${item.id}" title="Перевести на орбиту" aria-label="Перевести на орбиту">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
-          </svg>
-        </button>
-        <button class="inbox-act" data-rm="${item.id}" title="Удалить" aria-label="Удалить">
-          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>
-          </svg>
-        </button>
-      </li>
-    `).join('');
+  function createNode(name, status = 'idea') {
+    const node = {
+      id: uid(),
+      name: (name || 'Новый узел').trim(),
+      status,
+      ring: 0.32 + Math.random() * 0.56,
+      ph: Math.random() * Math.PI * 2,
+      next: '',
+      notes: '- Первая мысль'
+    };
+    S.nodes.push(node);
+    return node;
   }
 
-  inboxList.addEventListener('click', e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    if (btn.dataset.rm) {
-      S.inbox = S.inbox.filter(i => i.id !== btn.dataset.rm);
-      save();
-      renderInbox();
-      updateTelemetry();
-      return;
-    }
-    if (btn.dataset.promote) {
-      const item = S.inbox.find(i => i.id === btn.dataset.promote);
-      if (!item) return;
-      S.inbox = S.inbox.filter(i => i.id !== item.id);
-      const node = createNode(item.t, 'idea');
-      S.sel = node.id;
-      filter = 'all';
-      syncFilterUI();
-      save();
-      render();
-      showToast(`«${node.name}» выведен на орбиту`);
-    }
-  });
-
-  document.getElementById('inboxForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const input = document.getElementById('inboxInput');
-    const val = input.value.trim();
-    if (!val) return;
-    S.inbox.unshift({ id: uid(), t: val });
-    input.value = '';
-    save();
-    renderInbox();
-    updateTelemetry();
-  });
-
-  function render() {
-    renderInspector();
-    renderInbox();
-    updateTelemetry();
-    updateMotionBtn();
-  }
-
-  // Header & HUD controls
-  function addAndFocusNode() {
+  function addAndEditNode() {
     const node = createNode('Новый узел', 'idea');
-    S.sel = node.id;
-    filter = 'all';
-    syncFilterUI();
     save();
-    render();
-    const f = document.getElementById('fName');
-    if (f) { f.focus(); f.select(); }
+    selectNode(node.id, true);
+    const inp = document.getElementById('fName');
+    if (inp) { inp.focus(); inp.select(); }
   }
 
-  document.getElementById('addBtn').onclick = addAndFocusNode;
+  function updateTelemetry() {
+    const { links, subs } = edgeSummary();
+    document.getElementById('telemetry').textContent =
+      `${S.nodes.length} узлов · ${subs} звёзд · ${links} связей · ${S.inbox.length} входящих`;
+    document.getElementById('inboxBadge').textContent = S.inbox.length;
+  }
 
-  document.getElementById('themeBtn').onclick = () => {
-    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    showToast(next === 'dark' ? 'Тёмная тема' : 'Светлая тема');
+  function updateMotionUI() {
+    const p = PREFS.paused || reduceMotion;
+    document.getElementById('motionIcon').textContent = p ? '▶' : '❚❚';
+    document.getElementById('motionLabel').textContent = p ? 'Пуск' : 'Пауза';
+  }
+
+  // HUD Event Bindings
+  document.getElementById('openListBtn').onclick = () => {
+    if (drawerOpen && drawerTab === 'list') closeDrawer();
+    else openDrawer('list');
+  };
+
+  document.getElementById('inboxToggleBtn').onclick = () => {
+    if (drawerOpen && drawerTab === 'inbox') closeDrawer();
+    else openDrawer('inbox');
+  };
+
+  document.getElementById('addBtn').onclick = addAndEditNode;
+
+  document.getElementById('closeDrawerBtn').onclick = () => {
+    closeDrawer();
+    resetCamera();
+  };
+
+  document.querySelectorAll('.drawer-tab').forEach(b => {
+    b.addEventListener('click', () => {
+      drawerTab = b.dataset.tab;
+      syncDrawerTabs();
+      renderDrawer();
+    });
+  });
+
+  document.getElementById('resetViewBtn').onclick = () => {
+    focusMode = false;
+    document.body.classList.remove('focus-mode');
+    document.getElementById('focusBtn').classList.remove('active');
+    resetCamera();
+    showToast('Вид сброшен');
+  };
+
+  document.getElementById('focusBtn').onclick = () => {
+    focusMode = !focusMode;
+    document.body.classList.toggle('focus-mode', focusMode);
+    document.getElementById('focusBtn').classList.toggle('active', focusMode);
+    if (focusMode) {
+      const target = cur() || S.nodes.find(n => n.status === 'work') || S.nodes[0];
+      if (target) {
+        S.sel = target.id;
+        frameNode(target.id, 1.48);
+        if (drawerOpen) renderDrawer();
+      }
+      showToast('Режим фокуса');
+    } else {
+      resetCamera();
+    }
   };
 
   document.getElementById('motionBtn').onclick = () => {
-    motionPaused = !motionPaused;
-    try { localStorage.setItem(PAUSE_KEY, motionPaused ? '1' : '0'); } catch {}
-    updateMotionBtn();
+    PREFS.paused = !PREFS.paused;
+    applyPrefs();
   };
 
-  function syncFilterUI() {
-    document.querySelectorAll('#filterBar .filter-pill').forEach(p => {
-      p.classList.toggle('active', p.dataset.filter === filter);
-    });
-  }
-
-  document.getElementById('filterBar').addEventListener('click', e => {
-    const pill = e.target.closest('[data-filter]');
-    if (!pill) return;
-    filter = pill.dataset.filter;
-    syncFilterUI();
-    renderInspector();
-  });
-
-  // Data Menu (Export / Import / Obsidian Markdown)
-  const dataBtn = document.getElementById('dataBtn');
-  const dataMenu = document.getElementById('dataMenu');
-  const closeMenu = () => {
-    dataMenu.classList.remove('open');
-    dataBtn.setAttribute('aria-expanded', 'false');
+  // Customize Popover
+  const custBtn = document.getElementById('customizeBtn');
+  const custPop = document.getElementById('customizePop');
+  const closeCust = () => {
+    custPop.classList.remove('open');
+    custBtn.setAttribute('aria-expanded', 'false');
+    custBtn.classList.remove('active');
   };
 
-  dataBtn.addEventListener('click', e => {
+  custBtn.addEventListener('click', e => {
     e.stopPropagation();
-    const open = dataMenu.classList.toggle('open');
-    dataBtn.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', e => {
-    if (!dataMenu.contains(e.target) && e.target !== dataBtn) closeMenu();
+    const open = custPop.classList.toggle('open');
+    custBtn.setAttribute('aria-expanded', String(open));
+    custBtn.classList.toggle('active', open);
   });
 
+  document.addEventListener('click', e => {
+    if (!custPop.contains(e.target) && e.target !== custBtn) closeCust();
+  });
+
+  document.getElementById('themeSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-theme-val]');
+    if (!b) return;
+    PREFS.theme = b.dataset.themeVal;
+    applyPrefs();
+  });
+
+  document.getElementById('accentSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-accent-val]');
+    if (!b) return;
+    PREFS.accent = b.dataset.accentVal;
+    applyPrefs();
+    if (drawerOpen) renderDrawer();
+  });
+
+  document.getElementById('webSlider').addEventListener('input', e => {
+    PREFS.web = Number(e.target.value);
+    document.getElementById('webVal').textContent = `${PREFS.web}%`;
+    savePrefs();
+  });
+
+  document.getElementById('glowSlider').addEventListener('input', e => {
+    PREFS.glow = Number(e.target.value);
+    document.getElementById('glowVal').textContent = `${PREFS.glow}%`;
+    savePrefs();
+  });
+
+  // Export / Import / Demo / Clear
   function downloadFile(filename, content, type = 'text/plain;charset=utf-8') {
     const blob = new Blob([content], { type });
     const url = URL.createObjectURL(blob);
@@ -2061,7 +2355,7 @@ aside {
   }
 
   function exportSingleMd(node) {
-    const safeFile = (node.name || 'note').replace(/[\\/:*?"<>|]/g, '-').trim() || 'note';
+    const safe = (node.name || 'note').replace(/[\\/:*?"<>|]/g, '-').trim() || 'note';
     const md = [
       '---',
       `status: ${node.status}`,
@@ -2073,18 +2367,18 @@ aside {
       node.next ? `> **Следующий шаг:** ${node.next}\n` : null,
       node.notes || ''
     ].filter(x => x !== null).join('\n');
-    downloadFile(`${safeFile}.md`, md, 'text/markdown;charset=utf-8');
-    showToast(`Сохранён ${safeFile}.md`);
+    downloadFile(`${safe}.md`, md, 'text/markdown;charset=utf-8');
+    showToast(`Сохранён ${safe}.md`);
   }
 
   document.getElementById('expJson').onclick = () => {
-    closeMenu();
+    closeCust();
     downloadFile('mind-os-backup.json', JSON.stringify(S, null, 2), 'application/json');
     showToast('Экспортирован mind-os-backup.json');
   };
 
   document.getElementById('impJson').onclick = () => {
-    closeMenu();
+    closeCust();
     document.getElementById('impFile').click();
   };
 
@@ -2095,17 +2389,15 @@ aside {
     reader.onload = () => {
       try {
         const data = JSON.parse(String(reader.result));
-        if (!Array.isArray(data.nodes)) throw new Error('Invalid');
-        S = {
-          sel: data.sel || null,
-          nodes: data.nodes,
-          inbox: Array.isArray(data.inbox) ? data.inbox : []
-        };
+        if (!Array.isArray(data.nodes)) throw new Error();
+        S = { sel: null, nodes: data.nodes, inbox: Array.isArray(data.inbox) ? data.inbox : [] };
         save();
-        render();
+        updateTelemetry();
+        if (drawerOpen) renderDrawer();
+        resetCamera();
         showToast(`Импортировано узлов: ${S.nodes.length}`);
       } catch {
-        showToast('Не удалось прочитать JSON');
+        showToast('Ошибка чтения JSON');
       }
     };
     reader.readAsText(file);
@@ -2113,7 +2405,7 @@ aside {
   });
 
   document.getElementById('expMdAll').onclick = () => {
-    closeMenu();
+    closeCust();
     const lines = ['# mind-os\n'];
     for (const n of S.nodes) {
       lines.push(`## ${n.name} (${STATUSES[n.status].label})`);
@@ -2125,45 +2417,144 @@ aside {
       lines.push('## Входящие', ...S.inbox.map(i => `- [ ] ${i.t}`), '');
     }
     downloadFile('mind-os.md', lines.join('\n'), 'text/markdown;charset=utf-8');
-    showToast('Экспортирована сводка mind-os.md');
+    showToast('Экспортирован mind-os.md');
   };
 
-  document.getElementById('loadDemoMenu').onclick = () => {
-    closeMenu();
-    S = demoState();
-    filter = 'all';
-    syncFilterUI();
+  document.getElementById('loadDemoBtn').onclick = () => {
+    closeCust();
+    S = createStarterVault();
     save();
-    render();
+    updateTelemetry();
+    if (drawerOpen) renderDrawer();
+    resetCamera();
     showToast('Загружен пример mind-os');
   };
 
-  // Keyboard shortcuts
-  document.addEventListener('keydown', e => {
-    const tag = document.activeElement?.tagName;
-    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if (e.key === 'Escape') {
-      closeMenu();
-      if (S.sel) {
-        S.sel = null;
-        render();
-        save();
-      }
+  let clearArmed = false;
+  document.getElementById('clearAllBtn').onclick = e => {
+    const btn = e.currentTarget;
+    if (!clearArmed) {
+      clearArmed = true;
+      btn.querySelector('span').textContent = 'Точно очистить всё?';
+      setTimeout(() => { clearArmed = false; btn.querySelector('span').textContent = 'Очистить всё'; }, 3000);
       return;
     }
-    if (typing) return;
-    if (e.code === 'Space') {
-      e.preventDefault();
-      document.getElementById('motionBtn').click();
-    } else if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') {
-      e.preventDefault();
-      addAndFocusNode();
+    clearArmed = false;
+    btn.querySelector('span').textContent = 'Очистить всё';
+    closeCust();
+    S = { sel: null, nodes: [], inbox: [] };
+    save();
+    updateTelemetry();
+    closeDrawer();
+    resetCamera();
+    showToast('Хранилище очищено');
+  };
+
+  // Command Palette (/ or ⌘K)
+  const cmdBackdrop = document.getElementById('cmdBackdrop');
+  const cmdInput = document.getElementById('cmdInput');
+  const cmdResults = document.getElementById('cmdResults');
+
+  function openCmd() {
+    closeCust();
+    cmdBackdrop.classList.add('open');
+    cmdInput.value = '';
+    renderCmd();
+    cmdInput.focus();
+  }
+
+  function closeCmd() {
+    cmdBackdrop.classList.remove('open');
+  }
+
+  function renderCmd() {
+    const q = cmdInput.value.trim();
+    const ql = q.toLowerCase();
+    const matches = S.nodes.filter(n =>
+      !ql || n.name.toLowerCase().includes(ql) || (n.notes || '').toLowerCase().includes(ql)
+    ).slice(0, 8);
+
+    let html = matches.map(n => `
+      <button class="cmd-item" data-cmd-open="${n.id}">
+        <span class="dot ${STATUSES[n.status].dot}"></span>
+        <span>${esc(n.name)}</span>
+        <span class="sub">${STATUSES[n.status].label}</span>
+      </button>
+    `).join('');
+
+    if (q && !byName(q)) {
+      html += `
+        <button class="cmd-item" data-cmd-create="${esc(q)}">
+          <span class="mono">+</span>
+          <span>Создать узел «${esc(q)}»</span>
+          <span class="sub">новый</span>
+        </button>`;
+    }
+
+    cmdResults.innerHTML = html || `<div class="empty-note" style="padding:12px;">Ничего не найдено</div>`;
+  }
+
+  cmdInput.addEventListener('input', renderCmd);
+  cmdInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const first = cmdResults.querySelector('.cmd-item');
+      if (first) first.click();
     }
   });
+  cmdResults.addEventListener('click', e => {
+    const open = e.target.closest('[data-cmd-open]');
+    if (open) {
+      closeCmd();
+      selectNode(open.dataset.cmdOpen, true);
+      return;
+    }
+    const create = e.target.closest('[data-cmd-create]');
+    if (create) {
+      closeCmd();
+      const created = createNode(create.dataset.cmdCreate, 'idea');
+      save();
+      selectNode(created.id, true);
+      showToast(`Создан узел «${created.name}»`);
+    }
+  });
+  cmdBackdrop.addEventListener('click', e => { if (e.target === cmdBackdrop) closeCmd(); });
+  document.getElementById('searchTrigger').onclick = openCmd;
 
-  // Start
+  // Keyboard Shortcuts
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      cmdBackdrop.classList.contains('open') ? closeCmd() : openCmd();
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (cmdBackdrop.classList.contains('open')) { closeCmd(); return; }
+      closeCust();
+      if (focusMode) {
+        focusMode = false;
+        document.body.classList.remove('focus-mode');
+        document.getElementById('focusBtn').classList.remove('active');
+        resetCamera();
+        return;
+      }
+      if (drawerOpen) { closeDrawer(); resetCamera(); }
+      return;
+    }
+
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (e.key === '/') { e.preventDefault(); openCmd(); }
+    else if (e.code === 'Space') { e.preventDefault(); document.getElementById('motionBtn').click(); }
+    else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { e.preventDefault(); document.getElementById('focusBtn').click(); }
+    else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') { e.preventDefault(); document.getElementById('resetViewBtn').click(); }
+    else if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') { e.preventDefault(); addAndEditNode(); }
+  });
+
+  // Boot
+  applyPrefs();
   resize();
-  render();
+  updateTelemetry();
   requestAnimationFrame(loop);
 })();
 </script>
