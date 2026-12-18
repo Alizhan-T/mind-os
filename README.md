@@ -1,8 +1,18 @@
-# mind-os
+<div align="center">
+  <img src="icon-192.png" width="76" height="76" alt="mind-os icon" />
+  <h1>mind-os</h1>
+  <p>Minimalist local-first Markdown knowledge graph &amp; project app inspired by Obsidian.</p>
+  <p>
+    <a href="#english">English</a> ·
+    <a href="#русский">Русский</a> ·
+    <a href="https://github.com/Alizhan-T/mind-os/releases"><strong>Download Desktop App</strong></a> ·
+    <a href="https://alizhan-t.github.io/mind-os/"><strong>Open Web App</strong></a>
+  </p>
+</div>
 
-[English](#english) · [Русский](#русский)
-
-**Desktop App (macOS / Windows / Linux):** [Releases](https://github.com/Alizhan-T/mind-os/releases) · **Web / PWA:** https://alizhan-t.github.io/mind-os/
+<p align="center">
+  <img src="docs/screenshots/split-dark.png" alt="mind-os Split Mode — 3D Orbital Graph and Reading View in Obsidian Dark theme" width="100%" />
+</p>
 
 ---
 
@@ -27,6 +37,18 @@ A minimalist, local-first Markdown knowledge base and project app inspired by Ob
   - Color modes: **Accents** (subtle warm ember for active work, calm green for completed) or **Pure B&W**.
 - **Bilingual UI (English / Russian):** Defaults to English with a 1-click live switch to Russian inside **View → Language**.
 - **Safe Demo Mode:** Opens with a non-destructive demo constellation so you can explore right away without overwriting your files.
+
+### Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/graph-3d-dark.png" alt="mind-os 3D Orbital Constellation Graph" width="100%" />
+  <br />
+  <sub><strong>3D Orbital Graph</strong> — Obsidian dark theme with depth perspective, live wikilink beams, and outer inbox comets</sub>
+</p>
+
+| Paper Light Theme · Markdown Editor | Editor Mode · File Explorer & Inbox |
+| :---: | :---: |
+| ![Paper Light Theme & Markdown Editor](docs/screenshots/split-light.png) | ![Editor Mode with File Explorer and Inbox](docs/screenshots/editor-dark.png) |
 
 ### Download & Install
 
@@ -98,6 +120,16 @@ This repository contains no personal user data. Everything stays 100% local — 
   - режим цвета **Акценты** (тёплый сигнал для `В работе`, спокойный зелёный для `Готово`) или **Чистый ч/б**.
 - **Двуязычный интерфейс (English / Русский):** по умолчанию открывается на английском (как Obsidian) с переключением на русский в один клик через **View → Language** (**Вид → Язык**).
 - **Безопасное демо:** при первом запуске открывается демонстрационное созвездие — оно никогда не перезаписывает твои файлы.
+
+### Скриншоты
+
+| 3D-граф · Тема Обсидиан | Сплит · Светлая тема Бумага |
+| :---: | :---: |
+| ![3D-граф в тёмной теме Обсидиан](docs/screenshots/graph-3d-dark.png) | ![Режим Сплит в светлой теме Бумага](docs/screenshots/split-light.png) |
+
+| Режим Редактор · Проводник и Входящие | Сплит · Режим чтения и обратные ссылки |
+| :---: | :---: |
+| ![Режим Редактор с проводником файлов](docs/screenshots/editor-dark.png) | ![Режим Сплит в тёмной теме Обсидиан](docs/screenshots/split-dark.png) |
 
 ### Скачать и установить
 
