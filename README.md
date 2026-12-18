@@ -25,6 +25,7 @@ A minimalist, local-first Markdown knowledge base and project app inspired by Ob
 - **Pure Monochrome + Restrained Semantic Color:**
   - Themes: **Obsidian** (dark) and **Paper** (light).
   - Color modes: **Accents** (subtle warm ember for active work, calm green for completed) or **Pure B&W**.
+- **Bilingual UI (English / Russian):** Defaults to English with a 1-click live switch to Russian inside **View → Language**.
 - **Safe Demo Mode:** Opens with a non-destructive demo constellation so you can explore right away without overwriting your files.
 
 ### Download & Install
@@ -33,12 +34,13 @@ A minimalist, local-first Markdown knowledge base and project app inspired by Ob
 1. Download the `.dmg` installer from **[GitHub Releases](https://github.com/Alizhan-T/mind-os/releases)** (`arm64` for Apple Silicon M1–M4, `x64` for Intel).
 2. Open the `.dmg` and drag **mind-os** into **Applications**.
 3. *(First launch of an unsigned open-source app)*: if macOS shows a security prompt, right-click **mind-os** in Applications → **Open** (or allow it in **System Settings → Privacy & Security**).
-4. Click **«Папка .md»** (`⌘O`) to open or create your local Markdown vault folder.
+   If macOS says the app **“is damaged and can’t be opened”** (common for unsigned Apple Silicon builds), run in Terminal: `xattr -cr /Applications/mind-os.app`
+4. Click **.md Folder** (`⌘O`) to open or create your local Markdown vault folder.
 
 #### Windows (Desktop App — recommended)
 1. Download `mind-os Setup x.x.x.exe` (installer) or the portable `.exe` from **[GitHub Releases](https://github.com/Alizhan-T/mind-os/releases)**.
 2. Run the installer (if Windows SmartScreen prompts for an unsigned open-source app, click **More info → Run anyway**).
-3. Launch **mind-os** from Start Menu / Desktop and click **«Папка .md»** (`Ctrl+O`) to pick your local `.md` folder.
+3. Launch **mind-os** from Start Menu / Desktop and click **.md Folder** (`Ctrl+O`) to pick your local `.md` folder.
 
 #### Web / PWA (No download needed — Windows, macOS, iOS, Android)
 - Open **https://alizhan-t.github.io/mind-os/**.
@@ -94,6 +96,7 @@ This repository contains no personal user data. Everything stays 100% local — 
 - **Чистый чёрно-белый стиль + грамотные акценты:**
   - темы **Обсидиан** (тёмная) и **Бумага** (светлая);
   - режим цвета **Акценты** (тёплый сигнал для `В работе`, спокойный зелёный для `Готово`) или **Чистый ч/б**.
+- **Двуязычный интерфейс (English / Русский):** по умолчанию открывается на английском (как Obsidian) с переключением на русский в один клик через **View → Language** (**Вид → Язык**).
 - **Безопасное демо:** при первом запуске открывается демонстрационное созвездие — оно никогда не перезаписывает твои файлы.
 
 ### Скачать и установить
@@ -102,6 +105,7 @@ This repository contains no personal user data. Everything stays 100% local — 
 1. Скачай `.dmg` из раздела **[GitHub Releases](https://github.com/Alizhan-T/mind-os/releases)** (`arm64` для Apple Silicon M1–M4, `x64` для Intel).
 2. Открой `.dmg` и перетащи **mind-os** в папку **Программы (Applications)**.
 3. *(При первом запуске неподписанного open-source приложения)*: если macOS покажет предупреждение безопасности, нажми правой кнопкой по **mind-os** в Программах → **Открыть** (или разреши в **Системные настройки → Конфиденциальность и безопасность**).
+   Если macOS пишет, что приложение **«повреждено»** (так бывает с неподписанными сборками на Apple Silicon), выполни в Терминале: `xattr -cr /Applications/mind-os.app`
 4. Нажми **«Папка .md»** (`⌘O`), чтобы выбрать или создать папку хранилища на диске.
 
 #### Windows (десктопное приложение — рекомендуется)

@@ -1928,6 +1928,16 @@ body.drawer-open aside.drawer {
     return `---\n${fm.join('\n')}\n---\n\n${String(note.notes ?? '').replace(/\r\n/g, '\n')}`;
   }
 
+  async function uniqueWebFileName(base, keep = null) {
+    const safe = sanitizeMdFileName(base);
+    for (let n = 1; n < 500; n++) {
+      const name = n === 1 ? `${safe}.md` : `${safe} ${n}.md`;
+      if (keep && name.toLowerCase() === keep.toLowerCase()) return name;
+      try { await webDirHandle.getFileHandle(name); } catch { return name; }
+    }
+    return `${safe} ${uid()}.md`;
+  }
+
   async function readWebDirectory(handle) {
     const nodes = [];
     let inbox = [];
@@ -2032,12 +2042,12 @@ body.drawer-open aside.drawer {
           });
           if (res?.filePath) node.filePath = res.filePath;
         } else if (diskVault.kind === 'web-fs' && webDirHandle) {
-          const fname = node.filePath || `${sanitizeMdFileName(node.name)}.md`;
+          const fname = node.filePath || await uniqueWebFileName(node.name);
+          node.filePath = fname; // claim the name before the next write
           const fh = await webDirHandle.getFileHandle(fname, { create: true });
           const w = await fh.createWritable();
           await w.write(serializeMdNote(node));
           await w.close();
-          node.filePath = fname;
         }
       } catch (e) {
         console.error(e);
@@ -2072,7 +2082,7 @@ body.drawer-open aside.drawer {
         }
       } else if (diskVault.kind === 'web-fs' && webDirHandle) {
         const oldName = node.filePath;
-        const target = `${sanitizeMdFileName(newName)}.md`;
+        const target = await uniqueWebFileName(newName, oldName);
         const fh = await webDirHandle.getFileHandle(target, { create: true });
         const w = await fh.createWritable();
         await w.write(serializeMdNote(node));
@@ -2081,6 +2091,7 @@ body.drawer-open aside.drawer {
           try { await webDirHandle.removeEntry(oldName); } catch {}
         }
         node.filePath = target;
+        node.name = target.replace(/\.md$/i, '');
       }
     } catch (e) {
       console.error(e);
@@ -2171,9 +2182,11 @@ body.drawer-open aside.drawer {
       if (!node.notes) continue;
       let changed = false;
       const nextNotes = node.notes.replace(/\[\[([^\]]+)\]\]/g, (full, inner) => {
-        if (inner.trim().toLowerCase() === targetLower) {
+        if (linkTarget(inner).toLowerCase() === targetLower) {
           changed = true;
-          return `[[${trimmedNew}]]`;
+          const sepIdx = inner.search(/[#|]/);
+          const rest = sepIdx >= 0 ? inner.slice(sepIdx) : '';
+          return `[[${trimmedNew}${rest}]]`;
         }
         return full;
       });
@@ -2271,10 +2284,14 @@ body.drawer-open aside.drawer {
     .map(l => l.replace(/^\s*(?:[-*•#]+|\d+\.)\s*(?:\[[ xX]\]\s*)?/, '').trim())
     .filter(l => l && l !== '---' && !l.startsWith('```'));
 
+  // [[Target|alias]] and [[Target#Heading]] point to "Target", like in Obsidian
+  const linkTarget = inner => String(inner || '').split('|')[0].split('#')[0].trim();
+  const unesc = str => String(str).replace(/&(amp|lt|gt|quot|#39);/g, (_m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[k]));
+
   function rawLinkNames(text) {
     const res = [], seen = new Set();
     for (const m of (text || '').matchAll(/\[\[([^\]]+)\]\]/g)) {
-      const n = m[1].trim();
+      const n = linkTarget(m[1]);
       const k = n.toLowerCase();
       if (n && !seen.has(k)) { seen.add(k); res.push(n); }
     }
@@ -2294,13 +2311,17 @@ body.drawer-open aside.drawer {
       codes.push(`<code>${c}</code>`);
       return `\u0000C${codes.length - 1}\u0000`;
     });
-    // [[Wikilinks]]
-    s = s.replace(/\[\[([^\]]+)\]\]/g, (_m, inner) => {
-      const target = byName(inner);
+    // [[Wikilinks]] (supports [[Target|alias]], [[Target#Heading]], and special chars like R&D / Mom's)
+    s = s.replace(/\[\[([^\]]+)\]\]/g, (_m, innerEsc) => {
+      const inner = unesc(innerEsc);
+      const name = linkTarget(inner);
+      const alias = inner.includes('|') ? inner.split('|').slice(1).join('|').trim() : '';
+      if (!name) return `<span class="md-tag">${esc(alias || inner)}</span>`;
+      const target = byName(name);
       if (target) {
-        return `<button type="button" class="wikilink" data-go="${esc(target.id)}"><span class="dot ${STATUSES[target.status].dot}"></span>${esc(target.name)}</button>`;
+        return `<button type="button" class="wikilink" data-go="${esc(target.id)}"><span class="dot ${STATUSES[target.status].dot}"></span>${esc(alias || target.name)}</button>`;
       }
-      return `<button type="button" class="wikilink missing" data-spawn="${esc(inner.trim())}">+ ${esc(inner.trim())}</button>`;
+      return `<button type="button" class="wikilink missing" data-spawn="${esc(name)}">+ ${esc(alias || name)}</button>`;
     });
     // Markdown links [label](https://...)
     s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="ext-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
@@ -3346,27 +3367,47 @@ body.drawer-open aside.drawer {
   // Shared Obsidian-style rename commitment logic (works in both Editor and Drawer!)
   function bindRenameLogic(inputEl, node, onUpdated) {
     let committedName = node.name.trim();
+    let renaming = false;
     const commitRename = async () => {
-      const fresh = node.name.trim();
-      if (!fresh) {
-        node.name = committedName || t('untitled');
-        if (document.body.contains(inputEl)) inputEl.value = node.name;
-        dirty = true;
-        return;
-      }
-      if (committedName && fresh !== committedName) {
-        const old = committedName;
-        committedName = fresh;
-        const updated = renameWikilinks(old, fresh);
-        await renameNoteOnDisk(node, fresh);
-        dirty = true;
-        save(node, true);
-        if (onUpdated) onUpdated();
-        if (updated > 0) showToast(PREFS.lang === 'ru'
-          ? `Обновлены ссылки в ${plUnit(updated, 'noteLoc')}`
-          : `Updated links in ${plUnit(updated, 'noteLoc')}`);
-      } else {
-        committedName = fresh;
+      if (renaming) return;
+      renaming = true;
+      try {
+        const fresh = node.name.trim();
+        if (!fresh) {
+          node.name = committedName || t('untitled');
+          if (document.body.contains(inputEl)) inputEl.value = node.name;
+          dirty = true;
+          return;
+        }
+        const clash = S.nodes.find(o => o !== node && o.name.trim().toLowerCase() === fresh.toLowerCase());
+        if (clash) {
+          node.name = committedName || t('untitled');
+          if (document.body.contains(inputEl)) inputEl.value = node.name;
+          dirty = true;
+          save();
+          renderExplorerList();
+          showToast(PREFS.lang === 'ru'
+            ? `Заметка «${clash.name}» уже есть — выбери другое имя`
+            : `Note "${clash.name}" already exists — choose another name`);
+          return;
+        }
+        if (committedName && fresh !== committedName) {
+          const old = committedName;
+          await renameNoteOnDisk(node, fresh);
+          committedName = node.name.trim();
+          if (document.body.contains(inputEl)) inputEl.value = committedName;
+          const updated = renameWikilinks(old, committedName);
+          dirty = true;
+          save(node, true);
+          if (onUpdated) onUpdated();
+          if (updated > 0) showToast(PREFS.lang === 'ru'
+            ? `Обновлены ссылки в ${plUnit(updated, 'noteLoc')}`
+            : `Updated links in ${plUnit(updated, 'noteLoc')}`);
+        } else {
+          committedName = fresh;
+        }
+      } finally {
+        renaming = false;
       }
     };
     pendingRenameCommit = commitRename;
@@ -3749,9 +3790,19 @@ body.drawer-open aside.drawer {
     syncOverlaysAndTelemetry();
   }
 
+  function uniqueNoteName(base) {
+    const clean = (base || t('newNoteName')).trim();
+    if (!byName(clean)) return clean;
+    for (let n = 2; n < 500; n++) {
+      const candidate = `${clean} ${n}`;
+      if (!byName(candidate)) return candidate;
+    }
+    return `${clean} ${uid()}`;
+  }
+
   function addAndEditNode() {
     if (S.demo) exitDemo(true);
-    const node = createNode(t('newNoteName'), 'idea');
+    const node = createNode(uniqueNoteName(t('newNoteName')), 'idea');
     dirty = true;
     save(node, true);
     PREFS.preview = false;
