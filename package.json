@@ -1,6 +1,6 @@
 {
   "name": "mind-os",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Minimalist 3D/2D orbital knowledge graph and Markdown vault app inspired by Obsidian.",
   "main": "main.js",
   "author": "Alizhan Toleukhan",
