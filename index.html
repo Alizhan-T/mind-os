@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mind-os</title>
+<meta name="description" content="Минималистичная орбитальная система заметок и проектов в духе Obsidian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0A0A0A;
+  --surface: #111111;
+  --surface-2: #161616;
+  --surface-hover: #1D1D1D;
+  --border: #222222;
+  --border-strong: #363636;
+  --ink: #F5F5F5;
+  --ink-2: #A3A3A3;
+  --ink-3: #666666;
+  --inv-bg: #F5F5F5;
+  --inv-ink: #0A0A0A;
+
+  /* Calibrated semantic accents — used strictly for state */
+  --c-work: #FF4F00;
+  --c-work-soft: rgba(255, 79, 0, 0.14);
+  --c-done: #18A974;
+  --c-done-soft: rgba(24, 169, 116, 0.14);
+  --c-danger: #E5484D;
+  --c-danger-soft: rgba(229, 72, 77, 0.14);
+
+  --canvas-grid: rgba(255, 255, 255, 0.045);
+  --canvas-orbit: rgba(255, 255, 255, 0.09);
+  --canvas-orbit-hi: rgba(255, 255, 255, 0.28);
+  --canvas-dust: rgba(255, 255, 255, 0.16);
+  --canvas-link: rgba(255, 255, 255, 0.20);
+  --canvas-label-bg: rgba(10, 10, 10, 0.84);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --surface-2: #F4F4F4;
+  --surface-hover: #ECECEC;
+  --border: #E5E5E5;
+  --border-strong: #C9C9C9;
+  --ink: #0A0A0A;
+  --ink-2: #525252;
+  --ink-3: #8C8C8C;
+  --inv-bg: #0A0A0A;
+  --inv-ink: #FFFFFF;
+
+  --c-work: #E04400;
+  --c-work-soft: rgba(224, 68, 0, 0.10);
+  --c-done: #0F8A5F;
+  --c-done-soft: rgba(15, 138, 95, 0.10);
+  --c-danger: #C92A2A;
+  --c-danger-soft: rgba(201, 42, 42, 0.10);
+
+  --canvas-grid: rgba(10, 10, 10, 0.05);
+  --canvas-orbit: rgba(10, 10, 10, 0.10);
+  --canvas-orbit-hi: rgba(10, 10, 10, 0.30);
+  --canvas-dust: rgba(10, 10, 10, 0.15);
+  --canvas-link: rgba(10, 10, 10, 0.20);
+  --canvas-label-bg: rgba(250, 250, 250, 0.88);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* App Shell */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Topbar */
+header {
+  height: 56px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.brand-name {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.brand-sep {
+  width: 1px;
+  height: 14px;
+  background: var(--border-strong);
+}
+
+.brand-sub {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .brand-sep, .brand-sub { display: none; }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+}
+
+.btn-primary:hover {
+  opacity: 0.86;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.btn-icon {
+  width: 34px;
+  padding: 0;
+}
+
+.btn-danger {
+  color: var(--c-danger);
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
+}
+
+/* Data Menu Popover */
+.menu-wrap {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 224px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  display: none;
+  z-index: 50;
+}
+
+.menu.open {
+  display: block;
+}
+
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.menu-item:hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.menu-item .kbd {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.menu-div {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* Main Workspace Split */
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  min-height: 0;
+}
+
+@media (max-width: 960px) {
+  .app { height: auto; }
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Orbital Canvas Stage */
+#stage {
+  position: relative;
+  background: var(--bg);
+  overflow: hidden;
+  min-height: 540px;
+}
+
+@media (max-width: 960px) {
+  #stage {
+    height: 58vh;
+    min-height: 380px;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.filter-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.filter-pill:hover {
+  color: var(--ink);
+}
+
+.filter-pill.active {
+  background: var(--surface-hover);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.stage-hud-bottom {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.telemetry {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  opacity: 0.82;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--canvas-label-bg);
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.stage-controls {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+/* Status Indicators (Semantic Color Dots) */
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+}
+
+.dot-idea {
+  border: 1.5px solid var(--ink);
+  background: transparent;
+}
+
+.dot-work {
+  background: var(--c-work);
+  box-shadow: 0 0 0 2.5px var(--c-work-soft);
+}
+
+.dot-pause {
+  border: 1.5px dashed var(--ink-2);
+  opacity: 0.72;
+  background: transparent;
+}
+
+.dot-done {
+  background: var(--c-done);
+}
+
+/* Sidebar */
+aside {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 960px) {
+  aside { border-left: 0; }
+}
+
+.inspector {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  min-height: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kicker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.count-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+/* Empty State */
+.empty-box {
+  padding: 20px 0 8px;
+}
+
+.empty-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.empty-desc {
+  margin: 0 0 18px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Search & Node List */
+.search-wrap {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.search-input {
+  width: 100%;
+  height: 36px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 12px 0 32px;
+  font-size: 13px;
+  transition: border-color 140ms ease;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.node-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.node-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.node-row:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.node-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.node-row-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-row-next {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.node-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Node Detail Inspector */
+.detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  padding: 4px 0;
+}
+
+.back-link:hover {
+  color: var(--ink);
+}
+
+.title-input {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  padding: 2px 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.title-input:hover {
+  border-bottom-color: var(--border);
+}
+
+.title-input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.field-label {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 16px 0 6px;
+}
+
+/* Segmented Status Control */
+.status-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3px;
+}
+
+.status-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.status-opt:hover {
+  color: var(--ink);
+}
+
+.status-opt.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+  border: 1px solid var(--border);
+}
+
+/* Next Step Box */
+.next-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 2.5px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 2px 10px;
+  transition: border-color 140ms ease;
+}
+
+.next-box.is-work {
+  border-left-color: var(--c-work);
+}
+
+.next-box.is-done {
+  border-left-color: var(--c-done);
+}
+
+.next-input {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 0;
+  background: transparent;
+  border: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  resize: none;
+  overflow: hidden;
+}
+
+.next-input:focus {
+  outline: none;
+}
+
+.next-input::placeholder,
+.notes-area::placeholder,
+.inbox-input::placeholder,
+.search-input::placeholder {
+  color: var(--ink-3);
+}
+
+/* Notes Textarea */
+.notes-area {
+  width: 100%;
+  min-height: 148px;
+  resize: vertical;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.notes-area:focus {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+/* Links & Backlinks Chips */
+.links-section {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.link-group-title {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 5px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.chip-ghost {
+  border-style: dashed;
+  color: var(--ink-2);
+}
+
+.chip-ghost:hover {
+  color: var(--ink);
+}
+
+.quick-link-row {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.quick-link-label {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+/* Inbox Footer Section */
+.inbox-pane {
+  flex: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 16px 20px 18px;
+  max-height: 36%;
+  display: flex;
+  flex-direction: column;
+}
+
+.inbox-form {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.inbox-input {
+  flex: 1;
+  height: 34px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.inbox-input:focus {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+.inbox-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.inbox-item:last-child {
+  border-bottom: 0;
+}
+
+.inbox-text {
+  flex: 1;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.inbox-act {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  border: 1px solid transparent;
+  flex: none;
+}
+
+.inbox-act:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.inbox-empty {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  padding: 6px 0;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  left: 16px;
+  bottom: 54px;
+  transform: translateY(10px);
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="2.2" fill="currentColor"/>
+          <ellipse cx="9" cy="9" rx="7.5" ry="4.4" transform="rotate(-24 9 9)" stroke="currentColor" stroke-width="1.25"/>
+          <circle cx="14.7" cy="6.2" r="1.5" fill="var(--c-work)"/>
+        </svg>
+      </span>
+      <span class="brand-name">mind-os</span>
+      <span class="brand-sep"></span>
+      <span class="brand-sub">второй мозг и проекты на орбите</span>
+    </div>
+
+    <div class="header-actions">
+      <div class="menu-wrap">
+        <button class="btn btn-ghost" id="dataBtn" aria-haspopup="true" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M2.5 11.5v1.2A1.3 1.3 0 0 0 3.8 14h8.4a1.3 1.3 0 0 0 1.3-1.3v-1.2"/>
+          </svg>
+          Данные
+        </button>
+        <div class="menu" id="dataMenu" role="menu">
+          <button class="menu-item" id="expJson" role="menuitem">
+            <span>Экспорт JSON</span><span class="kbd">.json</span>
+          </button>
+          <button class="menu-item" id="impJson" role="menuitem">
+            <span>Импорт JSON</span><span class="kbd">↑</span>
+          </button>
+          <button class="menu-item" id="expMdAll" role="menuitem">
+            <span>Экспорт сводки</span><span class="kbd">.md</span>
+          </button>
+          <div class="menu-div"></div>
+          <button class="menu-item" id="loadDemoMenu" role="menuitem">
+            <span>Загрузить пример</span><span class="kbd">demo</span>
+          </button>
+        </div>
+        <input type="file" id="impFile" accept=".json,application/json" hidden>
+      </div>
+
+      <button class="btn btn-ghost btn-icon" id="themeBtn" title="Переключить тему (тёмная / светлая)" aria-label="Переключить тему">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="8" cy="8" r="5.5"/>
+          <path d="M8 2.5A5.5 5.5 0 0 1 8 13.5Z" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+
+      <button class="btn btn-primary" id="addBtn">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M7 2v10M2 7h10"/>
+        </svg>
+        Узел
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section id="stage">
+      <canvas id="cv" aria-label="Орбитальная карта узлов и связей mind-os"></canvas>
+
+      <div class="stage-hud-top">
+        <div class="filter-bar" id="filterBar" role="tablist" aria-label="Фильтр по статусу">
+          <button class="filter-pill active" data-filter="all">Все</button>
+          <button class="filter-pill" data-filter="work"><span class="dot dot-work"></span>В работе</button>
+          <button class="filter-pill" data-filter="idea"><span class="dot dot-idea"></span>Идеи</button>
+          <button class="filter-pill" data-filter="pause"><span class="dot dot-pause"></span>Пауза</button>
+          <button class="filter-pill" data-filter="done"><span class="dot dot-done"></span>Готово</button>
+        </div>
+      </div>
+
+      <div class="stage-hud-bottom">
+        <div class="telemetry" id="telemetry">УЗЛЫ 00 · СВЯЗИ 00 · ВХОДЯЩИЕ 00</div>
+        <div class="stage-controls">
+          <button class="mini-btn" id="motionBtn" title="Пауза / Движение орбит (Пробел)">
+            <span id="motionIcon">❚❚</span>
+            <span id="motionLabel">Пауза</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="inspector" id="inspector"></div>
+
+      <section class="inbox-pane" aria-label="Входящие">
+        <div class="section-head">
+          <span class="kicker">Входящие</span>
+          <span class="count-tag" id="inboxCount">0</span>
+        </div>
+        <form class="inbox-form" id="inboxForm">
+          <input class="inbox-input" id="inboxInput" placeholder="Мысль, идея, задача — Enter" autocomplete="off">
+          <button class="btn btn-ghost" type="submit" style="height:34px;padding:0 11px;">+</button>
+        </form>
+        <ul class="inbox-list" id="inboxList"></ul>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const STORE_KEY = 'mind-os.v1';
+  const THEME_KEY = 'mind-os.theme';
+  const PAUSE_KEY = 'mind-os.paused';
+
+  const STATUSES = {
+    idea:  { label: 'Идея',     dotClass: 'dot-idea'  },
+    work:  { label: 'В работе', dotClass: 'dot-work'  },
+    pause: { label: 'Пауза',    dotClass: 'dot-pause' },
+    done:  { label: 'Готово',   dotClass: 'dot-done'  }
+  };
+
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+  const pad2 = n => String(n).padStart(2, '0');
+
+  const emptyState = () => ({ sel: null, inbox: [], nodes: [] });
+
+  const demoState = () => {
+    const n1 = {
+      id: uid(), name: 'mind-os', status: 'work',
+      next: 'Настроить базовую систему заметок и ежедневный ритуал',
+      notes: 'Центральный хаб личной базы знаний.\nОпирается на принципы [[Zettelkasten]] и связан с [[Английский B2]] и [[Дизайн-система]].',
+      ph: 0.4
+    };
+    const n2 = {
+      id: uid(), name: 'Дизайн-система', status: 'work',
+      next: 'Собрать минималистичную типографику и сетку',
+      notes: 'Чёрно-белая архитектура, нейтральные серые и акцент только для статуса. Используется в [[mind-os]].',
+      ph: 2.3
+    };
+    const n3 = {
+      id: uid(), name: 'Zettelkasten', status: 'done',
+      next: 'Поддерживать атомарные заметки через [[ссылки]]',
+      notes: 'Одна заметка — одна законченная мысль. Главный принцип для [[mind-os]] и [[Библиотека книг]].',
+      ph: 4.1
+    };
+    const n4 = {
+      id: uid(), name: 'Английский B2', status: 'pause',
+      next: '20 минут чтения технических статей в день',
+      notes: 'Словарь терминов и конспекты из [[Библиотека книг]].',
+      ph: 5.2
+    };
+    const n5 = {
+      id: uid(), name: 'Библиотека книг', status: 'idea',
+      next: 'Добавить первые 5 ключевых книг года',
+      notes: 'Выжимки и цитаты. Соединять с [[Zettelkasten]] и идеями новых проектов.',
+      ph: 1.4
+    };
+    return {
+      sel: n1.id,
+      nodes: [n1, n2, n3, n4, n5],
+      inbox: [
+        { id: uid(), t: 'Собрать шаблон еженедельного обзора' },
+        { id: uid(), t: 'Идея: короткие конспекты после каждой книги' }
+      ]
+    };
+  };
+
+  let S = loadState();
+  let filter = 'all';
+  let query = '';
+  let hoveredId = null;
+  let motionPaused = localStorage.getItem(PAUSE_KEY) === '1';
+  let reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.nodes)) return parsed;
+      }
+    } catch {}
+    return emptyState();
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {}
+  }
+
+  // Canvas color tokens (declared before applyTheme)
+  let TOK = {};
+  function readTokens() {
+    const s = getComputedStyle(document.documentElement);
+    const get = v => s.getPropertyValue(v).trim();
+    TOK = {
+      bg: get('--bg'),
+      ink: get('--ink'),
+      ink2: get('--ink-2'),
+      ink3: get('--ink-3'),
+      borderStrong: get('--border-strong'),
+      work: get('--c-work'),
+      workSoft: get('--c-work-soft'),
+      done: get('--c-done'),
+      grid: get('--canvas-grid'),
+      orbit: get('--canvas-orbit'),
+      orbitHi: get('--canvas-orbit-hi'),
+      dust: get('--canvas-dust'),
+      link: get('--canvas-link'),
+      labelBg: get('--canvas-label-bg')
+    };
+  }
+
+  // Theme management
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch {}
+    readTokens();
+  }
+
+  const savedTheme = (() => {
+    try { return localStorage.getItem(THEME_KEY); } catch { return null; }
+  })();
+  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+
+  // Toast helper
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // Graph helpers
+  const cur = () => S.nodes.find(n => n.id === S.sel) || null;
+  const byName = name => {
+    const clean = name.trim().toLowerCase();
+    return S.nodes.find(n => n.name.trim().toLowerCase() === clean) || null;
+  };
+
+  function rawLinkNames(node) {
+    const names = [];
+    const seen = new Set();
+    for (const m of (node.notes || '').matchAll(/\[\[([^\]]+)\]\]/g)) {
+      const name = m[1].trim();
+      const key = name.toLowerCase();
+      if (name && !seen.has(key)) {
+        seen.add(key);
+        names.push(name);
+      }
+    }
+    return names;
+  }
+
+  function resolvedLinks(node) {
+    return rawLinkNames(node).map(byName).filter(t => t && t.id !== node.id);
+  }
+
+  function unresolvedLinkNames(node) {
+    return rawLinkNames(node).filter(name => !byName(name));
+  }
+
+  function backlinks(node) {
+    return S.nodes.filter(other => other.id !== node.id && resolvedLinks(other).some(t => t.id === node.id));
+  }
+
+  function totalLinksCount() {
+    let total = 0;
+    for (const n of S.nodes) total += resolvedLinks(n).length;
+    return total;
+  }
+
+  function isVisibleNode(node) {
+    return filter === 'all' || node.status === filter;
+  }
+
+  // Canvas & Rendering
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, dust = [], pos = {};
+  let simTime = 0, lastTs = 0;
+
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width;
+    H = r.height;
+    cv.width = Math.max(1, Math.round(W * dpr));
+    cv.height = Math.max(1, Math.round(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Sparse, calm architectural dust points
+    const count = Math.min(90, Math.round((W * H) / 11000));
+    dust = Array.from({ length: count }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() > 0.8 ? 1.15 : 0.7
+    }));
+  }
+
+  new ResizeObserver(resize).observe(cv);
+
+  function draw() {
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+
+    const cx = W / 2;
+    const cy = H / 2;
+    const minDim = Math.min(W, H);
+    const maxR = Math.max(110, Math.min(W * 0.43, H * 0.42) - 18);
+    const tilt = 0.64;
+
+    // 1. Subtle dust field
+    ctx.fillStyle = TOK.dust;
+    for (const d of dust) {
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 2. Architectural coordinate crosshairs & outer reference ring
+    ctx.save();
+    ctx.strokeStyle = TOK.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx, 24);
+    ctx.lineTo(cx, H - 24);
+    ctx.moveTo(24, cy);
+    ctx.lineTo(W - 24, cy);
+    ctx.stroke();
+
+    // Outer inbox perimeter ring (dotted)
+    const outerR = maxR + 24;
+    if (S.inbox.length > 0 && outerR < Math.min(W, H) * 0.49) {
+      ctx.setLineDash([2, 6]);
+      ctx.strokeStyle = TOK.orbit;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, outerR, outerR * tilt, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Inbox drifting micro-satellites
+      S.inbox.slice(0, 12).forEach((item, i) => {
+        const ang = (i * (Math.PI * 2 / Math.max(S.inbox.length, 4))) + simTime * 0.00011;
+        const ix = cx + Math.cos(ang) * outerR;
+        const iy = cy + Math.sin(ang) * outerR * tilt;
+
+        // Subtle arc trail
+        const trailStart = ang - 0.14;
+        ctx.strokeStyle = TOK.orbitHi;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, outerR, outerR * tilt, 0, trailStart, ang);
+        ctx.stroke();
+
+        // Crisp diamond satellite
+        ctx.fillStyle = TOK.ink2;
+        ctx.beginPath();
+        ctx.moveTo(ix, iy - 3);
+        ctx.lineTo(ix + 3, iy);
+        ctx.lineTo(ix, iy + 3);
+        ctx.lineTo(ix - 3, iy);
+        ctx.closePath();
+        ctx.fill();
+      });
+    }
+    ctx.restore();
+
+    // 3. Compute node positions & draw orbit tracks
+    const visible = S.nodes.filter(isVisibleNode);
+    const focusId = hoveredId || S.sel;
+    const focusNode = focusId ? visible.find(n => n.id === focusId) || null : null;
+    const connectedSet = new Set();
+    if (focusNode) {
+      connectedSet.add(focusNode.id);
+      for (const q of resolvedLinks(focusNode)) connectedSet.add(q.id);
+      for (const q of backlinks(focusNode)) connectedSet.add(q.id);
+    }
+
+    pos = {};
+    const total = visible.length;
+    const innerR = Math.min(72, maxR * 0.34);
+
+    visible.forEach((node, i) => {
+      const ratio = total === 1 ? 0.56 : (i + 1) / total;
+      const R = innerR + (maxR - innerR) * ratio;
+      const speed =
+        node.status === 'work'  ? 0.00014 / (1 + i * 0.22) :
+        node.status === 'idea'  ? 0.00009 / (1 + i * 0.22) :
+        node.status === 'pause' ? 0.000025 :
+                                  0.00002;
+      const a = (node.ph || 0) + simTime * speed;
+      const x = cx + Math.cos(a) * R;
+      const y = cy + Math.sin(a) * R * tilt;
+      const r = node.status === 'work' ? 9.5 : node.status === 'idea' ? 7 : 7.5;
+      pos[node.id] = { x, y, r, R };
+
+      const isHi = node.id === focusId;
+      ctx.save();
+      ctx.strokeStyle = isHi ? TOK.orbitHi : TOK.orbit;
+      ctx.lineWidth = isHi ? 1.2 : 1;
+      if (node.status === 'pause') ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, R, R * tilt, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 4. Draw [[wikilink]] curves
+    const drawnPairs = new Set();
+    for (const a of visible) {
+      const A = pos[a.id];
+      if (!A) continue;
+      for (const b of resolvedLinks(a)) {
+        const B = pos[b.id];
+        if (!B) continue;
+        const pairKey = [a.id, b.id].sort().join(':');
+        if (drawnPairs.has(pairKey)) continue;
+        drawnPairs.add(pairKey);
+        const isFocusLink = focusNode && (a.id === focusNode.id || b.id === focusNode.id);
+
+        const mx = (A.x + B.x) / 2;
+        const my = (A.y + B.y) / 2;
+        const dx = B.x - A.x;
+        const dy = B.y - A.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const bend = Math.min(28, len * 0.14);
+        const cpx = mx - (dy / len) * bend;
+        const cpy = my + (dx / len) * bend;
+
+        ctx.save();
+        if (isFocusLink) {
+          const involvesWork = a.status === 'work' || b.status === 'work';
+          ctx.strokeStyle = involvesWork ? TOK.work : TOK.ink;
+          ctx.globalAlpha = 0.85;
+          ctx.lineWidth = 1.35;
+        } else {
+          ctx.strokeStyle = TOK.link;
+          ctx.globalAlpha = focusNode ? 0.25 : 0.75;
+          ctx.setLineDash([3, 4]);
+          ctx.lineWidth = 1;
+        }
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.quadraticCurveTo(cpx, cpy, B.x, B.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 5. Central Core ("Я" / mind-os center)
+    ctx.save();
+    // Outer precision dial ring
+    ctx.strokeStyle = TOK.borderStrong;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 4 subtle cardinal ticks on core ring
+    for (let k = 0; k < 4; k++) {
+      const ang = (k * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * 21, cy + Math.sin(ang) * 21);
+      ctx.lineTo(cx + Math.cos(ang) * 27, cy + Math.sin(ang) * 27);
+      ctx.stroke();
+    }
+
+    // Solid monochrome center core
+    ctx.fillStyle = TOK.ink;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = TOK.bg;
+    ctx.font = '500 11px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Я', cx, cy + 0.5);
+    ctx.restore();
+
+    // 6. Draw Nodes (Monochrome + Surgical Semantic Status)
+    for (const node of visible) {
+      const P = pos[node.id];
+      const isSelected = node.id === S.sel;
+      const isHovered = node.id === hoveredId;
+      const isDimmed = focusNode && !connectedSet.has(node.id);
+
+      ctx.save();
+      ctx.globalAlpha = isDimmed ? 0.44 : 1;
+
+      // Selection / hover outer precision ring
+      if (isSelected || isHovered) {
+        ctx.strokeStyle = isSelected ? TOK.ink : TOK.ink2;
+        ctx.lineWidth = isSelected ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r + 7, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      if (node.status === 'work') {
+        // Active node: subtle Signal Orange outer halo + crisp monochrome body + orange core
+        ctx.fillStyle = TOK.workSoft;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r + 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = TOK.ink;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = TOK.work;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (node.status === 'idea') {
+        // Idea: hollow crisp monochrome ring
+        ctx.fillStyle = TOK.bg;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = TOK.ink;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (node.status === 'pause') {
+        // Paused: quiet dashed muted circle
+        ctx.fillStyle = TOK.bg;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = TOK.ink3;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([2.5, 2.5]);
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = TOK.ink3;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (node.status === 'done') {
+        // Done: calm settled node with muted botanical green precision center
+        ctx.fillStyle = TOK.bg;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = TOK.done;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = TOK.done;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Crisp Label with subtle mask & horizontal bounds clamping
+      const label = node.name.length > 26 ? node.name.slice(0, 25) + '…' : node.name;
+      ctx.font = (isSelected || isHovered ? '600 ' : '500 ') + '12px "Inter", system-ui, sans-serif';
+      const tw = ctx.measureText(label).width;
+      const lx = Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, P.x));
+      const ly = P.y + P.r + 17;
+
+      ctx.fillStyle = TOK.labelBg;
+      ctx.fillRect(lx - tw / 2 - 4, ly - 8, tw + 8, 16);
+
+      ctx.fillStyle = isSelected || isHovered ? TOK.ink : TOK.ink2;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, lx, ly);
+
+      ctx.restore();
+    }
+
+    // Empty system subtle label
+    if (visible.length === 0) {
+      ctx.save();
+      ctx.fillStyle = TOK.ink3;
+      ctx.font = '400 12px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        S.nodes.length === 0 ? 'ОРБИТА ПУСТА · НАЖМИ «+ УЗЕЛ»' : 'НЕТ УЗЛОВ В ЭТОМ ФИЛЬТРЕ',
+        cx, cy + 54
+      );
+      ctx.restore();
+    }
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(64, ts - lastTs);
+    lastTs = ts;
+    if (!motionPaused && !reduceMotion) {
+      simTime += dt;
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // Canvas hit-testing
+  function hitTest(clientX, clientY) {
+    const r = cv.getBoundingClientRect();
+    const x = clientX - r.left;
+    const y = clientY - r.top;
+    let best = null, bestDist = Infinity;
+    for (const node of S.nodes.filter(isVisibleNode)) {
+      const P = pos[node.id];
+      if (!P) continue;
+      const d = Math.hypot(P.x - x, P.y - y);
+      if (d < P.r + 16 && d < bestDist) {
+        best = node;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  cv.addEventListener('mousemove', e => {
+    const hit = hitTest(e.clientX, e.clientY);
+    hoveredId = hit ? hit.id : null;
+    cv.style.cursor = hit ? 'pointer' : 'default';
+  });
+
+  cv.addEventListener('mouseleave', () => {
+    hoveredId = null;
+    cv.style.cursor = 'default';
+  });
+
+  cv.addEventListener('click', e => {
+    const hit = hitTest(e.clientX, e.clientY);
+    S.sel = hit ? hit.id : null;
+    render();
+    save();
+  });
+
+  // UI Rendering
+  const inspector = document.getElementById('inspector');
+  const inboxList = document.getElementById('inboxList');
+  const inboxCount = document.getElementById('inboxCount');
+  const telemetry = document.getElementById('telemetry');
+
+  function updateTelemetry() {
+    const workCount = S.nodes.filter(n => n.status === 'work').length;
+    telemetry.textContent =
+      `УЗЛЫ ${pad2(S.nodes.length)} · В РАБОТЕ ${pad2(workCount)} · СВЯЗИ ${pad2(totalLinksCount())} · ВХОДЯЩИЕ ${pad2(S.inbox.length)}`;
+  }
+
+  function updateMotionBtn() {
+    const paused = motionPaused || reduceMotion;
+    document.getElementById('motionIcon').textContent = paused ? '▶' : '❚❚';
+    document.getElementById('motionLabel').textContent = paused ? 'Запустить' : 'Пауза';
+  }
+
+  function createNode(name, status = 'idea') {
+    const node = {
+      id: uid(),
+      name: name.trim() || 'Новый узел',
+      status,
+      next: '',
+      notes: '',
+      ph: Math.random() * Math.PI * 2
+    };
+    S.nodes.push(node);
+    return node;
+  }
+
+  function renderInspector() {
+    const node = cur();
+
+    if (!node && S.nodes.length === 0) {
+      inspector.innerHTML = `
+        <div class="section-head">
+          <span class="kicker">Система</span>
+          <span class="count-tag">00</span>
+        </div>
+        <div class="empty-box">
+          <h2 class="empty-title">Чистая орбита</h2>
+          <p class="empty-desc">
+            Проекты и ключевые темы живут как узлы на орбитах. Ссылки вида <span class="mono">[[Название]]</span> соединяют заметки в граф, а быстрые мысли сначала падают во входящие.
+          </p>
+          <div class="legend-grid">
+            <div class="legend-item"><span class="dot dot-work"></span>В работе — фокус</div>
+            <div class="legend-item"><span class="dot dot-idea"></span>Идея — контур</div>
+            <div class="legend-item"><span class="dot dot-pause"></span>Пауза — на месте</div>
+            <div class="legend-item"><span class="dot dot-done"></span>Готово — завершено</div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="emptyNew">+ Создать узел</button>
+            <button class="btn btn-ghost" id="emptyDemo">Загрузить пример</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('emptyNew').onclick = () => addAndFocusNode();
+      document.getElementById('emptyDemo').onclick = () => {
+        S = demoState();
+        filter = 'all';
+        syncFilterUI();
+        render();
+        save();
+        showToast('Загружен пример mind-os');
+      };
+      return;
+    }
+
+    if (!node) {
+      inspector.innerHTML = `
+        <div class="section-head">
+          <span class="kicker">Узлы на орбите</span>
+          <span class="count-tag" id="overviewCount">00</span>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>
+          </svg>
+          <input class="search-input" id="searchInput" placeholder="Поиск по узлам и заметкам…" value="${esc(query)}">
+        </div>
+        <div id="nodeListWrap"></div>
+      `;
+
+      const renderOverviewList = () => {
+        const q = query.trim().toLowerCase();
+        const filtered = S.nodes.filter(n => {
+          if (!isVisibleNode(n)) return false;
+          if (!q) return true;
+          return n.name.toLowerCase().includes(q) ||
+                 (n.next || '').toLowerCase().includes(q) ||
+                 (n.notes || '').toLowerCase().includes(q);
+        });
+        const order = { work: 0, idea: 1, pause: 2, done: 3 };
+        filtered.sort((a, b) => order[a.status] - order[b.status]);
+
+        document.getElementById('overviewCount').textContent = pad2(filtered.length);
+        const wrap = document.getElementById('nodeListWrap');
+        if (!filtered.length) {
+          wrap.innerHTML = `<p class="inbox-empty">Ничего не найдено.</p>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <ul class="node-list" id="nodeList">
+            ${filtered.map(n => {
+              const lc = resolvedLinks(n).length + backlinks(n).length;
+              return `
+                <li class="node-row" data-open="${n.id}">
+                  <span class="dot ${STATUSES[n.status].dotClass}" title="${STATUSES[n.status].label}"></span>
+                  <div class="node-row-main">
+                    <div class="node-row-name">${esc(n.name)}</div>
+                    ${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}
+                  </div>
+                  <div class="node-row-meta">
+                    ${lc ? `<span>↔${lc}</span>` : ''}
+                    <span>→</span>
+                  </div>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        `;
+        wrap.querySelectorAll('.node-row').forEach(row => {
+          const id = row.dataset.open;
+          row.addEventListener('mouseenter', () => { hoveredId = id; });
+          row.addEventListener('mouseleave', () => { if (hoveredId === id) hoveredId = null; });
+          row.addEventListener('click', () => {
+            S.sel = id;
+            hoveredId = null;
+            render();
+            save();
+          });
+        });
+      };
+
+      renderOverviewList();
+      document.getElementById('searchInput').addEventListener('input', e => {
+        query = e.target.value;
+        renderOverviewList();
+      });
+      return;
+    }
+
+    // Selected Node Inspector
+    const outLinks = resolvedLinks(node);
+    const inLinks = backlinks(node);
+    const missingLinks = unresolvedLinkNames(node);
+    const linkable = S.nodes.filter(n => n.id !== node.id && !outLinks.some(l => l.id === n.id)).slice(0, 5);
+
+    inspector.innerHTML = `
+      <div class="detail-bar">
+        <button class="back-link" id="backBtn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10 3.5L5.5 8 10 12.5"/>
+          </svg>
+          Все узлы
+        </button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost" id="expOneMd" style="height:28px;padding:0 9px;font-size:12px;" title="Скачать как заметку Obsidian (.md)">.md</button>
+          <button class="btn btn-ghost" id="delBtn" style="height:28px;padding:0 9px;font-size:12px;">Удалить</button>
+        </div>
+      </div>
+
+      <input class="title-input" id="fName" value="${esc(node.name)}" placeholder="Название узла">
+
+      <span class="field-label" style="margin-top:4px;">Статус</span>
+      <div class="status-seg" id="statusSeg">
+        ${Object.entries(STATUSES).map(([k, v]) => `
+          <button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}">
+            <span class="dot ${v.dotClass}"></span>${v.label}
+          </button>
+        `).join('')}
+      </div>
+
+      <label class="field-label" for="fNext">Следующий шаг</label>
+      <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}" id="nextBox">
+        <textarea class="next-input" id="fNext" rows="1" placeholder="Одно конкретное действие…">${esc(node.next)}</textarea>
+      </div>
+
+      <label class="field-label" for="fNotes">Заметки · ссылки [[Название]]</label>
+      <textarea class="notes-area" id="fNotes" placeholder="Мысли, контекст, ссылки вида [[Название узла]]…">${esc(node.notes)}</textarea>
+
+      ${linkable.length ? `
+        <div class="quick-link-row">
+          <span class="quick-link-label">Связать с:</span>
+          ${linkable.map(other => `<button type="button" class="chip chip-ghost" data-insert="${esc(other.name)}" style="padding:2px 7px;font-size:11.5px;">+ ${esc(other.name)}</button>`).join('')}
+        </div>
+      ` : ''}
+
+      <div class="links-section" id="linksSection">
+        ${renderLinksHtml(outLinks, inLinks, missingLinks)}
+      </div>
+    `;
+
+    // Bind detail controls
+    const fName = document.getElementById('fName');
+    const fNext = document.getElementById('fNext');
+    const fNotes = document.getElementById('fNotes');
+
+    fName.addEventListener('input', e => {
+      node.name = e.target.value;
+      save();
+      updateTelemetry();
+    });
+
+    const autoSizeNext = () => {
+      fNext.style.height = 'auto';
+      fNext.style.height = Math.max(36, fNext.scrollHeight) + 'px';
+    };
+    autoSizeNext();
+
+    fNext.addEventListener('input', e => {
+      node.next = e.target.value;
+      autoSizeNext();
+      save();
+    });
+
+    fNotes.addEventListener('input', e => {
+      node.notes = e.target.value;
+      save();
+      document.getElementById('linksSection').innerHTML =
+        renderLinksHtml(resolvedLinks(node), backlinks(node), unresolvedLinkNames(node));
+      updateTelemetry();
+    });
+
+    document.getElementById('statusSeg').addEventListener('click', e => {
+      const btn = e.target.closest('[data-st]');
+      if (!btn) return;
+      node.status = btn.dataset.st;
+      save();
+      render();
+    });
+
+    inspector.querySelectorAll('[data-insert]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.insert;
+        const sep = node.notes && !/\s$/.test(node.notes) ? ' ' : '';
+        node.notes = (node.notes || '') + `${sep}[[${target}]]`;
+        save();
+        render();
+      });
+    });
+
+    document.getElementById('backBtn').onclick = () => {
+      S.sel = null;
+      render();
+      save();
+    };
+
+    document.getElementById('expOneMd').onclick = () => exportSingleMd(node);
+
+    let armed = false;
+    const delBtn = document.getElementById('delBtn');
+    delBtn.onclick = () => {
+      if (!armed) {
+        armed = true;
+        delBtn.textContent = 'Точно удалить?';
+        delBtn.classList.add('btn-danger');
+        return;
+      }
+      S.nodes = S.nodes.filter(n => n.id !== node.id);
+      S.sel = null;
+      save();
+      render();
+      showToast('Узел удалён');
+    };
+  }
+
+  function renderLinksHtml(outLinks, inLinks, missingLinks) {
+    let html = '';
+    if (outLinks.length) {
+      html += `
+        <div>
+          <div class="link-group-title">Ссылается на</div>
+          <div class="chip-row">
+            ${outLinks.map(q => `
+              <button type="button" class="chip" data-go="${q.id}">
+                <span class="dot ${STATUSES[q.status].dotClass}"></span>${esc(q.name)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    if (inLinks.length) {
+      html += `
+        <div>
+          <div class="link-group-title">Упоминается в</div>
+          <div class="chip-row">
+            ${inLinks.map(q => `
+              <button type="button" class="chip" data-go="${q.id}">
+                <span class="dot ${STATUSES[q.status].dotClass}"></span>${esc(q.name)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    if (missingLinks.length) {
+      html += `
+        <div>
+          <div class="link-group-title">Создать из ссылки</div>
+          <div class="chip-row">
+            ${missingLinks.map(name => `
+              <button type="button" class="chip chip-ghost" data-spawn="${esc(name)}">+ [[${esc(name)}]]</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    return html;
+  }
+
+  // Delegated clicks inside inspector (links + spawn)
+  inspector.addEventListener('click', e => {
+    const goBtn = e.target.closest('[data-go]');
+    if (goBtn) {
+      S.sel = goBtn.dataset.go;
+      render();
+      save();
+      return;
+    }
+    const spawnBtn = e.target.closest('[data-spawn]');
+    if (spawnBtn) {
+      const created = createNode(spawnBtn.dataset.spawn, 'idea');
+      S.sel = created.id;
+      save();
+      render();
+      showToast(`Создан узел «${created.name}»`);
+    }
+  });
+
+  // Inbox rendering & actions
+  function renderInbox() {
+    inboxCount.textContent = S.inbox.length;
+    if (!S.inbox.length) {
+      inboxList.innerHTML = `<li class="inbox-empty">Пусто. Голова чистая.</li>`;
+      return;
+    }
+    inboxList.innerHTML = S.inbox.map(item => `
+      <li class="inbox-item">
+        <span class="inbox-text">${esc(item.t)}</span>
+        <button class="inbox-act" data-promote="${item.id}" title="Перевести на орбиту" aria-label="Перевести на орбиту">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+          </svg>
+        </button>
+        <button class="inbox-act" data-rm="${item.id}" title="Удалить" aria-label="Удалить">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>
+          </svg>
+        </button>
+      </li>
+    `).join('');
+  }
+
+  inboxList.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.rm) {
+      S.inbox = S.inbox.filter(i => i.id !== btn.dataset.rm);
+      save();
+      renderInbox();
+      updateTelemetry();
+      return;
+    }
+    if (btn.dataset.promote) {
+      const item = S.inbox.find(i => i.id === btn.dataset.promote);
+      if (!item) return;
+      S.inbox = S.inbox.filter(i => i.id !== item.id);
+      const node = createNode(item.t, 'idea');
+      S.sel = node.id;
+      filter = 'all';
+      syncFilterUI();
+      save();
+      render();
+      showToast(`«${node.name}» выведен на орбиту`);
+    }
+  });
+
+  document.getElementById('inboxForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('inboxInput');
+    const val = input.value.trim();
+    if (!val) return;
+    S.inbox.unshift({ id: uid(), t: val });
+    input.value = '';
+    save();
+    renderInbox();
+    updateTelemetry();
+  });
+
+  function render() {
+    renderInspector();
+    renderInbox();
+    updateTelemetry();
+    updateMotionBtn();
+  }
+
+  // Header & HUD controls
+  function addAndFocusNode() {
+    const node = createNode('Новый узел', 'idea');
+    S.sel = node.id;
+    filter = 'all';
+    syncFilterUI();
+    save();
+    render();
+    const f = document.getElementById('fName');
+    if (f) { f.focus(); f.select(); }
+  }
+
+  document.getElementById('addBtn').onclick = addAndFocusNode;
+
+  document.getElementById('themeBtn').onclick = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    showToast(next === 'dark' ? 'Тёмная тема' : 'Светлая тема');
+  };
+
+  document.getElementById('motionBtn').onclick = () => {
+    motionPaused = !motionPaused;
+    try { localStorage.setItem(PAUSE_KEY, motionPaused ? '1' : '0'); } catch {}
+    updateMotionBtn();
+  };
+
+  function syncFilterUI() {
+    document.querySelectorAll('#filterBar .filter-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.filter === filter);
+    });
+  }
+
+  document.getElementById('filterBar').addEventListener('click', e => {
+    const pill = e.target.closest('[data-filter]');
+    if (!pill) return;
+    filter = pill.dataset.filter;
+    syncFilterUI();
+    renderInspector();
+  });
+
+  // Data Menu (Export / Import / Obsidian Markdown)
+  const dataBtn = document.getElementById('dataBtn');
+  const dataMenu = document.getElementById('dataMenu');
+  const closeMenu = () => {
+    dataMenu.classList.remove('open');
+    dataBtn.setAttribute('aria-expanded', 'false');
+  };
+
+  dataBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = dataMenu.classList.toggle('open');
+    dataBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', e => {
+    if (!dataMenu.contains(e.target) && e.target !== dataBtn) closeMenu();
+  });
+
+  function downloadFile(filename, content, type = 'text/plain;charset=utf-8') {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportSingleMd(node) {
+    const safeFile = (node.name || 'note').replace(/[\\/:*?"<>|]/g, '-').trim() || 'note';
+    const md = [
+      '---',
+      `status: ${node.status}`,
+      node.next ? `next: "${node.next.replace(/"/g, '\\"')}"` : null,
+      '---',
+      '',
+      `# ${node.name}`,
+      '',
+      node.next ? `> **Следующий шаг:** ${node.next}\n` : null,
+      node.notes || ''
+    ].filter(x => x !== null).join('\n');
+    downloadFile(`${safeFile}.md`, md, 'text/markdown;charset=utf-8');
+    showToast(`Сохранён ${safeFile}.md`);
+  }
+
+  document.getElementById('expJson').onclick = () => {
+    closeMenu();
+    downloadFile('mind-os-backup.json', JSON.stringify(S, null, 2), 'application/json');
+    showToast('Экспортирован mind-os-backup.json');
+  };
+
+  document.getElementById('impJson').onclick = () => {
+    closeMenu();
+    document.getElementById('impFile').click();
+  };
+
+  document.getElementById('impFile').addEventListener('change', e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!Array.isArray(data.nodes)) throw new Error('Invalid');
+        S = {
+          sel: data.sel || null,
+          nodes: data.nodes,
+          inbox: Array.isArray(data.inbox) ? data.inbox : []
+        };
+        save();
+        render();
+        showToast(`Импортировано узлов: ${S.nodes.length}`);
+      } catch {
+        showToast('Не удалось прочитать JSON');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('expMdAll').onclick = () => {
+    closeMenu();
+    const lines = ['# mind-os\n'];
+    for (const n of S.nodes) {
+      lines.push(`## ${n.name} (${STATUSES[n.status].label})`);
+      if (n.next) lines.push(`- **Следующий шаг:** ${n.next}`);
+      if (n.notes) lines.push('', n.notes);
+      lines.push('');
+    }
+    if (S.inbox.length) {
+      lines.push('## Входящие', ...S.inbox.map(i => `- [ ] ${i.t}`), '');
+    }
+    downloadFile('mind-os.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+    showToast('Экспортирована сводка mind-os.md');
+  };
+
+  document.getElementById('loadDemoMenu').onclick = () => {
+    closeMenu();
+    S = demoState();
+    filter = 'all';
+    syncFilterUI();
+    save();
+    render();
+    showToast('Загружен пример mind-os');
+  };
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    const tag = document.activeElement?.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.key === 'Escape') {
+      closeMenu();
+      if (S.sel) {
+        S.sel = null;
+        render();
+        save();
+      }
+      return;
+    }
+    if (typing) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      document.getElementById('motionBtn').click();
+    } else if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') {
+      e.preventDefault();
+      addAndFocusNode();
+    }
+  });
+
+  // Start
+  resize();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
