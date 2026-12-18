@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>mind-os</title>
-<meta name="description" content="Минималистичный 3D/2D орбитальный граф знаний и проектов в духе Obsidian.">
+<meta name="description" content="Минималистичное приложение заметок на Markdown с 3D/2D графом связей в духе Obsidian.">
 <meta name="theme-color" content="#030304" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -23,20 +23,21 @@
   color-scheme: dark;
   --bg: #030304;
   --bg-center: #0C0C0F;
-  --glass: rgba(11, 11, 13, 0.82);
-  --glass-strong: rgba(14, 14, 17, 0.94);
+  --chrome: #0B0B0D;
+  --glass: rgba(11, 11, 13, 0.84);
+  --glass-strong: rgba(14, 14, 17, 0.96);
   --surface: #101012;
-  --surface-2: #17171A;
-  --surface-hover: #212126;
-  --border: rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.22);
+  --surface-2: #16161A;
+  --surface-hover: #202026;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.20);
   --ink: #F5F5F7;
   --ink-2: #A1A1AA;
   --ink-3: #6B6B75;
   --inv-bg: #F5F5F7;
   --inv-ink: #060608;
+  --code-bg: rgba(255, 255, 255, 0.06);
 
-  /* Surgical semantic accents */
   --c-work: #FF6224;
   --c-work-rgb: 255, 98, 36;
   --c-done: #2EC492;
@@ -49,18 +50,20 @@
   color-scheme: light;
   --bg: #F3F3F1;
   --bg-center: #FFFFFF;
-  --glass: rgba(255, 255, 255, 0.84);
-  --glass-strong: rgba(255, 255, 255, 0.95);
+  --chrome: #F8F8F7;
+  --glass: rgba(255, 255, 255, 0.86);
+  --glass-strong: rgba(255, 255, 255, 0.96);
   --surface: #FFFFFF;
   --surface-2: #F4F4F2;
   --surface-hover: #E9E9E6;
-  --border: rgba(10, 10, 12, 0.10);
-  --border-strong: rgba(10, 10, 12, 0.24);
+  --border: rgba(10, 10, 12, 0.09);
+  --border-strong: rgba(10, 10, 12, 0.22);
   --ink: #0A0A0C;
   --ink-2: #52525B;
   --ink-3: #858590;
   --inv-bg: #0A0A0C;
   --inv-ink: #FFFFFF;
+  --code-bg: rgba(10, 10, 12, 0.05);
 
   --c-work: #D9480F;
   --c-work-rgb: 217, 72, 15;
@@ -84,16 +87,11 @@ html, body {
   font: 13.5px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
-  user-select: none;
 }
 
 button, input, textarea {
   font: inherit;
   color: inherit;
-}
-
-input, textarea {
-  user-select: text;
 }
 
 button {
@@ -119,191 +117,185 @@ button {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Full-Bleed Canvas Stage */
-#cv {
-  position: fixed;
-  inset: 0;
+/* ==================== APP SHELL ==================== */
+.app-shell {
+  display: flex;
+  flex-direction: column;
   width: 100vw;
   height: 100vh;
-  display: block;
-  touch-action: none;
-  cursor: grab;
+  height: 100dvh;
+  overflow: hidden;
 }
 
-#cv.dragging {
-  cursor: grabbing;
-}
-
-/* Floating Minimal HUD */
-.hud-tl {
-  position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  left: 16px;
+/* Native Desktop-Grade Titlebar */
+.topbar {
+  height: 46px;
+  flex: none;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--border);
+  z-index: 30;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+body.is-mac-desktop .topbar {
+  padding-left: 82px; /* room for macOS traffic lights */
+}
+
+.topbar button,
+.topbar input,
+.topbar .mode-seg {
+  -webkit-app-region: no-drag;
+}
+
+.tb-left, .tb-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.tb-right {
+  justify-content: flex-end;
+}
+
+.tb-center {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.vault-btn {
+  display: inline-flex;
   align-items: center;
   gap: 7px;
-  z-index: 20;
-  transition: opacity 220ms ease;
-}
-
-.hud-tr {
-  position: fixed;
-  top: max(14px, env(safe-area-inset-top));
-  right: 16px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  z-index: 25;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hud-bl {
-  position: fixed;
-  left: 16px;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  pointer-events: none;
-  transition: opacity 220ms ease;
-}
-
-.hud-br {
-  position: fixed;
-  right: 16px;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
-}
-
-body.drawer-open .hud-tr,
-body.drawer-open .hud-br {
-  transform: translateX(-396px);
-}
-
-@media (max-width: 820px) {
-  body.drawer-open .hud-tr,
-  body.drawer-open .hud-br {
-    transform: none;
-  }
-}
-
-body.focus-mode .hud-bl,
-body.focus-mode .hint-text {
-  opacity: 0;
-}
-
-/* Safe Demo Floating Banner */
-.demo-bar {
-  position: fixed;
-  top: max(54px, calc(env(safe-area-inset-top) + 42px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 22;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 4px 4px 13px;
-  border-radius: 999px;
-  background: var(--glass-strong);
-  border: 1px solid var(--border-strong);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  font-size: 12px;
-  color: var(--ink-2);
-  white-space: nowrap;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-body.drawer-open .demo-bar {
-  transform: translateX(calc(-50% - 198px));
-}
-
-@media (max-width: 820px) {
-  body.drawer-open .demo-bar { transform: translateX(-50%); }
-}
-
-.demo-bar[hidden] {
-  display: none;
-}
-
-/* Empty Vault Centered Prompt */
-.empty-overlay {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  z-index: 15;
-  padding: 24px;
-}
-
-.empty-overlay[hidden] {
-  display: none;
-}
-
-.empty-card {
-  pointer-events: auto;
-  max-width: 340px;
-  text-align: center;
-  margin-top: 155px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background: var(--glass);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
   border: 1px solid var(--border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.empty-card h2 {
-  margin: 0 0 6px;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.empty-card p {
-  margin: 0 0 14px;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  line-height: 1.55;
-}
-
-.empty-actions {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* Brand & Pills */
-.brand-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 11px;
-  border-radius: 999px;
-  background: var(--glass);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface);
   color: var(--ink);
-  font-family: "JetBrains Mono", monospace;
   font-size: 12px;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  max-width: 210px;
+  transition: border-color 120ms ease, background 120ms ease;
 }
 
-.brand-dot {
+.vault-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.vault-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+}
+
+.vault-status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 0 8px var(--ink);
+  flex: none;
+  background: var(--ink-3);
+}
+
+.vault-status-dot.is-disk {
+  background: var(--c-done);
+  box-shadow: 0 0 6px rgba(var(--c-done-rgb), 0.5);
+}
+
+.vault-status-dot.is-demo {
+  background: var(--c-work);
+}
+
+/* 3-Mode Workspace Switcher (Graph / Split / Editor) */
+.mode-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.mode-btn:hover { color: var(--ink); }
+
+.mode-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+
+/* Sleek Buttons & Pills */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 120ms ease, border-color 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.btn[hidden] { display: none; }
+
+.btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.btn.active {
+  color: var(--ink);
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.btn-primary {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  border-color: transparent;
+}
+
+.btn-primary:hover {
+  background: var(--inv-bg);
+  color: var(--inv-ink);
+  opacity: 0.88;
+}
+
+.btn-danger {
+  color: var(--c-danger);
+  border-color: var(--c-danger);
+  background: var(--c-danger-soft);
 }
 
 .pill {
@@ -311,22 +303,17 @@ body.drawer-open .demo-bar {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 30px;
-  padding: 0 11px;
+  height: 28px;
+  padding: 0 10px;
   border-radius: 999px;
   background: var(--glass);
   border: 1px solid var(--border);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
-  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
-}
-
-.pill[hidden] {
-  display: none;
 }
 
 .pill:hover {
@@ -353,47 +340,32 @@ body.drawer-open .demo-bar {
   opacity: 0.88;
 }
 
-.pill-sm {
-  height: 24px;
-  padding: 0 10px;
-  font-size: 11.5px;
-}
-
-.pill-badge {
+.badge {
   font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
+  font-size: 10px;
   padding: 0 5px;
-  height: 16px;
-  line-height: 16px;
+  height: 15px;
+  line-height: 15px;
   border-radius: 999px;
   background: var(--surface-hover);
   color: var(--ink);
 }
 
-.telemetry {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  color: var(--ink-3);
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+  border: 1px solid transparent;
+  flex: none;
 }
 
-.hint-text {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  color: var(--ink-3);
-  margin-right: 4px;
-}
-
-@media (max-width: 1120px) {
-  body.drawer-open .hint-text,
-  body.drawer-open #searchTrigger span { display: none; }
-}
-
-@media (max-width: 720px) {
-  .hint-text, .hide-sm { display: none; }
-  .pill { height: 34px; padding: 0 10px; font-size: 12px; }
-  .brand-pill { height: 34px; }
-  .hud-tr { gap: 5px; }
+.icon-btn:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
 /* Status Dots */
@@ -405,157 +377,535 @@ body.drawer-open .demo-bar {
   display: inline-block;
 }
 
-.dot-idea {
-  border: 1.4px solid var(--ink);
-  background: transparent;
+.dot-idea { border: 1.4px solid var(--ink); background: transparent; }
+.dot-work { background: var(--c-work); box-shadow: 0 0 8px rgba(var(--c-work-rgb), 0.55); }
+.dot-pause { border: 1.4px dashed var(--ink-2); opacity: 0.72; }
+.dot-done { background: var(--c-done); box-shadow: 0 0 6px rgba(var(--c-done-rgb), 0.45); }
+
+[data-accent="mono"] .dot-work { background: var(--ink); box-shadow: 0 0 8px var(--ink); }
+[data-accent="mono"] .dot-done { background: transparent; border: 1.5px solid var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* ==================== WORKSPACE LAYOUT ==================== */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+  overflow: hidden;
 }
 
-.dot-work {
-  background: var(--c-work);
-  box-shadow: 0 0 8px rgba(var(--c-work-rgb), 0.55);
-}
-
-.dot-pause {
-  border: 1.4px dashed var(--ink-2);
-  opacity: 0.72;
-}
-
-.dot-done {
-  background: var(--c-done);
-  box-shadow: 0 0 6px rgba(var(--c-done-rgb), 0.45);
-}
-
-[data-accent="mono"] .dot-work {
-  background: var(--ink);
-  box-shadow: 0 0 8px var(--ink);
-}
-
-[data-accent="mono"] .dot-done {
-  background: transparent;
-  border: 1.5px solid var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-
-/* Customize Popover */
-.popover {
-  position: fixed;
-  top: max(52px, calc(env(safe-area-inset-top) + 40px));
-  right: 16px;
-  width: 274px;
-  max-height: calc(100dvh - 76px);
-  overflow-y: auto;
-  background: var(--glass-strong);
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  padding: 14px;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-  z-index: 45;
+/* Left File Explorer Sidebar (visible in Editor mode; toggleable) */
+.explorer {
+  width: 256px;
+  flex: none;
+  background: var(--chrome);
+  border-right: 1px solid var(--border);
   display: none;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  flex-direction: column;
+  min-height: 0;
 }
 
-body.drawer-open .popover {
+body[data-mode="editor"] .explorer {
+  display: flex;
+}
+
+body.sidebar-collapsed .explorer {
+  display: none !important;
+}
+
+.exp-head {
+  padding: 12px 12px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exp-vault-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.exp-vault-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.exp-list-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  min-height: 0;
+}
+
+.exp-inbox {
+  flex: none;
+  border-top: 1px solid var(--border);
+  padding: 10px 12px 12px;
+  max-height: 34%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Center Graph Stage */
+.graph-pane {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+body[data-mode="editor"] .graph-pane {
+  display: none;
+}
+
+#cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#cv.dragging { cursor: grabbing; }
+
+/* Graph Floating Overlays (scoped cleanly inside .graph-pane!) */
+.graph-hud-tr {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 10;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.graph-hud-bl {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.graph-hud-br {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-mode="graph"].drawer-open .graph-hud-tr,
+body[data-mode="graph"].drawer-open .graph-hud-br {
   transform: translateX(-396px);
 }
 
 @media (max-width: 820px) {
-  body.drawer-open .popover { transform: none; }
+  body[data-mode="graph"].drawer-open .graph-hud-tr,
+  body[data-mode="graph"].drawer-open .graph-hud-br {
+    transform: none;
+  }
 }
 
-.popover.open {
-  display: block;
-}
-
-.pop-title {
+.telemetry {
   font-family: "JetBrains Mono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 11px;
   color: var(--ink-3);
-  margin: 0 0 9px;
 }
 
-.pop-group {
-  margin-bottom: 11px;
+.hint-text {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  margin-right: 4px;
 }
 
-.pop-row {
-  display: flex;
+body[data-mode="split"] .hint-text {
+  display: none;
+}
+
+/* Safe Demo Floating Banner */
+.demo-bar {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--ink-2);
-  margin-bottom: 6px;
-}
-
-.seg-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 2px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-}
-
-.seg-btn {
-  height: 26px;
-  border-radius: 5px;
+  gap: 8px;
+  padding: 3px 4px 3px 12px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   font-size: 11.5px;
   color: var(--ink-2);
-  transition: background 120ms ease, color 120ms ease;
+  white-space: nowrap;
 }
 
-.seg-btn:hover { color: var(--ink); }
+.demo-bar[hidden] { display: none; }
 
-.seg-btn.active {
-  background: var(--inv-bg);
-  color: var(--inv-ink);
-  font-weight: 500;
+body[data-mode="split"] .demo-bar {
+  top: 48px;
 }
 
-.slider {
-  width: 100%;
-  accent-color: var(--ink);
-  cursor: pointer;
-  height: 4px;
+/* Empty Overlay inside Graph */
+.empty-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 11;
+  padding: 24px;
 }
 
-.pop-div {
-  height: 1px;
-  background: var(--border);
-  margin: 10px 0;
+.empty-overlay[hidden] { display: none; }
+
+.empty-card {
+  pointer-events: auto;
+  max-width: 360px;
+  text-align: center;
+  margin-top: 140px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(16px);
 }
 
-.pop-action {
-  width: 100%;
+.empty-card h2 { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+.empty-card p { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; }
+.empty-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+/* ==================== FULL MARKDOWN EDITOR PANE (Split & Editor Modes) ==================== */
+.editor-pane {
+  display: none;
+  flex-direction: column;
+  background: var(--surface);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+body[data-mode="split"] .editor-pane {
+  display: flex;
+  width: 50%;
+  max-width: 680px;
+  min-width: 380px;
+  border-left: 1px solid var(--border);
+}
+
+body[data-mode="editor"] .editor-pane {
+  display: flex;
+  flex: 1;
+}
+
+.ed-header {
+  height: 40px;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  color: var(--ink-2);
-  text-align: left;
+  gap: 8px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--chrome);
 }
 
-.pop-action:hover {
+.ed-path {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+
+.ed-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 28px clamp(20px, 5vw, 56px) 56px;
+}
+
+.ed-inner {
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+.ed-title {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0 0 10px;
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.ed-title:focus { outline: none; }
+
+/* Obsidian-Style Properties Box */
+.props-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 4px 0 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.prop-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+  .prop-row { grid-template-columns: 1fr; gap: 4px; }
+}
+
+.prop-key {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.status-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px;
+}
+
+.status-opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 27px;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.status-opt:hover { color: var(--ink); }
+
+.status-opt.active {
   background: var(--surface-hover);
   color: var(--ink);
+  font-weight: 500;
+  border: 1px solid var(--border-strong);
 }
 
-.pop-action.danger:hover {
-  color: var(--c-danger);
-  background: var(--c-danger-soft);
+.next-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 2.5px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 2px 10px;
 }
 
-/* Floating Slide-Over Drawer (Desktop) + Bottom Sheet (Mobile) */
+.next-box.is-work { border-left-color: var(--c-work); }
+.next-box.is-done { border-left-color: var(--c-done); }
+[data-accent="mono"] .next-box.is-work,
+[data-accent="mono"] .next-box.is-done { border-left-color: var(--ink); }
+
+.next-input {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 0;
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  resize: none;
+  overflow: hidden;
+}
+
+.next-input:focus { outline: none; }
+
+/* Minimal Formatting Toolbar */
+.md-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  padding: 4px 0 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fmt-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.fmt-btn:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+/* Markdown Raw Editor */
+.md-editor {
+  width: 100%;
+  min-height: 340px;
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  font: 14.5px/1.72 "Inter", -apple-system, sans-serif;
+  color: var(--ink);
+  resize: none;
+  overflow: hidden;
+}
+
+.md-editor:focus { outline: none; }
+
+/* Markdown Reading / Preview Surface */
+.md-preview {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink);
+  min-height: 220px;
+  user-select: text;
+}
+
+.md-preview h1 { font-size: 24px; margin: 22px 0 10px; letter-spacing: -0.025em; }
+.md-preview h2 { font-size: 19px; margin: 20px 0 8px; letter-spacing: -0.02em; }
+.md-preview h3 { font-size: 16px; margin: 16px 0 6px; }
+.md-preview p { margin: 0 0 12px; }
+.md-preview ul, .md-preview ol { margin: 0 0 14px; padding-left: 22px; }
+.md-preview li { margin: 4px 0; }
+.md-preview li.task-item { list-style: none; margin-left: -20px; display: flex; align-items: flex-start; gap: 9px; }
+.md-preview li.task-item input[type="checkbox"] {
+  margin-top: 5px;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--ink);
+  cursor: pointer;
+  flex: none;
+}
+.md-preview li.task-done > span { text-decoration: line-through; color: var(--ink-3); }
+.md-preview li.task-done .wikilink { text-decoration: none; }
+.md-preview blockquote {
+  margin: 12px 0;
+  padding: 4px 0 4px 14px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--ink-2);
+}
+.md-preview code {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  background: var(--code-bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.md-preview pre {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.md-preview pre code { background: none; padding: 0; font-size: 12.5px; line-height: 1.55; }
+.md-preview hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+.md-preview a.ext-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.md-preview .wikilink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13.5px;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+.md-preview .wikilink:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.md-preview .wikilink.missing { border-style: dashed; color: var(--ink-2); }
+.md-preview .md-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+}
+
+/* Backlinks Footer */
+.ed-backlinks {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ed-empty-state {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 32px;
+  color: var(--ink-2);
+}
+
+/* ==================== SLIDE-OVER DRAWER (Graph Mode & Inbox) ==================== */
 aside.drawer {
   position: fixed;
-  top: 0;
+  top: 46px;
   right: 0;
   bottom: 0;
   width: 396px;
@@ -568,7 +918,7 @@ aside.drawer {
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
   box-shadow: none;
 }
 
@@ -577,9 +927,7 @@ body.drawer-open aside.drawer {
   box-shadow: -20px 0 60px rgba(0, 0, 0, 0.35);
 }
 
-.sheet-handle {
-  display: none;
-}
+.sheet-handle { display: none; }
 
 @media (max-width: 720px) {
   aside.drawer {
@@ -589,7 +937,7 @@ body.drawer-open aside.drawer {
     bottom: 0;
     width: 100%;
     height: auto;
-    max-height: 68dvh;
+    max-height: 70dvh;
     border-left: 0;
     border-top: 1px solid var(--border-strong);
     border-radius: 18px 18px 0 0;
@@ -609,56 +957,32 @@ body.drawer-open aside.drawer {
     margin: 8px auto 0;
     flex: none;
   }
+  body[data-mode="split"] .editor-pane {
+    width: 100%;
+    min-width: 0;
+    border-left: 0;
+  }
+  body[data-mode="split"] .graph-pane {
+    display: none;
+  }
+  .hide-sm, .hint-text { display: none !important; }
 }
 
 .drawer-top {
-  height: 50px;
+  height: 44px;
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-bottom: 1px solid var(--border);
 }
 
-.drawer-tabs {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.drawer-tab {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
+.drawer-tabs { display: flex; align-items: center; gap: 4px; }
+.drawer-tab { height: 26px; padding: 0 9px; border-radius: 6px; font-size: 12px; color: var(--ink-2); }
 .drawer-tab:hover { color: var(--ink); }
-
-.drawer-tab.active {
-  background: var(--surface-hover);
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  display: grid;
-  place-items: center;
-  color: var(--ink-2);
-  border: 1px solid transparent;
-}
-
-.icon-btn:hover {
-  color: var(--ink);
-  background: var(--surface-hover);
-  border-color: var(--border);
-}
+.drawer-tab.active { background: var(--surface-hover); color: var(--ink); font-weight: 500; }
 
 .drawer-body {
   flex: 1;
@@ -667,54 +991,7 @@ body.drawer-open aside.drawer {
   min-height: 0;
 }
 
-/* Inspector Fields inside Drawer */
-.detail-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.mini-pill {
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  font-size: 11.5px;
-  color: var(--ink-2);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.mini-pill:hover {
-  color: var(--ink);
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
-}
-
-.mini-pill.danger {
-  color: var(--c-danger);
-  border-color: var(--c-danger);
-  background: var(--c-danger-soft);
-}
-
-.title-input {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  padding: 2px 0 6px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-  margin-bottom: 10px;
-}
-
-.title-input:hover { border-bottom-color: var(--border); }
-.title-input:focus { outline: none; border-bottom-color: var(--ink); }
-
+/* Shared Small Components */
 .field-label {
   display: flex;
   align-items: center;
@@ -728,101 +1005,7 @@ body.drawer-open aside.drawer {
   margin: 14px 0 6px;
 }
 
-.status-seg {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 3px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 3px;
-}
-
-.status-opt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: 29px;
-  border-radius: 5px;
-  font-size: 11.5px;
-  color: var(--ink-2);
-}
-
-.status-opt:hover { color: var(--ink); }
-
-.status-opt.active {
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 500;
-  border: 1px solid var(--border-strong);
-}
-
-.next-box {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-left: 2px solid var(--border-strong);
-  border-radius: 7px;
-  padding: 2px 10px;
-}
-
-.next-box.is-work { border-left-color: var(--c-work); }
-.next-box.is-done { border-left-color: var(--c-done); }
-[data-accent="mono"] .next-box.is-work,
-[data-accent="mono"] .next-box.is-done { border-left-color: var(--ink); }
-
-.next-input {
-  display: block;
-  width: 100%;
-  min-height: 34px;
-  padding: 7px 0;
-  background: transparent;
-  border: 0;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--ink);
-  resize: none;
-  overflow: hidden;
-}
-
-.next-input:focus { outline: none; }
-
-.notes-area {
-  width: 100%;
-  min-height: 165px;
-  resize: vertical;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 10px 12px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--ink);
-}
-
-.notes-area:focus {
-  outline: none;
-  border-color: var(--border-strong);
-}
-
-.notes-tip {
-  font-size: 11px;
-  color: var(--ink-3);
-  margin-top: 6px;
-}
-
-.links-section {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
+.chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
 
 .chip {
   display: inline-flex;
@@ -836,160 +1019,121 @@ body.drawer-open aside.drawer {
   color: var(--ink);
 }
 
-.chip:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
-}
-
-.chip-ghost {
-  border-style: dashed;
-  color: var(--ink-2);
-}
-
+.chip:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.chip-ghost { border-style: dashed; color: var(--ink-2); }
 .chip-ghost:hover { color: var(--ink); }
 
-/* Directory & Search */
 .search-input {
   width: 100%;
-  height: 36px;
+  height: 32px;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 7px;
-  padding: 0 11px;
-  font-size: 13.5px;
-  margin-bottom: 10px;
+  border-radius: 6px;
+  padding: 0 10px;
+  font-size: 12.5px;
 }
+.search-input:focus { outline: none; border-color: var(--border-strong); }
 
-.search-input:focus {
-  outline: none;
-  border-color: var(--border-strong);
-}
+.filter-strip { display: flex; gap: 4px; flex-wrap: wrap; }
 
-.filter-strip {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-
-.node-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
+.node-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 
 .node-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 9px;
-  border-radius: 7px;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 6px;
   cursor: pointer;
   border: 1px solid transparent;
 }
 
-.node-row:hover {
-  background: var(--surface-2);
-  border-color: var(--border);
-}
+.node-row:hover { background: var(--surface-2); }
+.node-row.active { background: var(--surface-hover); border-color: var(--border); }
 
-.node-row-main {
-  flex: 1;
-  min-width: 0;
-}
+.node-row-main { flex: 1; min-width: 0; }
+.node-row-name { font-size: 12.5px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node-row-next { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.node-row-meta { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--ink-3); flex: none; }
 
-.node-row-name {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.node-row-next {
-  font-size: 11.5px;
-  color: var(--ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.node-row-meta {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 10.5px;
-  color: var(--ink-3);
-  flex: none;
-}
-
-/* Inbox */
-.inbox-form {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 14px;
-}
-
-.inbox-input {
-  flex: 1;
-  height: 36px;
+.notes-area {
+  width: 100%;
+  min-height: 155px;
+  resize: vertical;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 7px;
-  padding: 0 10px;
-  font-size: 13.5px;
-}
-
-.inbox-input:focus {
-  outline: none;
-  border-color: var(--border-strong);
-}
-
-.inbox-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.inbox-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 2px;
-  border-bottom: 1px solid var(--border);
+  padding: 10px 12px;
   font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
 }
+.notes-area:focus { outline: none; border-color: var(--border-strong); }
 
-.inbox-text {
+.inbox-form { display: flex; gap: 6px; margin-bottom: 10px; }
+.inbox-input {
   flex: 1;
-  overflow-wrap: anywhere;
-}
-
-.empty-note {
+  height: 32px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 10px;
   font-size: 12.5px;
-  color: var(--ink-3);
-  padding: 8px 0;
+}
+.inbox-input:focus { outline: none; border-color: var(--border-strong); }
+.inbox-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; }
+.inbox-item { display: flex; align-items: center; gap: 6px; padding: 7px 2px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.inbox-text { flex: 1; overflow-wrap: anywhere; }
+.empty-note { font-size: 12px; color: var(--ink-3); padding: 6px 0; }
+
+/* Customize Popover */
+.popover {
+  position: fixed;
+  top: 52px;
+  right: 14px;
+  width: 276px;
+  max-height: calc(100dvh - 68px);
+  overflow-y: auto;
+  background: var(--glass-strong);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 14px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  z-index: 50;
+  display: none;
 }
 
-/* Command Palette Modal (⌘K / /) */
+.popover.open { display: block; }
+.pop-title { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 8px; }
+.pop-group { margin-bottom: 10px; }
+.pop-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-bottom: 5px; }
+.seg-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 2px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; }
+.seg-btn { height: 25px; border-radius: 5px; font-size: 11.5px; color: var(--ink-2); }
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.active { background: var(--inv-bg); color: var(--inv-ink); font-weight: 500; }
+.slider { width: 100%; accent-color: var(--ink); cursor: pointer; height: 4px; }
+.pop-div { height: 1px; background: var(--border); margin: 10px 0; }
+.pop-action { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 6px; font-size: 12px; color: var(--ink-2); text-align: left; }
+.pop-action:hover { background: var(--surface-hover); color: var(--ink); }
+.pop-action.danger:hover { color: var(--c-danger); background: var(--c-danger-soft); }
+
+/* Command Palette Modal */
 .cmd-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.52);
   backdrop-filter: blur(6px);
-  z-index: 60;
+  z-index: 70;
   display: none;
   align-items: flex-start;
   justify-content: center;
   padding-top: 14vh;
 }
-
 .cmd-backdrop.open { display: flex; }
-
 .cmd-box {
-  width: 460px;
+  width: 480px;
   max-width: calc(100vw - 28px);
   background: var(--glass-strong);
   border: 1px solid var(--border-strong);
@@ -997,52 +1141,18 @@ body.drawer-open aside.drawer {
   overflow: hidden;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
 }
-
-.cmd-input {
-  width: 100%;
-  height: 46px;
-  padding: 0 16px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 14px;
-  color: var(--ink);
-}
-
+.cmd-input { width: 100%; height: 46px; padding: 0 16px; background: transparent; border: 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--ink); }
 .cmd-input:focus { outline: none; }
-
-.cmd-results {
-  max-height: 298px;
-  overflow-y: auto;
-  padding: 6px;
-}
-
-.cmd-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 7px;
-  font-size: 13px;
-  color: var(--ink);
-  text-align: left;
-}
-
+.cmd-results { max-height: 300px; overflow-y: auto; padding: 6px; }
+.cmd-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; font-size: 13px; color: var(--ink); text-align: left; }
 .cmd-item:hover { background: var(--surface-hover); }
-
-.cmd-item .sub {
-  margin-left: auto;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: var(--ink-3);
-}
+.cmd-item .sub { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--ink-3); }
 
 /* Toast */
 .toast {
   position: fixed;
   left: 16px;
-  bottom: max(46px, calc(env(safe-area-inset-bottom) + 38px));
+  bottom: 42px;
   transform: translateY(8px);
   background: var(--inv-bg);
   color: var(--inv-ink);
@@ -1053,65 +1163,127 @@ body.drawer-open aside.drawer {
   opacity: 0;
   pointer-events: none;
   transition: opacity 160ms ease, transform 160ms ease;
-  z-index: 80;
+  z-index: 90;
 }
-
-.toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
+.toast.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
-<body>
-
-<canvas id="cv" aria-label="Орбитальный граф знаний mind-os"></canvas>
-
-<!-- Top-Left Minimal Brand & Search -->
-<div class="hud-tl">
-  <button class="brand-pill" id="openListBtn" title="Все узлы">
-    <span class="brand-dot"></span>
-    <span>mind-os</span>
-  </button>
-  <button class="pill hide-sm" id="searchTrigger" title="Быстрый поиск (/)">
-    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
-      <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>
-    </svg>
-    <span>Поиск</span>
-    <span class="mono" style="font-size:10px;opacity:.6">/</span>
-  </button>
-</div>
-
-<!-- Top-Right Floating Pill Controls -->
-<div class="hud-tr">
-  <button class="pill" id="installBtn" hidden title="Установить mind-os как приложение">Установить</button>
-  <button class="pill hide-sm" id="resetViewBtn" title="Сбросить вид (R)">Сброс</button>
-  <button class="pill hide-sm" id="focusBtn" title="Фокус на узле (F)">Фокус <span class="mono" style="opacity:.6">F</span></button>
-  <button class="pill" id="inboxToggleBtn" title="Входящие">
-    Входящие <span class="pill-badge" id="inboxBadge">0</span>
-  </button>
-  <button class="pill" id="customizeBtn" aria-expanded="false">Вид</button>
-  <button class="pill pill-primary" id="addBtn" title="Создать узел (N)">+ Узел</button>
-</div>
-
-<!-- Safe Non-Destructive Demo Banner -->
-<div class="demo-bar" id="demoBar" hidden>
-  <span id="demoText">Демо-пространство</span>
-  <button class="pill pill-primary pill-sm" id="exitDemoBtn">Начать своё</button>
-</div>
-
-<!-- Clean Empty Vault Prompt -->
-<div class="empty-overlay" id="emptyOverlay" hidden>
-  <div class="empty-card">
-    <h2>Чистое пространство</h2>
-    <p>Создай первый узел — он станет орбитой. Каждая строка заметки превратится в звезду, а <span class="mono">[[ссылки]]</span> протянут связи.</p>
-    <div class="empty-actions">
-      <button class="pill pill-primary" id="emptyAddBtn">+ Создать узел</button>
-      <button class="pill" id="emptyDemoBtn">Показать демо</button>
+<body data-mode="graph">
+<div class="app-shell">
+  <!-- Native-style Minimalist Topbar -->
+  <header class="topbar">
+    <div class="tb-left">
+      <button class="icon-btn" id="toggleSidebarBtn" title="Показать/скрыть список файлов" style="display:none;">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="2.5" width="12" height="11" rx="1.8"/><path d="M6 2.5v11"/>
+        </svg>
+      </button>
+      <button class="vault-btn" id="vaultBtn" title="Выбрать папку хранилища (.md)">
+        <span class="vault-status-dot" id="vaultDot"></span>
+        <span class="vault-name" id="vaultLabel">mind-os</span>
+      </button>
+      <button class="btn hide-sm" id="searchTrigger" title="Быстрый поиск (/ или ⌘K)">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>
+        </svg>
+        <span>Поиск</span>
+        <span class="mono" style="font-size:10px;opacity:.55">/</span>
+      </button>
     </div>
+
+    <div class="tb-center">
+      <div class="mode-seg" id="modeSeg" role="tablist" aria-label="Режим рабочей области">
+        <button class="mode-btn active" data-mode-val="graph" title="Граф (⌘1)">Граф</button>
+        <button class="mode-btn hide-sm" data-mode-val="split" title="Граф + Редактор (⌘2)">Сплит</button>
+        <button class="mode-btn" data-mode-val="editor" title="Редактор заметок (⌘3)">Редактор</button>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <button class="btn" id="installBtn" hidden>Установить</button>
+      <button class="btn" id="inboxToggleBtn" title="Входящие">
+        <span class="hide-sm">Входящие</span>
+        <span class="badge" id="inboxBadge">0</span>
+      </button>
+      <button class="btn" id="customizeBtn" aria-expanded="false">Вид</button>
+      <button class="btn btn-primary" id="addBtn" title="Новая заметка (N или ⌘N)">+ Заметка</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left File Explorer (Editor Mode) -->
+    <aside class="explorer" id="explorer" aria-label="Проводник заметок">
+      <div class="exp-head">
+        <div class="exp-vault-row">
+          <span class="exp-vault-label" id="expVaultTitle">Хранилище</span>
+          <div style="display:flex;gap:3px;">
+            <button class="icon-btn" id="expOpenFolderBtn" title="Открыть папку .md" style="width:24px;height:24px;">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M2 4.2A1.2 1.2 0 0 1 3.2 3h3l1.3 1.5h5.3A1.2 1.2 0 0 1 14 5.7v6.1a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 11.8V4.2Z"/>
+              </svg>
+            </button>
+            <button class="icon-btn" id="expReloadBtn" title="Обновить из папки" style="width:24px;height:24px;" hidden>
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M13 8a5 5 0 1 1-1.5-3.6M13 3v2.5h-2.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <input class="search-input" id="expSearch" placeholder="Фильтр заметок…">
+        <div class="filter-strip" id="expFilters"></div>
+      </div>
+      <div class="exp-list-wrap" id="expListWrap"></div>
+      <div class="exp-inbox" id="expInboxWrap"></div>
+    </aside>
+
+    <!-- 3D/2D Constellation Graph Pane -->
+    <section class="graph-pane" id="graphPane">
+      <canvas id="cv" aria-label="Орбитальный граф знаний mind-os"></canvas>
+
+      <div class="demo-bar" id="demoBar" hidden>
+        <span id="demoText">Демо-пространство</span>
+        <button class="pill" id="demoOpenFolderBtn" style="height:22px;padding:0 9px;font-size:11px;">Папка .md</button>
+        <button class="pill pill-primary" id="exitDemoBtn" style="height:22px;padding:0 9px;font-size:11px;">Начать своё</button>
+      </div>
+
+      <div class="graph-hud-tr">
+        <button class="pill hide-sm" id="openListPill" title="Список всех заметок">Список</button>
+        <button class="pill hide-sm" id="resetViewBtn" title="Сбросить вид (R)">Сброс</button>
+        <button class="pill hide-sm" id="focusBtn" title="Фокус (F)">Фокус <span class="mono" style="opacity:.6">F</span></button>
+      </div>
+
+      <div class="empty-overlay" id="emptyOverlay" hidden>
+        <div class="empty-card">
+          <h2 id="emptyTitle">Чистое хранилище</h2>
+          <p>Открой локальную папку для настоящих <span class="mono">.md</span>-файлов (как в Obsidian) или создай первую заметку прямо здесь.</p>
+          <div class="empty-actions">
+            <button class="pill pill-primary" id="emptyOpenFolderBtn">Открыть папку .md</button>
+            <button class="pill" id="emptyAddBtn">+ Новая заметка</button>
+            <button class="pill" id="emptyDemoBtn">Демо</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="graph-hud-bl">
+        <span class="telemetry" id="telemetry"></span>
+      </div>
+
+      <div class="graph-hud-br">
+        <span class="hint-text" id="hintText">тяни — вращать 3D · Shift/ПКМ — сдвиг · колесо — зум</span>
+        <button class="pill" id="motionBtn" title="Пауза / Движение (Пробел)" style="height:25px;padding:0 9px;font-size:11px;">
+          <span id="motionIcon">❚❚</span>
+          <span id="motionLabel">Пауза</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Dedicated Obsidian-Style Markdown Editor Pane (Split & Editor Modes) -->
+    <section class="editor-pane" id="editorPane" aria-label="Редактор заметки"></section>
   </div>
 </div>
 
-<!-- Customize Popover -->
+<!-- Customize & Vault Popover -->
 <div class="popover" id="customizePop">
   <div class="pop-title">Отображение</div>
 
@@ -1156,37 +1328,27 @@ body.drawer-open aside.drawer {
   </div>
 
   <div class="pop-div"></div>
-  <div class="pop-title">Хранилище</div>
+  <div class="pop-title">Хранилище (.md / JSON)</div>
 
+  <button class="pop-action" id="popOpenFolder"><span>Открыть папку .md…</span><span class="mono">⌘O</span></button>
+  <button class="pop-action" id="popReloadFolder" hidden><span>Обновить из папки</span><span class="mono">↻</span></button>
+  <button class="pop-action" id="popRevealFolder" hidden><span>Показать папку в системе</span><span class="mono">↗</span></button>
+  <button class="pop-action" id="popCloseFolder" hidden><span>Закрыть папку</span><span class="mono">×</span></button>
   <button class="pop-action" id="toggleDemoAction"><span id="toggleDemoLabel">Показать демо</span><span class="mono">demo</span></button>
   <button class="pop-action" id="expJson"><span>Экспорт JSON</span><span class="mono">.json</span></button>
   <button class="pop-action" id="impJson"><span>Импорт JSON</span><span class="mono">↑</span></button>
   <button class="pop-action" id="expMdAll"><span>Экспорт сводки</span><span class="mono">.md</span></button>
-  <button class="pop-action danger" id="clearAllBtn"><span>Очистить своё</span><span class="mono">×</span></button>
+  <button class="pop-action danger" id="clearAllBtn"><span>Очистить локальное</span><span class="mono">×</span></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
 </div>
 
-<!-- Bottom-Left Whisper Telemetry -->
-<div class="hud-bl">
-  <span class="telemetry" id="telemetry"></span>
-</div>
-
-<!-- Bottom-Right Motion & Hint -->
-<div class="hud-br">
-  <span class="hint-text" id="hintText">тяни — вращать 3D · Shift/ПКМ — сдвиг · колесо — зум</span>
-  <button class="pill" id="motionBtn" title="Пауза / Движение (Пробел)" style="height:26px;padding:0 10px;font-size:11px;">
-    <span id="motionIcon">❚❚</span>
-    <span id="motionLabel">Пауза</span>
-  </button>
-</div>
-
-<!-- Floating Slide-Over Inspector / Mobile Bottom Sheet -->
-<aside class="drawer" id="drawer" aria-label="Панель mind-os">
+<!-- Slide-Over Quick Inspector / Inbox Drawer (Graph Mode) -->
+<aside class="drawer" id="drawer" aria-label="Быстрая панель">
   <div class="sheet-handle" aria-hidden="true"></div>
   <div class="drawer-top">
     <div class="drawer-tabs">
-      <button class="drawer-tab active" data-tab="node">Узел</button>
-      <button class="drawer-tab" data-tab="list">Все узлы</button>
+      <button class="drawer-tab active" data-tab="node">Заметка</button>
+      <button class="drawer-tab" data-tab="list">Все</button>
       <button class="drawer-tab" data-tab="inbox">Входящие</button>
     </div>
     <button class="icon-btn" id="closeDrawerBtn" title="Закрыть панель (Esc)" aria-label="Закрыть">
@@ -1201,7 +1363,7 @@ body.drawer-open aside.drawer {
 <!-- Command Palette Search Modal -->
 <div class="cmd-backdrop" id="cmdBackdrop">
   <div class="cmd-box">
-    <input class="cmd-input" id="cmdInput" placeholder="Найти узел, заметку или создать новый…" autocomplete="off">
+    <input class="cmd-input" id="cmdInput" placeholder="Найти заметку или создать новую…" autocomplete="off">
     <div class="cmd-results" id="cmdResults"></div>
   </div>
 </div>
@@ -1210,6 +1372,11 @@ body.drawer-open aside.drawer {
 
 <script>
 (() => {
+  const desktop = window.mindDesktop || null;
+  if (desktop && desktop.platform === 'darwin') {
+    document.body.classList.add('is-mac-desktop');
+  }
+
   const STORE_KEY = 'mind-os.v2';
   const LEGACY_KEY = 'mind-os.v1';
   const PREFS_KEY = 'mind-os.prefs';
@@ -1227,12 +1394,9 @@ body.drawer-open aside.drawer {
   }[c]));
   const pl = (n, forms) => `${n} ${forms[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2]}`;
 
-  // Deterministic PRNG for stable 3D orbit planes & star clouds
   function rng(seed) {
     let h = 2166136261;
-    for (let i = 0; i < seed.length; i++) {
-      h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-    }
+    for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
     return () => {
       h = Math.imul(h ^ (h >>> 15), 2246822507);
       h = Math.imul(h ^ (h >>> 13), 3266489909);
@@ -1244,11 +1408,9 @@ body.drawer-open aside.drawer {
   // 3D Matrix Math
   const mul3 = (A, B) => {
     const C = new Array(9);
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 3; j++) {
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 3; j++)
         C[i * 3 + j] = A[i * 3] * B[j] + A[i * 3 + 1] * B[3 + j] + A[i * 3 + 2] * B[6 + j];
-      }
-    }
     return C;
   };
   const ap3 = (M, v) => [
@@ -1261,60 +1423,60 @@ body.drawer-open aside.drawer {
   const I3 = () => [1, 0, 0, 0, 1, 0, 0, 0, 1];
   const V3_DEFAULT = () => mul3(Rx(-0.44), Ry(0.28));
 
-  // Universal, clean, non-personal Demo Constellation
+  // Universal Demo Constellation (supports rich Markdown: headings, checklists, tags, [[links]])
   function createDemoState() {
     const mk = (id, name, status, ph, next, notes) => ({ id, name, status, ph, next, notes });
     return {
       demo: true,
-      sel: null,
+      sel: 'd-focus',
       nodes: [
         mk('d-focus', 'Фокус', 'work', -0.4,
           'Завершить 2 главных приоритета этой недели',
-          'Утренний слот глубокой работы 90 минут\nСверить план с [[Цели]]\nЗафиксировать ключевые [[Решения]]\nУбрать лишнее из [[Система]]\nКороткий итог дня в [[Дневник]]'
+          '## Приоритеты недели\n\n- [x] Утренний слот глубокой работы 90 минут\n- [ ] Сверить план с [[Цели]]\n- [ ] Зафиксировать ключевые [[Решения]]\n- [ ] Убрать лишнее из [[Система]]\n\n> Меньше параллельных задач — выше скорость результата.\n\nСм. также [[Дневник]] #focus #weekly'
         ),
         mk('d-core', 'База знаний', 'work', 1.85,
           'Связать новые конспекты с ключевыми темами',
-          'Атомарные заметки в стиле [[Zettelkasten]]\nГраф связей и обратные ссылки\nМинималистичные шаблоны в [[Чек-листы]]\nОбщая структура для [[Система]]\nВизуальный стиль из [[Дизайн]]'
+          '## Архитектура хранилища\n\n- [x] Атомарные заметки в стиле [[Zettelkasten]]\n- [x] Граф связей и обратные ссылки\n- [ ] Минималистичные шаблоны в [[Чек-листы]]\n- [ ] Общая структура для [[Система]]\n\nВизуальный стиль описан в [[Дизайн]]. #obsidian #pkm'
         ),
         mk('d-goals', 'Цели', 'work', -1.65,
           'Свести квартал к трём измеримым ориентирам',
-          'Запуск основного проекта\nРегулярное чтение из [[Библиотека]]\nЕженедельная проверка [[Фокус]]\nСверка с [[Принципы]] и [[Решения]]'
+          '## Ориентиры квартала\n\n- [ ] Запуск основного продукта\n- [ ] Регулярное чтение из [[Библиотека]]\n- [x] Еженедельная проверка [[Фокус]]\n- [ ] Сверка с [[Принципы]] и [[Решения]]\n\n#goals'
         ),
         mk('d-decisions', 'Решения', 'done', 0.42,
           'Вести журнал развилок и гипотез',
-          'Обратимые и необратимые решения\nКритерии отбора задач для [[Фокус]]\nРазбор результатов в [[Дневник]]\nОпора на [[Принципы]]'
+          '## Лог решений\n\n- Обратимые решения принимаем быстро\n- Необратимые проверяем через [[Принципы]]\n- Критерии отбора задач для [[Фокус]]\n- Разбор результатов в [[Дневник]]'
         ),
         mk('d-design', 'Дизайн', 'work', -2.45,
           'Собрать чистую чёрно-белую типографику',
-          'Строгий монохром без визуального шума\nЦвет только как смысловой сигнал статуса\nПространство, линии и ритм\nПримеры из [[Референсы]] для [[База знаний]]'
+          '## Визуальный язык\n\n- Строгий монохром без визуального шума\n- Цвет только как смысловой сигнал статуса\n- Пространство, тонкие линии и ритм\n- Примеры из [[Референсы]] для [[База знаний]] #design'
         ),
         mk('d-zk', 'Zettelkasten', 'done', 2.75,
           'Одна заметка — одна законченная мысль',
-          'Связывать новые идеи с [[Библиотека]]\nПерерабатывать черновики из [[Дневник]]\nВыстраивать фундамент [[Принципы]]\nЯдро для [[База знаний]]'
+          '## Правила метода\n\n- Связывать новые идеи с [[Библиотека]]\n- Перерабатывать черновики из [[Дневник]]\n- Выстраивать фундамент [[Принципы]]\n- Ядро для [[База знаний]]'
         ),
         mk('d-howto', 'Чек-листы', 'idea', 1.25,
           'Описать повторяемые рабочие процессы',
-          'Еженедельный обзор за 15 минут\nРазбор книги для [[Библиотека]]\nЗапуск нового проекта в [[Система]]\nПубликация и резервное копирование'
+          '## Рабочие шаблоны\n\n- [ ] Еженедельный обзор за 15 минут\n- [ ] Разбор книги для [[Библиотека]]\n- [ ] Запуск нового проекта в [[Система]]\n- [ ] Резервное копирование хранилища'
         ),
         mk('d-refs', 'Референсы', 'idea', 3.02,
           'Пополнять подборку сильных примеров',
-          'Швейцарская графика и минимализм\nАстрономические карты и созвездия\nКомпозиция для [[Дизайн]]\nЗаметки по книгам из [[Библиотека]]'
+          '- Швейцарская графика и минимализм\n- Астрономические карты и созвездия\n- Композиция для [[Дизайн]]\n- Заметки по книгам из [[Библиотека]]'
         ),
         mk('d-lib', 'Библиотека', 'pause', -0.95,
           'Выписать 5 главных тезисов текущей книги',
-          'Короткие выжимки вместо пересказа\nЦитаты с привязкой к [[Zettelkasten]]\nМысли для [[Принципы]] и [[Цели]]\nСписок чтения на сезон'
+          '## Чтение\n\n- Короткие выжимки вместо пересказа\n- Цитаты с привязкой к [[Zettelkasten]]\n- Мысли для [[Принципы]] и [[Цели]]\n- Список книг на сезон #reading'
         ),
         mk('d-journal', 'Дневник', 'idea', 0.98,
           'Три коротких факта вечера без воды',
-          'Что реально сдвинулось сегодня\nОдна новая мысль в [[Zettelkasten]]\nПроверка ритма и [[Фокус]]\nВыводы для [[Решения]]'
+          '## Вечерний чек-ин\n\n- Что реально сдвинулось сегодня\n- Одна новая мысль в [[Zettelkasten]]\n- Проверка ритма и [[Фокус]]\n- Выводы для [[Решения]]'
         ),
         mk('d-princ', 'Принципы', 'done', -2.02,
           'Перечитывать перед новым циклом планирования',
-          'Меньше инструментов — больше ясности\nСначала главное, потом детали\nКритерии выбора для [[Решения]] и [[Цели]]\nОснова [[Система]]'
+          '> Ясность важнее количества заметок.\n\n- Меньше инструментов — больше фокуса\n- Сначала структура, потом детали\n- Критерии выбора для [[Решения]] и [[Цели]]\n- Основа [[Система]]'
         ),
         mk('d-sys', 'Система', 'idea', -2.95,
           'Упростить еженедельный обзор до 10 минут',
-          'Разбор входящих до нуля\nРевизия активных узлов в [[Фокус]]\nАрхив завершённого в [[База знаний]]\nСверка с [[Принципы]] и [[Чек-листы]]'
+          '- [ ] Разбор входящих до нуля\n- [ ] Ревизия активных узлов в [[Фокус]]\n- [ ] Архив завершённого в [[База знаний]]\n- [ ] Сверка с [[Принципы]] и [[Чек-листы]]'
         )
       ],
       inbox: [
@@ -1331,15 +1493,17 @@ body.drawer-open aside.drawer {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
       return {
+        mode: ['graph', 'split', 'editor'].includes(p.mode) ? p.mode : (desktop ? 'split' : 'graph'),
         dim: p.dim === '2d' ? '2d' : '3d',
         theme: p.theme === 'light' ? 'light' : 'dark',
         accent: p.accent === 'mono' ? 'mono' : 'smart',
         web: typeof p.web === 'number' ? p.web : 68,
         glow: typeof p.glow === 'number' ? p.glow : 85,
-        paused: Boolean(p.paused)
+        paused: Boolean(p.paused),
+        preview: Boolean(p.preview)
       };
     } catch {
-      return { dim: '3d', theme: 'dark', accent: 'smart', web: 68, glow: 85, paused: false };
+      return { mode: desktop ? 'split' : 'graph', dim: '3d', theme: 'dark', accent: 'smart', web: 68, glow: 85, paused: false, preview: false };
     }
   })();
 
@@ -1347,7 +1511,7 @@ body.drawer-open aside.drawer {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(PREFS)); } catch {}
   }
 
-  // Data hygiene: normalize every node/inbox item from storage or imported JSON
+  // Data hygiene
   const SAFE_ID = /^[A-Za-z0-9_-]{1,40}$/;
   function cleanNodes(list) {
     const seen = new Set();
@@ -1356,6 +1520,8 @@ body.drawer-open aside.drawer {
       seen.add(id);
       return {
         id,
+        filePath: typeof n.filePath === 'string' ? n.filePath : null,
+        extraFrontmatter: typeof n.extraFrontmatter === 'string' ? n.extraFrontmatter : '',
         name: String(n.name ?? '').trim() || 'Без названия',
         status: Object.prototype.hasOwnProperty.call(STATUSES, n.status) ? n.status : 'idea',
         ph: Number.isFinite(n.ph) ? n.ph : Math.random() * Math.PI * 2,
@@ -1364,12 +1530,14 @@ body.drawer-open aside.drawer {
       };
     });
   }
+
   function cleanInbox(list) {
     return (Array.isArray(list) ? list : []).filter(i => i && String(i.t ?? '').trim()).map(i => ({
       id: typeof i.id === 'string' && SAFE_ID.test(i.id) ? i.id : uid(),
       t: String(i.t).trim()
     }));
   }
+
   function vaultFrom(data) {
     if (!data || typeof data !== 'object') return null;
     const nodes = Array.isArray(data.nodes) ? data.nodes : (Array.isArray(data.projects) ? data.projects : null);
@@ -1377,8 +1545,238 @@ body.drawer-open aside.drawer {
     return { demo: false, sel: null, nodes: cleanNodes(nodes), inbox: cleanInbox(data.inbox) };
   }
 
-  // Real Vault Loading (strictly local to each user's browser; migrates v1 & orbita.v1)
-  function loadRealVault() {
+  // Browser File System Access API helpers (for Chrome/Edge real .md folders on Web!)
+  let webDirHandle = null;
+  let diskVault = null; // { kind: 'electron' | 'web-fs', name, path? }
+
+  function sanitizeMdFileName(name) {
+    return (String(name || 'Untitled').replace(/[\\/:*?"<>|\r\n]+/g, ' ').replace(/\s+/g, ' ').replace(/^\.+/, '').trim() || 'Untitled').slice(0, 120);
+  }
+
+  function parseMdBrowser(raw, fileName) {
+    const text = String(raw || '').replace(/\r\n/g, '\n');
+    let body = text, status = 'idea', next = '', ph = null, extra = [];
+    const m = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+    if (m) {
+      body = text.slice(m[0].length).replace(/^\n/, '');
+      for (const line of m[1].split('\n')) {
+        const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+        if (!kv) { if (line.trim()) extra.push(line); continue; }
+        const k = kv[1].toLowerCase();
+        let v = kv[2].trim();
+        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+          v = v.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+        }
+        if (k === 'status' && STATUSES[v.toLowerCase()]) status = v.toLowerCase();
+        else if (k === 'next') next = v;
+        else if (k === 'ph' && Number.isFinite(Number(v))) ph = Number(v);
+        else extra.push(line);
+      }
+    }
+    return {
+      id: 'w_' + uid(),
+      filePath: fileName,
+      name: fileName.replace(/\.md$/i, ''),
+      status, next, ph, notes: body, extraFrontmatter: extra.join('\n')
+    };
+  }
+
+  function serializeMdNote(note) {
+    const fm = [`status: ${STATUSES[note.status] ? note.status : 'idea'}`];
+    if (note.next && note.next.trim()) {
+      fm.push(`next: "${note.next.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ').trim()}"`);
+    }
+    if (Number.isFinite(note.ph)) fm.push(`ph: ${Number(note.ph).toFixed(4)}`);
+    if (note.extraFrontmatter && note.extraFrontmatter.trim()) fm.push(note.extraFrontmatter.trim());
+    return `---\n${fm.join('\n')}\n---\n\n${String(note.notes ?? '').replace(/\r\n/g, '\n')}`;
+  }
+
+  async function readWebDirectory(handle) {
+    const nodes = [];
+    let inbox = [];
+    for await (const [name, entry] of handle.entries()) {
+      if (entry.kind !== 'file' || !name.toLowerCase().endsWith('.md')) continue;
+      try {
+        const file = await entry.getFile();
+        const text = await file.text();
+        if (name.toLowerCase() === '_inbox.md') {
+          inbox = text.split('\n').map(l => l.match(/^\s*[-*]\s*(?:\[\s\]\s*)?(.+)$/)?.[1]?.trim()).filter(Boolean).map(t => ({ id: uid(), t }));
+        } else {
+          nodes.push(parseMdBrowser(text, name));
+        }
+      } catch {}
+    }
+    return { nodes: cleanNodes(nodes), inbox: cleanInbox(inbox) };
+  }
+
+  async function openFolderVault() {
+    if (desktop) {
+      try {
+        const loaded = await desktop.pickVaultFolder();
+        if (!loaded) return;
+        applyLoadedDiskVault('electron', loaded.vaultName, loaded.vaultPath, loaded.nodes, loaded.inbox);
+      } catch {
+        showToast('Не удалось открыть папку');
+      }
+      return;
+    }
+
+    if (typeof window.showDirectoryPicker === 'function') {
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        webDirHandle = handle;
+        const { nodes, inbox } = await readWebDirectory(handle);
+        applyLoadedDiskVault('web-fs', handle.name, handle.name, nodes, inbox);
+      } catch (err) {
+        if (err?.name !== 'AbortError') showToast('Не удалось открыть папку');
+      }
+      return;
+    }
+
+    showToast('Выбор папки .md доступен в десктоп-приложении или Chrome / Edge');
+  }
+
+  function applyLoadedDiskVault(kind, name, pathStr, nodes, inbox) {
+    pendingRenameCommit = null;
+    diskVault = { kind, name, path: pathStr };
+    const clean = cleanNodes(nodes);
+    S = { demo: false, sel: clean[0]?.id || null, nodes: clean, inbox: cleanInbox(inbox) };
+    realBackup = S;
+    demoDirtyHintShown = false;
+    dirty = true;
+    syncVaultUI();
+    renderAllViews();
+    resetCamera(true);
+    showToast(`Открыта папка «${name}» (${pl(clean.length, ['заметка', 'заметки', 'заметок'])})`);
+  }
+
+  async function reloadFolderVault() {
+    if (!diskVault) return;
+    if (diskVault.kind === 'electron' && desktop) {
+      const loaded = await desktop.readVault();
+      if (loaded) applyLoadedDiskVault('electron', loaded.vaultName, loaded.vaultPath, loaded.nodes, loaded.inbox);
+    } else if (diskVault.kind === 'web-fs' && webDirHandle) {
+      const { nodes, inbox } = await readWebDirectory(webDirHandle);
+      applyLoadedDiskVault('web-fs', webDirHandle.name, webDirHandle.name, nodes, inbox);
+    }
+  }
+
+  async function closeFolderVault() {
+    if (desktop && diskVault?.kind === 'electron') await desktop.closeVault();
+    webDirHandle = null;
+    diskVault = null;
+    const local = loadLocalVault();
+    S = local ? local : createDemoState();
+    realBackup = local;
+    dirty = true;
+    syncVaultUI();
+    renderAllViews();
+    resetCamera(true);
+    showToast('Папка закрыта');
+  }
+
+  // Debounced disk persistence for individual notes
+  const writeTimers = new Map();
+  function persistNoteToDisk(node, immediate = false) {
+    if (S.demo || !diskVault || !node) return;
+    const run = async () => {
+      try {
+        if (diskVault.kind === 'electron' && desktop) {
+          const res = await desktop.writeNote({
+            filePath: node.filePath,
+            name: node.name,
+            status: node.status,
+            next: node.next,
+            ph: node.ph,
+            notes: node.notes,
+            extraFrontmatter: node.extraFrontmatter
+          });
+          if (res?.filePath) node.filePath = res.filePath;
+        } else if (diskVault.kind === 'web-fs' && webDirHandle) {
+          const fname = node.filePath || `${sanitizeMdFileName(node.name)}.md`;
+          const fh = await webDirHandle.getFileHandle(fname, { create: true });
+          const w = await fh.createWritable();
+          await w.write(serializeMdNote(node));
+          await w.close();
+          node.filePath = fname;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    clearTimeout(writeTimers.get(node.id));
+    if (immediate) run();
+    else writeTimers.set(node.id, setTimeout(run, 320));
+  }
+
+  async function renameNoteOnDisk(node, newName) {
+    if (S.demo || !diskVault || !node) return;
+    clearTimeout(writeTimers.get(node.id));
+    try {
+      if (diskVault.kind === 'electron' && desktop) {
+        const res = await desktop.renameNote({
+          oldFilePath: node.filePath,
+          newName,
+          note: {
+            filePath: node.filePath,
+            name: newName,
+            status: node.status,
+            next: node.next,
+            ph: node.ph,
+            notes: node.notes,
+            extraFrontmatter: node.extraFrontmatter
+          }
+        });
+        if (res?.filePath) {
+          node.filePath = res.filePath;
+          node.name = res.name;
+        }
+      } else if (diskVault.kind === 'web-fs' && webDirHandle) {
+        const oldName = node.filePath;
+        const target = `${sanitizeMdFileName(newName)}.md`;
+        const fh = await webDirHandle.getFileHandle(target, { create: true });
+        const w = await fh.createWritable();
+        await w.write(serializeMdNote(node));
+        await w.close();
+        if (oldName && oldName !== target) {
+          try { await webDirHandle.removeEntry(oldName); } catch {}
+        }
+        node.filePath = target;
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function deleteNoteOnDisk(node) {
+    if (S.demo || !diskVault || !node?.filePath) return;
+    clearTimeout(writeTimers.get(node.id));
+    try {
+      if (diskVault.kind === 'electron' && desktop) {
+        await desktop.deleteNote(node.filePath);
+      } else if (diskVault.kind === 'web-fs' && webDirHandle) {
+        await webDirHandle.removeEntry(node.filePath);
+      }
+    } catch {}
+  }
+
+  async function persistInboxToDisk() {
+    if (S.demo || !diskVault) return;
+    try {
+      if (diskVault.kind === 'electron' && desktop) {
+        await desktop.writeInbox(S.inbox);
+      } else if (diskVault.kind === 'web-fs' && webDirHandle) {
+        const fh = await webDirHandle.getFileHandle('_inbox.md', { create: true });
+        const w = await fh.createWritable();
+        const md = ['# Входящие', '', ...S.inbox.map(i => `- [ ] ${i.t}`), ''].join('\n');
+        await w.write(md);
+        await w.close();
+      }
+    } catch {}
+  }
+
+  // Local browser vault fallback
+  function loadLocalVault() {
     for (const key of [STORE_KEY, LEGACY_KEY, 'orbita.v1']) {
       try {
         const raw = localStorage.getItem(key);
@@ -1390,7 +1788,7 @@ body.drawer-open aside.drawer {
     return null;
   }
 
-  let realBackup = loadRealVault();
+  let realBackup = loadLocalVault();
   let S = realBackup ? realBackup : createDemoState();
   let demoDirtyHintShown = false;
   let pendingRenameCommit = null;
@@ -1403,26 +1801,27 @@ body.drawer-open aside.drawer {
     }
   }
 
-  function save() {
+  function save(changedNode = null, immediateDisk = false) {
     if (S.demo) {
       const dt = document.getElementById('demoText');
       if (dt) dt.textContent = 'Демо · правки не сохраняются';
       if (!demoDirtyHintShown) {
         demoDirtyHintShown = true;
-        showToast('Демо не сохраняется — нажми «Начать своё»');
+        showToast('Демо не сохраняется — нажми «Начать своё» или «Папка .md»');
       }
       return;
     }
     realBackup = S;
+    if (diskVault) {
+      if (changedNode) persistNoteToDisk(changedNode, immediateDisk);
+      return;
+    }
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({
-        nodes: S.nodes,
-        inbox: S.inbox
-      }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ nodes: S.nodes, inbox: S.inbox }));
     } catch {}
   }
 
-  // Obsidian-style automatic [[wikilink]] update across all nodes on rename
+  // Obsidian-style [[wikilink]] propagation across all notes (and disk files!)
   function renameWikilinks(oldName, newName) {
     const trimmedOld = (oldName || '').trim();
     const trimmedNew = (newName || '').trim();
@@ -1442,12 +1841,13 @@ body.drawer-open aside.drawer {
       if (changed) {
         node.notes = nextNotes;
         updatedNodes++;
+        if (diskVault && !S.demo) persistNoteToDisk(node, true);
       }
     }
     return updatedNodes;
   }
 
-  // Tokens & Cached Glow Sprites (declared BEFORE applyPrefs!)
+  // Tokens & Cached Sprites
   let TOK = {};
   let SPR = {};
 
@@ -1470,8 +1870,7 @@ body.drawer-open aside.drawer {
     const dark = PREFS.theme === 'dark';
     const mono = PREFS.accent === 'mono';
     TOK = {
-      dark,
-      mono,
+      dark, mono,
       bg: dark ? '#030304' : '#F3F3F1',
       bgCenter: dark ? '#0E0E12' : '#FFFFFF',
       rgb: dark ? '255,255,255' : '12,12,14',
@@ -1482,7 +1881,6 @@ body.drawer-open aside.drawer {
       doneRgb: mono ? (dark ? '195,195,205' : '70,70,78') : (dark ? '46,196,146' : '14,138,98'),
       pauseRgb: dark ? '138,138,150' : '120,120,132'
     };
-
     document.getElementById('metaTheme').setAttribute('content', TOK.bg);
 
     if (dark) {
@@ -1514,7 +1912,6 @@ body.drawer-open aside.drawer {
   let dirty = true;
   let reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Toast
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -1532,8 +1929,8 @@ body.drawer-open aside.drawer {
   };
   const noteLines = node => (node.notes || '')
     .split('\n')
-    .map(l => l.replace(/^[-*•#]+\s*/, '').trim())
-    .filter(Boolean);
+    .map(l => l.replace(/^\s*(?:[-*•#]+|\d+\.)\s*(?:\[[ xX]\]\s*)?/, '').trim())
+    .filter(l => l && l !== '---' && !l.startsWith('```'));
 
   function rawLinkNames(text) {
     const res = [], seen = new Set();
@@ -1545,53 +1942,123 @@ body.drawer-open aside.drawer {
     return res;
   }
 
-  function resolvedLinks(node) {
-    return rawLinkNames(node.notes).map(byName).filter(t => t && t.id !== node.id);
+  function resolvedLinks(node) { return rawLinkNames(node.notes).map(byName).filter(t => t && t.id !== node.id); }
+  function unresolvedLinkNames(node) { return rawLinkNames(node.notes).filter(name => !byName(name)); }
+  function backlinks(node) { return S.nodes.filter(o => o.id !== node.id && resolvedLinks(o).some(t => t.id === node.id)); }
+
+  // ==================== SAFE MARKDOWN RENDERER (Obsidian Reading View) ====================
+  function renderInlineMd(raw) {
+    let s = esc(raw);
+    // Inline code first (placeholder protected)
+    const codes = [];
+    s = s.replace(/`([^`]+)`/g, (_m, c) => {
+      codes.push(`<code>${c}</code>`);
+      return `\u0000C${codes.length - 1}\u0000`;
+    });
+    // [[Wikilinks]]
+    s = s.replace(/\[\[([^\]]+)\]\]/g, (_m, inner) => {
+      const target = byName(inner);
+      if (target) {
+        return `<button type="button" class="wikilink" data-go="${esc(target.id)}"><span class="dot ${STATUSES[target.status].dot}"></span>${esc(target.name)}</button>`;
+      }
+      return `<button type="button" class="wikilink missing" data-spawn="${esc(inner.trim())}">+ ${esc(inner.trim())}</button>`;
+    });
+    // Markdown links [label](https://...)
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="ext-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    // Bold & Italic
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    // #tags
+    s = s.replace(/(^|\s)#([A-Za-zА-Яа-яЁё0-9_-]{2,28})\b/g, '$1<span class="md-tag">#$2</span>');
+    // Restore inline code
+    s = s.replace(/\u0000C(\d+)\u0000/g, (_m, i) => codes[Number(i)]);
+    return s;
   }
 
-  function unresolvedLinkNames(node) {
-    return rawLinkNames(node.notes).filter(name => !byName(name));
+  function renderMarkdownHtml(text) {
+    const srcLines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+    const out = [];
+    let inCode = false, codeBuf = [];
+    let inList = false;
+
+    const closeList = () => { if (inList) { out.push('</ul>'); inList = false; } };
+
+    for (let i = 0; i < srcLines.length; i++) {
+      const line = srcLines[i];
+      if (line.trim().startsWith('```')) {
+        closeList();
+        if (!inCode) { inCode = true; codeBuf = []; }
+        else { out.push(`<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`); inCode = false; }
+        continue;
+      }
+      if (inCode) { codeBuf.push(line); continue; }
+
+      if (!line.trim()) { closeList(); continue; }
+      if (/^---+$/.test(line.trim())) { closeList(); out.push('<hr>'); continue; }
+
+      const hm = line.match(/^(#{1,3})\s+(.+)$/);
+      if (hm) {
+        closeList();
+        const lvl = hm[1].length;
+        out.push(`<h${lvl}>${renderInlineMd(hm[2])}</h${lvl}>`);
+        continue;
+      }
+
+      const bq = line.match(/^>\s?(.*)$/);
+      if (bq) {
+        closeList();
+        out.push(`<blockquote>${renderInlineMd(bq[1])}</blockquote>`);
+        continue;
+      }
+
+      // Interactive Task Checkbox (- [ ] or - [x])
+      const tm = line.match(/^\s*[-*]\s+\[([ xX])\]\s+(.+)$/);
+      if (tm) {
+        if (!inList) { out.push('<ul>'); inList = true; }
+        const checked = tm[1].toLowerCase() === 'x';
+        out.push(`<li class="task-item ${checked ? 'task-done' : ''}"><input type="checkbox" data-task-line="${i}" ${checked ? 'checked' : ''}><span>${renderInlineMd(tm[2])}</span></li>`);
+        continue;
+      }
+
+      const lm = line.match(/^\s*[-*•]\s+(.+)$/);
+      if (lm) {
+        if (!inList) { out.push('<ul>'); inList = true; }
+        out.push(`<li>${renderInlineMd(lm[1])}</li>`);
+        continue;
+      }
+
+      closeList();
+      out.push(`<p>${renderInlineMd(line)}</p>`);
+    }
+
+    if (inCode) out.push(`<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`);
+    closeList();
+    return out.length ? out.join('') : '<p style="color:var(--ink-3)">Заметка пуста. Нажми ⌘E или «Править», чтобы начать писать.</p>';
   }
 
-  function backlinks(node) {
-    return S.nodes.filter(o => o.id !== node.id && resolvedLinks(o).some(t => t.id === node.id));
-  }
-
-  // Graph Topology Builder (rebuilt only when nodes/notes/inbox change)
+  // ==================== GRAPH ENGINE (3D + 2D) ====================
   let G = { hubs: [], stars: [], comets: [], localEdges: [], linkEdges: [], Rmax: 300 };
 
   function buildGraph() {
     dirty = false;
-    const hubs = [];
-    const stars = [];
-    const localEdges = [];
-    const linkEdges = [];
+    const hubs = [], stars = [], localEdges = [], linkEdges = [];
     const n = S.nodes.length;
 
     S.nodes.forEach((node, i) => {
       const r = rng(node.id);
       const st = STATUSES[node.status] || STATUSES.idea;
-      // Active nodes naturally sit closer to the radiant core; others spread smoothly outward
       const ringBias = node.status === 'work' ? 0.24 + (i % 4) * 0.14 :
                        node.status === 'pause' ? 0.72 + (i % 3) * 0.09 :
                        0.32 + ((i + 0.5) / Math.max(n, 1)) * 0.62;
       const R = 105 + ringBias * 245;
-      // 3D inclined orbital plane matrix (evenly distributed in azimuth via golden angle)
       const tilt = ((i % 2 === 0 ? 1 : -1) * (0.22 + r() * 0.62));
       const M3 = mul3(Ry(i * 2.39996 + r() * 0.35), Rx(tilt));
-      const H = {
-        node,
-        R,
-        M3,
+      hubs.push({
+        node, R, M3,
         ph: typeof node.ph === 'number' ? node.ph : r() * Math.PI * 2,
-        sp: st.spd,
-        br: st.br,
-        w: [0, 0, 0],
-        s: [0, 0, 1],
-        lineCount: 0,
-        linkCount: 0
-      };
-      hubs.push(H);
+        sp: st.spd, br: st.br,
+        w: [0, 0, 0], s: [0, 0, 1], lineCount: 0, linkCount: 0
+      });
     });
 
     const byId = new Map(hubs.map(H => [H.node.id, H]));
@@ -1612,7 +2079,6 @@ body.drawer-open aside.drawer {
       const allLines = noteLines(H.node);
       const ls = allLines.slice(0, 36);
       H.lineCount = allLines.length;
-      // Preserve [[wikilinks]] on lines past the 36-star cap (beam starts from the hub)
       for (const lineText of allLines.slice(36)) {
         for (const targetName of rawLinkNames(lineText)) {
           const t = lookupName(targetName);
@@ -1620,11 +2086,10 @@ body.drawer-open aside.drawer {
           if (th) linkEdges.push({ from: H, fromHub: H, toHub: th });
         }
       }
+
       const r = rng(H.node.id + ':stars');
       const spread = 24 + Math.sqrt(Math.max(ls.length, 2)) * 12;
       const clusterStars = [];
-
-      // Each real note line becomes a 3D satellite star (plus 2 anchor micro-stars if empty)
       const count = Math.max(2, ls.length);
       for (let j = 0; j < count; j++) {
         const lineText = ls[j] || '';
@@ -1633,58 +2098,38 @@ body.drawer-open aside.drawer {
         const q = Math.sqrt(Math.max(0, 1 - u * u));
         const d = spread * (0.42 + 0.58 * Math.cbrt(r()));
         const star = {
-          H,
-          real: j < ls.length,
+          H, real: j < ls.length,
           off3: [q * Math.cos(th) * d, u * d * 0.78, q * Math.sin(th) * d],
           off2: [Math.cos(th) * d, Math.sin(th) * d, 0],
-          w: [0, 0, 0],
-          s: [0, 0, 1]
+          w: [0, 0, 0], s: [0, 0, 1]
         };
         stars.push(star);
         clusterStars.push(star);
-
-        // Connect satellite to its parent hub
         localEdges.push([star, H, 1]);
-        // Connect adjacent stars into crystalline constellation facets
         if (j > 0 && r() < 0.72) localEdges.push([star, clusterStars[j - 1], 0.65]);
         if (j > 2 && r() < 0.35) localEdges.push([star, clusterStars[j - 2], 0.45]);
-
-        // Direct star-line [[wikilink]] beams!
         if (lineText) {
           for (const targetName of rawLinkNames(lineText)) {
-            const targetNode = lookupName(targetName);
-            const targetHub = targetNode && targetNode.id !== H.node.id ? byId.get(targetNode.id) : null;
-            if (targetHub) {
-              linkEdges.push({ from: star, fromHub: H, toHub: targetHub });
-            }
+            const tn = lookupName(targetName);
+            const thub = tn && tn.id !== H.node.id ? byId.get(tn.id) : null;
+            if (thub) linkEdges.push({ from: star, fromHub: H, toHub: thub });
           }
         }
       }
-
-      // Close constellation loop lightly for small clusters
-      if (clusterStars.length >= 3) {
-        localEdges.push([clusterStars[0], clusterStars[clusterStars.length - 1], 0.55]);
-      }
-
-      // Count unique links for label metadata
+      if (clusterStars.length >= 3) localEdges.push([clusterStars[0], clusterStars[clusterStars.length - 1], 0.55]);
       H.linkCount = outIds.get(H.node.id).size + (inCount.get(H.node.id) || 0);
     });
 
     const Rmax = hubs.length ? Math.max(...hubs.map(H => H.R)) + 52 : 310;
-
-    // Outer 3D Inbox Comets
     const comets = S.inbox.slice(0, 14).map((item, idx) => {
       const r = rng(item.id);
       const R = Rmax + 26 + (idx % 3) * 18;
       const M3 = mul3(Ry(r() * Math.PI * 2), Rx((r() - 0.5) * 0.75));
       return {
-        item,
-        R,
-        M3,
+        item, R, M3,
         ph: idx * (Math.PI * 2 / Math.max(S.inbox.length, 4)) + r() * 0.6,
         sp: 0.000075 + (idx % 3) * 0.000018,
-        w: [0, 0, 0],
-        s: [0, 0, 1]
+        w: [0, 0, 0], s: [0, 0, 1]
       };
     });
 
@@ -1692,11 +2137,45 @@ body.drawer-open aside.drawer {
     syncOverlaysAndTelemetry();
   }
 
+  function syncVaultUI() {
+    const dot = document.getElementById('vaultDot');
+    const lbl = document.getElementById('vaultLabel');
+    const expTitle = document.getElementById('expVaultTitle');
+    const reloadPop = document.getElementById('popReloadFolder');
+    const revealPop = document.getElementById('popRevealFolder');
+    const closePop = document.getElementById('popCloseFolder');
+    const expReload = document.getElementById('expReloadBtn');
+
+    dot.className = 'vault-status-dot' + (diskVault ? ' is-disk' : S.demo ? ' is-demo' : '');
+    if (diskVault) {
+      lbl.textContent = diskVault.name;
+      expTitle.textContent = `📁 ${diskVault.name}`;
+      reloadPop.hidden = false;
+      closePop.hidden = false;
+      revealPop.hidden = !(desktop && diskVault.kind === 'electron');
+      expReload.hidden = false;
+    } else if (S.demo) {
+      lbl.textContent = 'mind-os · демо';
+      expTitle.textContent = 'Демо-хранилище';
+      reloadPop.hidden = true;
+      revealPop.hidden = true;
+      closePop.hidden = true;
+      expReload.hidden = true;
+    } else {
+      lbl.textContent = 'mind-os · локально';
+      expTitle.textContent = 'Локальное хранилище';
+      reloadPop.hidden = true;
+      revealPop.hidden = true;
+      closePop.hidden = true;
+      expReload.hidden = true;
+    }
+  }
+
   function syncOverlaysAndTelemetry() {
     const uniquePairs = new Set(G.linkEdges.map(e => [e.fromHub.node.id, e.toHub.node.id].sort().join(':')));
     const totalNotes = G.hubs.reduce((acc, H) => acc + H.lineCount, 0);
     document.getElementById('telemetry').textContent = S.nodes.length
-      ? `${pl(S.nodes.length, ['узел', 'узла', 'узлов'])} · ${pl(totalNotes, ['заметка', 'заметки', 'заметок'])} · ${pl(uniquePairs.size, ['связь', 'связи', 'связей'])} · ${S.inbox.length} вх.`
+      ? `${pl(S.nodes.length, ['заметка', 'заметки', 'заметок'])} · ${pl(totalNotes, ['строка', 'строки', 'строк'])} · ${pl(uniquePairs.size, ['связь', 'связи', 'связей'])} · ${S.inbox.length} вх.`
       : `пусто · ${S.inbox.length} вх.`;
 
     document.getElementById('inboxBadge').textContent = S.inbox.length;
@@ -1714,9 +2193,11 @@ body.drawer-open aside.drawer {
     }
 
     document.getElementById('emptyOverlay').hidden = S.demo || S.nodes.length > 0 || drawerOpen;
+    syncVaultUI();
   }
 
-  // Camera & Rendering
+  // Canvas & Camera
+  const graphPane = document.getElementById('graphPane');
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, DPR = 1, bgStars = [];
@@ -1725,33 +2206,53 @@ body.drawer-open aside.drawer {
   let pan = [0, 0], targetPan = [0, 0];
   let foc = [0, 0, 0];
   let simTime = 0, lastTs = 0, lastInput = -1e9;
-  let pickList = [];
-  let cometPick = [];
+  let pickList = [], cometPick = [];
 
   function resize() {
+    const rect = graphPane.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
+    W = rect.width;
+    H = rect.height;
     cv.width = Math.max(1, Math.round(W * DPR));
     cv.height = Math.max(1, Math.round(H * DPR));
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     const r = rng('ambient-dust');
-    const count = Math.min(200, Math.round((W * H) / 6800));
+    const count = Math.min(180, Math.round((W * H) / 6800));
     bgStars = Array.from({ length: count }, () => [r() * W, r() * H, r() * 0.8 + 0.35, 0.08 + r() * 0.22]);
   }
-  window.addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(graphPane);
 
   function resetCamera(silent = false) {
     Rv = PREFS.dim === '3d' ? V3_DEFAULT() : I3();
     targetZoom = 1;
-    targetPan = [drawerOpen && W > 820 ? -185 : 0, 0];
+    targetPan = [PREFS.mode === 'graph' && drawerOpen && W > 820 ? -185 : 0, 0];
     if (!silent) showToast('Вид сброшен');
   }
 
-  function frameSelected(zoomGoal = 1.65) {
+  function frameSelected(zoomGoal = 1.55) {
     targetZoom = Math.max(targetZoom, zoomGoal);
-    targetPan = [drawerOpen && W > 820 ? -190 : 0, drawerOpen && W <= 720 ? -H * 0.16 : 0];
+    targetPan = [PREFS.mode === 'graph' && drawerOpen && W > 820 ? -190 : 0, PREFS.mode === 'graph' && drawerOpen && W <= 720 ? -H * 0.16 : 0];
+  }
+
+  function setMode(mode) {
+    flushPendingRename();
+    PREFS.mode = mode;
+    document.body.setAttribute('data-mode', mode);
+    document.querySelectorAll('#modeSeg .mode-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.modeVal === mode)
+    );
+    document.getElementById('toggleSidebarBtn').style.display = mode === 'editor' ? 'grid' : 'none';
+    if (mode !== 'graph' && drawerOpen && drawerTab !== 'inbox') {
+      closeDrawer(true);
+    }
+    if ((mode === 'split' || mode === 'editor') && !cur() && S.nodes.length > 0) {
+      S.sel = S.nodes[0].id;
+    }
+    savePrefs();
+    renderAllViews();
+    setTimeout(() => { resize(); resetCamera(true); }, 0);
   }
 
   function applyPrefs() {
@@ -1759,15 +2260,9 @@ body.drawer-open aside.drawer {
     document.documentElement.setAttribute('data-accent', PREFS.accent);
     rebuildTokensAndSprites();
 
-    document.querySelectorAll('#dimSeg .seg-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.dimVal === PREFS.dim)
-    );
-    document.querySelectorAll('#themeSeg .seg-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.themeVal === PREFS.theme)
-    );
-    document.querySelectorAll('#accentSeg .seg-btn').forEach(b =>
-      b.classList.toggle('active', b.dataset.accentVal === PREFS.accent)
-    );
+    document.querySelectorAll('#dimSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.dimVal === PREFS.dim));
+    document.querySelectorAll('#themeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.themeVal === PREFS.theme));
+    document.querySelectorAll('#accentSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.accentVal === PREFS.accent));
     document.getElementById('webSlider').value = PREFS.web;
     document.getElementById('webVal').textContent = `${PREFS.web}%`;
     document.getElementById('glowSlider').value = PREFS.glow;
@@ -1783,12 +2278,11 @@ body.drawer-open aside.drawer {
   }
 
   function draw() {
-    if (!W || !H) return;
+    if (!W || !H || PREFS.mode === 'editor') return;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
 
-    // Smooth camera easing
     zoom += (targetZoom - zoom) * 0.12;
     pan[0] += (targetPan[0] - pan[0]) * 0.12;
     pan[1] += (targetPan[1] - pan[1]) * 0.12;
@@ -1798,47 +2292,31 @@ body.drawer-open aside.drawer {
     const glowScale = PREFS.glow / 100;
     const cx = W / 2 + pan[0];
     const cy = H / 2 + pan[1];
-    const baseScale = (Math.min(W, H) / (2 * G.Rmax)) * 0.86 * zoom;
+    const baseScale = (Math.min(W, H) / (2 * G.Rmax)) * 0.85 * zoom;
     const perspD = G.Rmax * 2.55;
     const zs = Math.sqrt(zoom);
 
-    // 1. Update live orbital world coordinates
     for (const H of G.hubs) {
       const a = H.ph + simTime * H.sp;
-      if (is3D) {
-        H.w = ap3(H.M3, [Math.cos(a) * H.R, 0, Math.sin(a) * H.R]);
-      } else {
-        H.w = [Math.cos(a) * H.R, Math.sin(a) * H.R, 0];
-      }
+      H.w = is3D ? ap3(H.M3, [Math.cos(a) * H.R, 0, Math.sin(a) * H.R]) : [Math.cos(a) * H.R, Math.sin(a) * H.R, 0];
     }
-
     for (const st of G.stars) {
-      const hw = st.H.w;
-      const o = is3D ? st.off3 : st.off2;
+      const hw = st.H.w, o = is3D ? st.off3 : st.off2;
       st.w = [hw[0] + o[0], hw[1] + o[1], hw[2] + o[2]];
     }
-
     for (const C of G.comets) {
       const a = C.ph + simTime * C.sp;
       C.ang = a;
-      if (is3D) {
-        C.w = ap3(C.M3, [Math.cos(a) * C.R, 0, Math.sin(a) * C.R]);
-      } else {
-        C.w = [Math.cos(a) * C.R, Math.sin(a) * C.R, 0];
-      }
+      C.w = is3D ? ap3(C.M3, [Math.cos(a) * C.R, 0, Math.sin(a) * C.R]) : [Math.cos(a) * C.R, Math.sin(a) * C.R, 0];
     }
 
-    // 2. Smooth 3D focus flight toward selected hub (when focused or drawer open)
-    const activeTargetHub = (focusMode || drawerOpen) && S.sel
-      ? G.hubs.find(H => H.node.id === S.sel) || null
-      : null;
+    const activeTargetHub = (focusMode || (PREFS.mode === 'graph' && drawerOpen)) && S.sel
+      ? G.hubs.find(H => H.node.id === S.sel) || null : null;
     const tgt = activeTargetHub ? activeTargetHub.w : [0, 0, 0];
     for (let i = 0; i < 3; i++) foc[i] += (tgt[i] - foc[i]) * 0.085;
 
     const project = w => {
-      const dx = w[0] - foc[0];
-      const dy = w[1] - foc[1];
-      const dz = w[2] - foc[2];
+      const dx = w[0] - foc[0], dy = w[1] - foc[1], dz = w[2] - foc[2];
       if (!is3D) return [cx + dx * baseScale, cy + dy * baseScale, 1];
       const v = ap3(Rv, [dx, dy, dz]);
       const k = perspD / Math.max(perspD * 0.26, perspD + v[2]);
@@ -1846,7 +2324,6 @@ body.drawer-open aside.drawer {
     };
     const depthAlpha = k => is3D ? Math.max(0.24, Math.min(1, 0.34 + (k - 0.72) * 1.15)) : 1;
 
-    // 3. Radial obsidian (or crisp paper) background + ambient dust
     const sunS = project([0, 0, 0]);
     const bgGrad = ctx.createRadialGradient(sunS[0], sunS[1], 0, sunS[0], sunS[1], Math.max(W, H) * 0.72);
     bgGrad.addColorStop(0, TOK.bgCenter);
@@ -1855,13 +2332,9 @@ body.drawer-open aside.drawer {
     ctx.fillRect(0, 0, W, H);
 
     ctx.fillStyle = TOK.ink;
-    for (const s of bgStars) {
-      ctx.globalAlpha = s[3];
-      ctx.fillRect(s[0], s[1], s[2], s[2]);
-    }
+    for (const s of bgStars) { ctx.globalAlpha = s[3]; ctx.fillRect(s[0], s[1], s[2], s[2]); }
     ctx.globalAlpha = 1;
 
-    // Focus/Hover subgraph detection
     const focusId = hoveredId || S.sel;
     const focusHub = focusId ? G.hubs.find(H => H.node.id === focusId) || null : null;
     const focusSet = new Set();
@@ -1872,27 +2345,20 @@ body.drawer-open aside.drawer {
         if (e.toHub === focusHub) focusSet.add(e.fromHub.node.id);
       }
     }
-    const subDim = hubId => {
-      if (!focusHub) return 1;
-      if (focusSet.has(hubId)) return 1;
-      return focusMode ? 0.14 : 0.34;
-    };
+    const subDim = hubId => !focusHub ? 1 : focusSet.has(hubId) ? 1 : (focusMode ? 0.14 : 0.34);
 
-    // Project all points once
     for (const H of G.hubs) H.s = project(H.w);
     for (const st of G.stars) st.s = project(st.w);
     for (const C of G.comets) C.s = project(C.w);
 
-    // 4. Additive Space Pass (rings, constellation filaments, beams, sprites)
     ctx.save();
     if (TOK.dark) ctx.globalCompositeOperation = 'lighter';
 
-    // 4a. Orbital Rings (tilted 3D rings or concentric 2D circles)
+    // Rings
     ctx.lineWidth = 0.85;
     for (const H of G.hubs) {
       const dm = subDim(H.node.id);
-      const isHi = focusHub && H === focusHub;
-      const a = (isHi ? 0.22 : (0.045 + 0.055 * H.br)) * dm;
+      const a = (focusHub && H === focusHub ? 0.22 : (0.045 + 0.055 * H.br)) * dm;
       ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
       ctx.beginPath();
       if (is3D) {
@@ -1907,11 +2373,10 @@ body.drawer-open aside.drawer {
       ctx.stroke();
     }
 
-    // 4b. Core radial spokes (softly tying active hubs to the central singularity)
+    // Core spokes
     ctx.lineWidth = 0.65;
     for (const H of G.hubs) {
-      const dm = subDim(H.node.id);
-      const a = (H.node.status === 'work' ? 0.12 : 0.055) * webAlpha * dm;
+      const a = (H.node.status === 'work' ? 0.12 : 0.055) * webAlpha * subDim(H.node.id);
       ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
       ctx.beginPath();
       ctx.moveTo(sunS[0], sunS[1]);
@@ -1919,13 +2384,11 @@ body.drawer-open aside.drawer {
       ctx.stroke();
     }
 
-    // 4c. Cluster constellation edges (Hub <-> Satellites & crystalline facets)
+    // Local cluster edges
     ctx.lineWidth = 0.6;
     for (const [A, B, weight] of G.localEdges) {
       const hubId = A.H ? A.H.node.id : A.node.id;
-      const dm = subDim(hubId);
-      const depth = depthAlpha((A.s[2] + B.s[2]) * 0.5);
-      const a = 0.14 * weight * webAlpha * dm * depth;
+      const a = 0.14 * weight * webAlpha * subDim(hubId) * depthAlpha((A.s[2] + B.s[2]) * 0.5);
       if (a < 0.01) continue;
       ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
       ctx.beginPath();
@@ -1934,7 +2397,7 @@ body.drawer-open aside.drawer {
       ctx.stroke();
     }
 
-    // 4d. Subtle cross-cluster ambient web filaments (screen-space proximity on stars)
+    // Proximity web
     const proxMax = Math.max(54, Math.min(108, 78 * zs));
     const proxMaxSq = proxMax * proxMax;
     ctx.lineWidth = 0.5;
@@ -1945,14 +2408,10 @@ body.drawer-open aside.drawer {
       for (let j = i + starStep; j < G.stars.length && c < 3; j += starStep) {
         const B = G.stars[j];
         if (A.H === B.H) continue;
-        const dx = A.s[0] - B.s[0];
-        const dy = A.s[1] - B.s[1];
-        const dSq = dx * dx + dy * dy;
+        const dx = A.s[0] - B.s[0], dy = A.s[1] - B.s[1], dSq = dx * dx + dy * dy;
         if (dSq < proxMaxSq) {
           c++;
-          const falloff = 1 - Math.sqrt(dSq) / proxMax;
-          const dm = Math.min(subDim(A.H.node.id), subDim(B.H.node.id));
-          const a = 0.11 * falloff * webAlpha * dm;
+          const a = 0.11 * (1 - Math.sqrt(dSq) / proxMax) * webAlpha * Math.min(subDim(A.H.node.id), subDim(B.H.node.id));
           if (a > 0.01) {
             ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
             ctx.beginPath();
@@ -1964,20 +2423,16 @@ body.drawer-open aside.drawer {
       }
     }
 
-    // 4e. Exact Star-Line [[Wikilink]] Beams
+    // Wikilink beams
     for (const edge of G.linkEdges) {
-      const A = edge.from.s;
-      const B = edge.toHub.s;
+      const A = edge.from.s, B = edge.toHub.s;
       const isDirect = focusHub && (edge.fromHub === focusHub || edge.toHub === focusHub);
       const involvesWork = edge.fromHub.node.status === 'work' || edge.toHub.node.status === 'work';
-
       if (isDirect) {
-        const rgb = (!TOK.mono && involvesWork) ? TOK.workRgb : TOK.rgb;
-        ctx.strokeStyle = `rgba(${rgb},${TOK.dark ? 0.68 : 0.72})`;
+        ctx.strokeStyle = `rgba(${(!TOK.mono && involvesWork) ? TOK.workRgb : TOK.rgb},${TOK.dark ? 0.68 : 0.72})`;
         ctx.lineWidth = 1.1;
       } else {
-        const base = focusHub ? (focusMode ? 0.04 : 0.09) : 0.22 * webAlpha;
-        ctx.strokeStyle = `rgba(${TOK.rgb},${base.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${TOK.rgb},${(focusHub ? (focusMode ? 0.04 : 0.09) : 0.22 * webAlpha).toFixed(3)})`;
         ctx.lineWidth = 0.7;
       }
       ctx.beginPath();
@@ -1986,16 +2441,13 @@ body.drawer-open aside.drawer {
       ctx.stroke();
     }
 
-    // 4f. Outer Sweeping Inbox Comets (with silky tapering orbital light trails)
+    // Comets
     cometPick = [];
     for (const C of G.comets) {
-      const tailLen = 0.48;
-      const segs = 12;
+      const tailLen = 0.48, segs = 12;
       for (let s = 0; s < segs; s++) {
-        const t0 = s / segs;
-        const t1 = (s + 1) / segs;
-        const a0 = C.ang - tailLen * (1 - t0);
-        const a1 = C.ang - tailLen * (1 - t1);
+        const t0 = s / segs, t1 = (s + 1) / segs;
+        const a0 = C.ang - tailLen * (1 - t0), a1 = C.ang - tailLen * (1 - t1);
         const p0 = project(is3D ? ap3(C.M3, [Math.cos(a0) * C.R, 0, Math.sin(a0) * C.R]) : [Math.cos(a0) * C.R, Math.sin(a0) * C.R, 0]);
         const p1 = project(is3D ? ap3(C.M3, [Math.cos(a1) * C.R, 0, Math.sin(a1) * C.R]) : [Math.cos(a1) * C.R, Math.sin(a1) * C.R, 0]);
         ctx.strokeStyle = `rgba(${TOK.rgb},${(t1 * t1 * 0.38 * depthAlpha(p1[2])).toFixed(3)})`;
@@ -2005,14 +2457,13 @@ body.drawer-open aside.drawer {
         ctx.lineTo(p1[0], p1[1]);
         ctx.stroke();
       }
-      const k = C.s[2];
-      const sz = 14 * k * zs * glowScale;
+      const k = C.s[2], sz = 14 * k * zs * glowScale;
       ctx.globalAlpha = depthAlpha(k) * 0.85;
       ctx.drawImage(SPR.star, C.s[0] - sz / 2, C.s[1] - sz / 2, sz, sz);
       cometPick.push({ item: C.item, x: C.s[0], y: C.s[1] });
     }
 
-    // 4g. Central Radiant Singularity (cached sprite!)
+    // Singularity
     const sunSize = Math.min(W, H) * 0.25 * sunS[2] * zs * glowScale;
     ctx.globalAlpha = TOK.dark ? 0.94 : 0.72;
     ctx.drawImage(SPR.sun, sunS[0] - sunSize / 2, sunS[1] - sunSize / 2, sunSize, sunSize);
@@ -2020,37 +2471,29 @@ body.drawer-open aside.drawer {
     ctx.globalAlpha = 1;
     ctx.drawImage(SPR.star, sunS[0] - coreDot / 2, sunS[1] - coreDot / 2, coreDot, coreDot);
 
-    // 4h. Satellite Note Stars (cached sprite!)
+    // Note stars
     for (const st of G.stars) {
-      const k = st.s[2];
-      const dm = subDim(st.H.node.id);
-      const sz = (st.real ? 10 : 7) * k * zs * (0.65 + 0.35 * glowScale);
-      ctx.globalAlpha = depthAlpha(k) * (st.real ? 0.78 : 0.40) * dm;
+      const k = st.s[2], sz = (st.real ? 10 : 7) * k * zs * (0.65 + 0.35 * glowScale);
+      ctx.globalAlpha = depthAlpha(k) * (st.real ? 0.78 : 0.40) * subDim(st.H.node.id);
       ctx.drawImage(SPR.star, st.s[0] - sz / 2, st.s[1] - sz / 2, sz, sz);
     }
 
-    // 4i. Hub Stars (monochrome starlight + surgical semantic status sprite!)
+    // Hub stars
     for (const H of G.hubs) {
-      const k = H.s[2];
-      const dm = subDim(H.node.id);
-      const st = H.node.status;
+      const k = H.s[2], st = H.node.status;
       const spr = st === 'work' ? SPR.work : st === 'done' ? SPR.done : st === 'pause' ? SPR.pause : SPR.star;
-      const baseSz = st === 'work' ? 36 : st === 'done' ? 28 : st === 'idea' ? 25 : 21;
-      const sz = baseSz * k * zs * (0.65 + 0.35 * glowScale);
-      ctx.globalAlpha = depthAlpha(k) * H.br * dm;
+      const sz = (st === 'work' ? 36 : st === 'done' ? 28 : st === 'idea' ? 25 : 21) * k * zs * (0.65 + 0.35 * glowScale);
+      ctx.globalAlpha = depthAlpha(k) * H.br * subDim(H.node.id);
       ctx.drawImage(spr, H.s[0] - sz / 2, H.s[1] - sz / 2, sz, sz);
     }
 
-    ctx.restore(); // end additive pass
+    ctx.restore();
 
-    // 5. Crisp Screen-Space Reticles & Floating Labels (never blurry!)
+    // Screen-space labels with collision avoidance
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
-    // Sort hubs front-to-back for clean screen-space label & sub-caption collision avoidance
     const sortedHubs = [...G.hubs].sort((a, b) => b.s[2] - a.s[2]);
-    // Reserve the glowing central singularity core so labels steer around it
     const placedLabels = [{ x: sunS[0], y: sunS[1], w: 46, h: 44 }];
 
     for (const H of sortedHubs) {
@@ -2060,18 +2503,15 @@ body.drawer-open aside.drawer {
       const dm = subDim(H.node.id);
       const da = depthAlpha(k);
 
-      // Selection / hover reticle
       if (isSel || isHov) {
-        const rr = Math.max(10, 11 * k * zs + 3);
         ctx.globalAlpha = isSel ? 0.9 : 0.5;
         ctx.strokeStyle = TOK.ink;
         ctx.lineWidth = isSel ? 1.2 : 0.85;
         ctx.beginPath();
-        ctx.arc(sx, sy, rr, 0, Math.PI * 2);
+        ctx.arc(sx, sy, Math.max(10, 11 * k * zs + 3), 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Crisp inner pinpoint for light mode & precision feel
       if (!TOK.dark || H.node.status === 'pause') {
         ctx.globalAlpha = da * dm;
         if (H.node.status === 'pause') {
@@ -2082,15 +2522,13 @@ body.drawer-open aside.drawer {
           ctx.stroke();
         } else {
           ctx.fillStyle = H.node.status === 'work' && !TOK.mono ? `rgb(${TOK.workRgb})`
-                        : H.node.status === 'done' && !TOK.mono ? `rgb(${TOK.doneRgb})`
-                        : TOK.ink;
+                        : H.node.status === 'done' && !TOK.mono ? `rgb(${TOK.doneRgb})` : TOK.ink;
           ctx.beginPath();
           ctx.arc(sx, sy, (H.node.status === 'work' ? 3.5 : 2.6) * Math.min(1.4, k), 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Floating Title + Micro-Caption with multi-slot collision avoidance
       const label = H.node.name.length > 22 ? H.node.name.slice(0, 21) + '…' : H.node.name;
       const fontSize = Math.round((isSel || isHov ? 12 : 11) + Math.min(1.5, Math.max(0, (k - 0.9) * 2)));
       ctx.font = `${isSel || isHov ? 600 : 500} ${fontSize}px "Inter", system-ui, sans-serif`;
@@ -2101,13 +2539,9 @@ body.drawer-open aside.drawer {
 
       const fullW = Math.max(tw + 16, wantSub ? 76 : 56);
       const fullH = wantSub ? 32 : 18;
-      const titleH = 18;
-
       const collidesBox = (x, cy, bw, bh) => placedLabels.some(b =>
         Math.abs(x - b.x) < (bw + b.w) * 0.50 && Math.abs(cy - b.y) < (bh + b.h) * 0.50
       );
-
-      // Try clean radial slots around the star: below, above, right, left, lower-below
       const candidates = [
         [clampX(sx), sy + offsetBelow],
         [clampX(sx), sy - offsetBelow - (wantSub ? 12 : 4)],
@@ -2115,48 +2549,27 @@ body.drawer-open aside.drawer {
         [clampX(sx - tw / 2 - 16), sy],
         [clampX(sx), sy + offsetBelow + 24]
       ];
-
-      let lx = candidates[0][0];
-      let ly = candidates[0][1];
-      let showSub = wantSub;
-
+      let lx = candidates[0][0], ly = candidates[0][1], showSub = wantSub;
       if (!isSel && !isHov) {
         const freeFull = candidates.find(([cx, cy]) => !collidesBox(cx, cy + (wantSub ? 6 : 0), fullW, fullH));
-        if (freeFull) {
-          lx = freeFull[0];
-          ly = freeFull[1];
-        } else {
-          // Dense center fallback: drop secondary "N заметок" sub-caption first so nothing overlaps
+        if (freeFull) { lx = freeFull[0]; ly = freeFull[1]; }
+        else {
           showSub = false;
-          const freeTitle = candidates.find(([cx, cy]) => !collidesBox(cx, cy, tw + 12, titleH));
-          if (freeTitle) {
-            lx = freeTitle[0];
-            ly = freeTitle[1];
-          }
+          const freeTitle = candidates.find(([cx, cy]) => !collidesBox(cx, cy, tw + 12, 18));
+          if (freeTitle) { lx = freeTitle[0]; ly = freeTitle[1]; }
         }
       }
-
-      placedLabels.push({
-        x: lx,
-        y: ly + (showSub ? 6 : 0),
-        w: showSub ? fullW : tw + 12,
-        h: showSub ? fullH : titleH
-      });
+      placedLabels.push({ x: lx, y: ly + (showSub ? 6 : 0), w: showSub ? fullW : tw + 12, h: showSub ? fullH : 18 });
 
       const baseAlpha = isSel || isHov ? 1 : Math.min(1, da * (0.52 + 0.48 * H.br)) * dm;
       ctx.globalAlpha = baseAlpha;
-
-      // Subtle background pill for razor-sharp readability over dense webs
       ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.82)' : 'rgba(243,243,241,0.88)';
       ctx.fillRect(lx - tw / 2 - 4, ly - 7, tw + 8, 14);
-
       ctx.fillStyle = isSel || isHov ? TOK.ink : (TOK.dark ? '#EBEBF2' : '#121216');
       ctx.fillText(label, lx, ly);
 
       if (showSub) {
-        const sub = isSel || isHov
-          ? STATUSES[H.node.status].label.toLowerCase()
-          : `${pl(H.lineCount, ['заметка', 'заметки', 'заметок'])}`;
+        const sub = isSel || isHov ? STATUSES[H.node.status].label.toLowerCase() : `${pl(H.lineCount, ['строка', 'строки', 'строк'])}`;
         ctx.globalAlpha = baseAlpha * 0.78;
         ctx.font = '400 9.5px "JetBrains Mono", monospace';
         const stw = ctx.measureText(sub).width;
@@ -2168,7 +2581,6 @@ body.drawer-open aside.drawer {
     }
     ctx.restore();
 
-    // Update click pick table (hubs have priority, plus clickable note stars!)
     pickList = [
       ...G.hubs.map(H => ({ x: H.s[0], y: H.s[1], node: H.node, r: 18 })),
       ...G.stars.map(st => ({ x: st.s[0], y: st.s[1], node: st.H.node, r: 10 }))
@@ -2178,9 +2590,8 @@ body.drawer-open aside.drawer {
   function frame(ts) {
     const dt = Math.min(50, lastTs ? ts - lastTs : 16);
     lastTs = ts;
-    if (!PREFS.paused && !reduceMotion) {
+    if (!PREFS.paused && !reduceMotion && PREFS.mode !== 'editor') {
       simTime += dt;
-      // Gentle autonomous 3D rotation when idle
       if (PREFS.dim === '3d' && !dragInfo && pts.size === 0 && ts - lastInput > 2400) {
         Rv = mul3(Ry(dt * 0.000055), Rv);
       }
@@ -2190,61 +2601,14 @@ body.drawer-open aside.drawer {
     requestAnimationFrame(frame);
   }
 
-  // Multi-Touch + 3D Orbit + Pan + Zoom Interaction
+  // Canvas Pointer & Touch Interactions (coordinates relative to canvas!)
   const pts = new Map();
-  let dragInfo = null;
-  let totalMoved = 0;
+  let dragInfo = null, totalMoved = 0;
 
-  cv.addEventListener('contextmenu', e => e.preventDefault());
-
-  cv.addEventListener('pointerdown', e => {
-    cv.setPointerCapture(e.pointerId);
-    pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 1) {
-      const isPan = PREFS.dim === '2d' || e.button === 2 || e.shiftKey;
-      dragInfo = { panMode: isPan };
-      totalMoved = 0;
-    }
-    cv.classList.add('dragging');
-    lastInput = performance.now();
-  });
-
-  cv.addEventListener('pointermove', e => {
-    if (pts.has(e.pointerId)) {
-      const prev = pts.get(e.pointerId);
-      const dx = e.clientX - prev[0];
-      const dy = e.clientY - prev[1];
-
-      if (pts.size === 2) {
-        // Two-finger pinch-to-zoom + pan!
-        const other = [...pts.entries()].find(([id]) => id !== e.pointerId)[1];
-        const d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
-        const d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
-        if (d0 > 0) targetZoom = Math.min(4.5, Math.max(0.35, targetZoom * (d1 / d0)));
-        targetPan[0] += dx * 0.6;
-        targetPan[1] += dy * 0.6;
-        totalMoved += 99;
-      } else if (dragInfo) {
-        totalMoved += Math.abs(dx) + Math.abs(dy);
-        if (dragInfo.panMode) {
-          targetPan[0] += dx;
-          targetPan[1] += dy;
-        } else {
-          // Smooth 3D trackball orbit rotation
-          Rv = mul3(mul3(Ry(-dx * 0.0055), Rx(dy * 0.0055)), Rv);
-        }
-      }
-      pts.set(e.pointerId, [e.clientX, e.clientY]);
-      lastInput = performance.now();
-      return;
-    }
-
-    // Hover feedback (desktop)
-    const hit = findHit(e.clientX, e.clientY);
-    const comet = !hit ? findCometHit(e.clientX, e.clientY) : null;
-    hoveredId = hit ? hit.id : null;
-    cv.style.cursor = hit || comet ? 'pointer' : 'grab';
-  });
+  function canvasXY(e) {
+    const r = cv.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
 
   function findHit(sx, sy) {
     let best = null, bd = Infinity;
@@ -2259,17 +2623,57 @@ body.drawer-open aside.drawer {
     return cometPick.find(c => Math.hypot(c.x - sx, c.y - sy) < 16) || null;
   }
 
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 1) {
+      dragInfo = { panMode: PREFS.dim === '2d' || e.button === 2 || e.shiftKey };
+      totalMoved = 0;
+    }
+    cv.classList.add('dragging');
+    lastInput = performance.now();
+  });
+
+  cv.addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) {
+      const prev = pts.get(e.pointerId);
+      const dx = e.clientX - prev[0], dy = e.clientY - prev[1];
+      if (pts.size === 2) {
+        const other = [...pts.entries()].find(([id]) => id !== e.pointerId)[1];
+        const d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+        const d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+        if (d0 > 0) targetZoom = Math.min(4.5, Math.max(0.35, targetZoom * (d1 / d0)));
+        targetPan[0] += dx * 0.6;
+        targetPan[1] += dy * 0.6;
+        totalMoved += 99;
+      } else if (dragInfo) {
+        totalMoved += Math.abs(dx) + Math.abs(dy);
+        if (dragInfo.panMode) { targetPan[0] += dx; targetPan[1] += dy; }
+        else Rv = mul3(mul3(Ry(-dx * 0.0055), Rx(dy * 0.0055)), Rv);
+      }
+      pts.set(e.pointerId, [e.clientX, e.clientY]);
+      lastInput = performance.now();
+      return;
+    }
+    const [sx, sy] = canvasXY(e);
+    const hit = findHit(sx, sy);
+    hoveredId = hit ? hit.id : null;
+    cv.style.cursor = hit || findCometHit(sx, sy) ? 'pointer' : 'grab';
+  });
+
   const endPointer = e => {
     pts.delete(e.pointerId);
     if (pts.size > 0) return;
     cv.classList.remove('dragging');
     if (dragInfo && totalMoved < 6) {
-      const hit = findHit(e.clientX, e.clientY);
+      const [sx, sy] = canvasXY(e);
+      const hit = findHit(sx, sy);
       if (hit) {
-        selectNode(hit.id, true);
-      } else if (findCometHit(e.clientX, e.clientY)) {
+        selectNode(hit.id, PREFS.mode === 'graph');
+      } else if (findCometHit(sx, sy)) {
         openDrawer('inbox');
-      } else if (S.sel || drawerOpen) {
+      } else if (PREFS.mode === 'graph' && (S.sel || drawerOpen)) {
         S.sel = null;
         closeDrawer();
         resetCamera(true);
@@ -2277,17 +2681,723 @@ body.drawer-open aside.drawer {
     }
     dragInfo = null;
   };
-
   cv.addEventListener('pointerup', endPointer);
   cv.addEventListener('pointercancel', endPointer);
-
+  cv.addEventListener('dblclick', e => {
+    const [sx, sy] = canvasXY(e);
+    const hit = findHit(sx, sy);
+    if (hit) {
+      S.sel = hit.id;
+      setMode('split');
+    }
+  });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
     targetZoom = Math.min(4.5, Math.max(0.35, targetZoom * Math.exp(-e.deltaY * 0.0011)));
     lastInput = performance.now();
   }, { passive: false });
 
-  // Safe Demo Transitions
+  // ==================== FULL MARKDOWN EDITOR VIEW (Split & Editor Modes) ====================
+  const editorPane = document.getElementById('editorPane');
+
+  function renderEditorPane() {
+    if (PREFS.mode === 'graph') return;
+    const node = cur();
+    if (!node) {
+      editorPane.innerHTML = `
+        <div class="ed-empty-state">
+          <div>
+            <h2 style="margin:0 0 8px;font-size:18px;color:var(--ink);">Нет выбранной заметки</h2>
+            <p style="margin:0 0 16px;font-size:13px;">Выбери заметку в списке или на графе, либо создай новую.</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="edNewBtn">+ Новая заметка</button>
+              <button class="btn" id="edOpenFolderBtn">Открыть папку .md</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('edNewBtn').onclick = addAndEditNode;
+      document.getElementById('edOpenFolderBtn').onclick = openFolderVault;
+      return;
+    }
+
+    const outLinks = resolvedLinks(node);
+    const inLinks = backlinks(node);
+    const missing = unresolvedLinkNames(node);
+    const linkable = S.nodes.filter(n => n.id !== node.id && !outLinks.some(l => l.id === n.id)).slice(0, 6);
+    const fileLabel = node.filePath || `${sanitizeMdFileName(node.name)}.md`;
+
+    editorPane.innerHTML = `
+      <div class="ed-header">
+        <div class="ed-path">
+          <span class="dot ${STATUSES[node.status].dot}"></span>
+          <span>${esc(fileLabel)}</span>
+          ${S.demo ? '<span style="color:var(--c-work);margin-left:6px;">· демо</span>' : ''}
+        </div>
+        <div class="ed-actions">
+          <button class="btn ${PREFS.preview ? 'active' : ''}" id="edPreviewBtn" title="Режим чтения / правки (⌘E)">
+            ${PREFS.preview ? 'Править' : 'Читать'} <span class="mono" style="opacity:.55;font-size:10px;">⌘E</span>
+          </button>
+          ${desktop && diskVault?.kind === 'electron' ? `<button class="btn" id="edRevealBtn" title="Показать файл в Finder / Проводнике">В папке</button>` : ''}
+          <button class="btn" id="edExpMd" title="Сохранить копию .md">.md</button>
+          <button class="btn" id="edDelBtn">Удалить</button>
+        </div>
+      </div>
+
+      <div class="ed-scroll">
+        <div class="ed-inner">
+          <input class="ed-title" id="edTitle" value="${esc(node.name)}" placeholder="Название заметки">
+
+          <div class="props-box">
+            <div class="prop-row">
+              <span class="prop-key">Статус</span>
+              <div class="status-seg" id="edStatusSeg">
+                ${Object.entries(STATUSES).map(([k, v]) => `
+                  <button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}">
+                    <span class="dot ${v.dot}"></span>${v.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="prop-row">
+              <span class="prop-key">След. шаг</span>
+              <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}">
+                <textarea class="next-input" id="edNext" rows="1" placeholder="Одно конкретное действие…">${esc(node.next)}</textarea>
+              </div>
+            </div>
+          </div>
+
+          ${PREFS.preview ? `
+            <div class="md-preview" id="edPreviewBody">${renderMarkdownHtml(node.notes)}</div>
+          ` : `
+            <div class="md-toolbar" id="mdToolbar">
+              <button type="button" class="fmt-btn" data-fmt="h2" title="Заголовок">H2</button>
+              <button type="button" class="fmt-btn" data-fmt="bold" title="Жирный (⌘B)"><b>B</b></button>
+              <button type="button" class="fmt-btn" data-fmt="italic" title="Курсив (⌘I)"><i>I</i></button>
+              <button type="button" class="fmt-btn" data-fmt="task" title="Чеклист">☑ Задача</button>
+              <button type="button" class="fmt-btn" data-fmt="quote" title="Цитата">❝</button>
+              <button type="button" class="fmt-btn" data-fmt="code" title="Код">&lt;/&gt;</button>
+              <button type="button" class="fmt-btn" data-fmt="link" title="Ссылка [[...]]">[[ ]]</button>
+            </div>
+            <textarea class="md-editor" id="edBody" placeholder="Пиши в Markdown…&#10;&#10;## Заголовок&#10;- [ ] Задача&#10;Ссылка на другую заметку: [[Название]]">${esc(node.notes)}</textarea>
+          `}
+
+          <div class="ed-backlinks" id="edLinksWrap">
+            ${renderLinksBlock(outLinks, inLinks, missing, linkable)}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Bind Title with Obsidian auto-rename
+    const titleEl = document.getElementById('edTitle');
+    bindRenameLogic(titleEl, node, () => {
+      renderExplorerList();
+      const wrap = document.getElementById('edLinksWrap');
+      if (wrap) {
+        const out = resolvedLinks(node), inc = backlinks(node), miss = unresolvedLinkNames(node);
+        const lkb = S.nodes.filter(n => n.id !== node.id && !out.some(l => l.id === n.id)).slice(0, 6);
+        wrap.innerHTML = renderLinksBlock(out, inc, miss, lkb);
+      }
+    });
+
+    // Bind Next Step
+    const nextEl = document.getElementById('edNext');
+    const sizeNext = () => { nextEl.style.height = 'auto'; nextEl.style.height = Math.max(30, nextEl.scrollHeight) + 'px'; };
+    sizeNext();
+    nextEl.addEventListener('input', e => {
+      node.next = e.target.value;
+      sizeNext();
+      save(node);
+      renderExplorerList();
+    });
+
+    // Bind Status
+    document.getElementById('edStatusSeg').addEventListener('click', e => {
+      const b = e.target.closest('[data-st]');
+      if (!b) return;
+      node.status = b.dataset.st;
+      dirty = true;
+      save(node, true);
+      renderEditorPane();
+      renderExplorerList();
+    });
+
+    // Preview Toggle
+    document.getElementById('edPreviewBtn').onclick = () => {
+      PREFS.preview = !PREFS.preview;
+      savePrefs();
+      renderEditorPane();
+    };
+
+    if (document.getElementById('edRevealBtn')) {
+      document.getElementById('edRevealBtn').onclick = () => desktop.revealFile(node.filePath);
+    }
+    document.getElementById('edExpMd').onclick = () => exportSingleMd(node);
+
+    let delArmed = false;
+    const delBtn = document.getElementById('edDelBtn');
+    delBtn.onclick = async () => {
+      if (!delArmed) { delArmed = true; delBtn.textContent = 'Точно удалить?'; delBtn.classList.add('btn-danger'); return; }
+      await deleteActiveNode(node);
+    };
+
+    if (PREFS.preview) {
+      // Interactive checkbox toggle inside Reading View!
+      document.getElementById('edPreviewBody').addEventListener('change', e => {
+        const cb = e.target.closest('input[data-task-line]');
+        if (!cb) return;
+        const idx = Number(cb.dataset.taskLine);
+        const lines = String(node.notes || '').replace(/\r\n/g, '\n').split('\n');
+        if (lines[idx] !== undefined) {
+          lines[idx] = cb.checked
+            ? lines[idx].replace(/\[ \]/, '[x]')
+            : lines[idx].replace(/\[[xX]\]/, '[ ]');
+          node.notes = lines.join('\n');
+          dirty = true;
+          save(node, true);
+          renderEditorPane();
+        }
+      });
+    } else {
+      const bodyEl = document.getElementById('edBody');
+      const sizeBody = () => { bodyEl.style.height = 'auto'; bodyEl.style.height = Math.max(320, bodyEl.scrollHeight + 40) + 'px'; };
+      sizeBody();
+
+      bodyEl.addEventListener('input', e => {
+        node.notes = e.target.value;
+        sizeBody();
+        dirty = true;
+        save(node);
+        const wrap = document.getElementById('edLinksWrap');
+        if (wrap) {
+          const out = resolvedLinks(node), inc = backlinks(node), miss = unresolvedLinkNames(node);
+          const lkb = S.nodes.filter(n => n.id !== node.id && !out.some(l => l.id === n.id)).slice(0, 6);
+          wrap.innerHTML = renderLinksBlock(out, inc, miss, lkb);
+        }
+      });
+
+      // Editor keyboard ergonomics (Tab indent, ⌘B bold, ⌘I italic)
+      bodyEl.addEventListener('keydown', e => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          insertAtCursor(bodyEl, '  ', '');
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          wrapSelection(bodyEl, '**', '**', 'жирный');
+        } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') {
+          e.preventDefault();
+          wrapSelection(bodyEl, '*', '*', 'курсив');
+        }
+      });
+
+      // Formatting Toolbar
+      document.getElementById('mdToolbar').addEventListener('click', e => {
+        const b = e.target.closest('[data-fmt]');
+        if (!b) return;
+        const fmt = b.dataset.fmt;
+        if (fmt === 'h2') insertLinePrefix(bodyEl, '## ');
+        else if (fmt === 'bold') wrapSelection(bodyEl, '**', '**', 'текст');
+        else if (fmt === 'italic') wrapSelection(bodyEl, '*', '*', 'текст');
+        else if (fmt === 'task') insertLinePrefix(bodyEl, '- [ ] ');
+        else if (fmt === 'quote') insertLinePrefix(bodyEl, '> ');
+        else if (fmt === 'code') wrapSelection(bodyEl, '`', '`', 'код');
+        else if (fmt === 'link') wrapSelection(bodyEl, '[[', ']]', 'Название');
+      });
+    }
+  }
+
+  function insertAtCursor(ta, before, after) {
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const val = ta.value;
+    ta.value = val.slice(0, start) + before + val.slice(start, end) + after + val.slice(end);
+    ta.focus();
+    ta.setSelectionRange(start + before.length, end + before.length);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function wrapSelection(ta, before, after, placeholder) {
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const sel = ta.value.slice(start, end) || placeholder;
+    ta.value = ta.value.slice(0, start) + before + sel + after + ta.value.slice(end);
+    ta.focus();
+    ta.setSelectionRange(start + before.length, start + before.length + sel.length);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function insertLinePrefix(ta, prefix) {
+    const start = ta.selectionStart;
+    const lineStart = ta.value.lastIndexOf('\n', start - 1) + 1;
+    ta.value = ta.value.slice(0, lineStart) + prefix + ta.value.slice(lineStart);
+    ta.focus();
+    ta.setSelectionRange(start + prefix.length, start + prefix.length);
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function renderLinksBlock(outLinks, inLinks, missing, linkable = []) {
+    let html = '';
+    if (outLinks.length) {
+      html += `<div><div class="field-label" style="margin-top:0;"><span>Ссылается на (${outLinks.length})</span></div><div class="chip-row">${
+        outLinks.map(q => `<button type="button" class="chip" data-go="${esc(q.id)}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')
+      }</div></div>`;
+    }
+    if (inLinks.length) {
+      html += `<div><div class="field-label" style="margin-top:0;"><span>Упоминается в (${inLinks.length})</span></div><div class="chip-row">${
+        inLinks.map(q => `<button type="button" class="chip" data-go="${esc(q.id)}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')
+      }</div></div>`;
+    }
+    if (missing.length) {
+      html += `<div><div class="field-label" style="margin-top:0;"><span>Создать из ссылки</span></div><div class="chip-row">${
+        missing.map(name => `<button type="button" class="chip chip-ghost" data-spawn="${esc(name)}">+ [[${esc(name)}]]</button>`).join('')
+      }</div></div>`;
+    }
+    if (linkable.length) {
+      html += `<div><div class="field-label" style="margin-top:0;"><span>Связать с заметкой</span></div><div class="chip-row">${
+        linkable.map(o => `<button type="button" class="chip chip-ghost" data-insert="${esc(o.name)}">+ ${esc(o.name)}</button>`).join('')
+      }</div></div>`;
+    }
+    return html;
+  }
+
+  // Delegated clicks inside Editor Pane (wikilinks, spawn, quick-link insert)
+  editorPane.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go) { selectNode(go.dataset.go, false); return; }
+    const sp = e.target.closest('[data-spawn]');
+    if (sp) {
+      const created = createNode(sp.dataset.spawn, 'idea');
+      dirty = true;
+      save(created, true);
+      selectNode(created.id, false);
+      showToast(`Создана заметка «${created.name}»`);
+      return;
+    }
+    const ins = e.target.closest('[data-insert]');
+    if (ins && cur()) {
+      const node = cur();
+      const sep = node.notes && !node.notes.endsWith('\n') ? '\n' : '';
+      node.notes = (node.notes || '') + `${sep}- Связано с [[${ins.dataset.insert}]]`;
+      dirty = true;
+      save(node, true);
+      renderEditorPane();
+    }
+  });
+
+  // Shared Obsidian-style rename commitment logic (works in both Editor and Drawer!)
+  function bindRenameLogic(inputEl, node, onUpdated) {
+    let committedName = node.name.trim();
+    const commitRename = async () => {
+      const fresh = node.name.trim();
+      if (!fresh) {
+        node.name = committedName || 'Без названия';
+        if (document.body.contains(inputEl)) inputEl.value = node.name;
+        dirty = true;
+        return;
+      }
+      if (committedName && fresh !== committedName) {
+        const old = committedName;
+        committedName = fresh;
+        const updated = renameWikilinks(old, fresh);
+        await renameNoteOnDisk(node, fresh);
+        dirty = true;
+        save(node, true);
+        if (onUpdated) onUpdated();
+        if (updated > 0) showToast(`Обновлены ссылки в ${pl(updated, ['заметке', 'заметках', 'заметках'])}`);
+      } else {
+        committedName = fresh;
+      }
+    };
+    pendingRenameCommit = commitRename;
+    inputEl.addEventListener('input', e => {
+      node.name = e.target.value;
+      dirty = true;
+      save();
+      renderExplorerList();
+    });
+    inputEl.addEventListener('change', commitRename);
+    inputEl.addEventListener('blur', commitRename);
+  }
+
+  // ==================== LEFT FILE EXPLORER (Editor Mode) ====================
+  function renderExplorerFilters() {
+    const el = document.getElementById('expFilters');
+    el.innerHTML = `
+      <button class="btn" data-ef="all" style="height:22px;padding:0 7px;font-size:11px;${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
+      ${Object.entries(STATUSES).map(([k, v]) => `
+        <button class="btn" data-ef="${k}" title="${v.label}" style="height:22px;padding:0 7px;font-size:11px;${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
+          <span class="dot ${v.dot}"></span>
+        </button>
+      `).join('')}
+    `;
+  }
+
+  function renderExplorerList() {
+    const wrap = document.getElementById('expListWrap');
+    if (!wrap) return;
+    const q = listQuery.trim().toLowerCase();
+    const items = S.nodes.filter(n => {
+      if (listFilter !== 'all' && n.status !== listFilter) return false;
+      if (!q) return true;
+      return n.name.toLowerCase().includes(q) || (n.next || '').toLowerCase().includes(q) || (n.notes || '').toLowerCase().includes(q);
+    });
+    const ord = { work: 0, idea: 1, pause: 2, done: 3 };
+    items.sort((a, b) => ord[a.status] - ord[b.status]);
+
+    wrap.innerHTML = items.length ? `<ul class="node-list">${items.map(n => `
+      <li class="node-row ${n.id === S.sel ? 'active' : ''}" data-exp-go="${esc(n.id)}">
+        <span class="dot ${STATUSES[n.status].dot}"></span>
+        <div class="node-row-main">
+          <div class="node-row-name">${esc(n.name)}</div>
+          ${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}
+        </div>
+      </li>
+    `).join('')}</ul>` : '<p class="empty-note" style="padding:8px;">Заметок нет.</p>';
+  }
+
+  function renderExplorerInbox() {
+    const wrap = document.getElementById('expInboxWrap');
+    if (!wrap) return;
+    wrap.innerHTML = `
+      <div class="field-label" style="margin:0 0 6px;"><span>Входящие</span><span>${S.inbox.length}</span></div>
+      <form class="inbox-form" id="expInboxForm">
+        <input class="inbox-input" id="expInboxIn" placeholder="Быстрая мысль…" autocomplete="off">
+        <button class="btn" type="submit" style="height:32px;padding:0 9px;">+</button>
+      </form>
+      <ul class="inbox-list">
+        ${S.inbox.slice(0, 8).map(item => `
+          <li class="inbox-item">
+            <span class="inbox-text">${esc(item.t)}</span>
+            <button class="icon-btn" data-promote="${esc(item.id)}" title="В заметку" style="width:22px;height:22px;">↗</button>
+            <button class="icon-btn" data-rm="${esc(item.id)}" title="Удалить" style="width:22px;height:22px;">×</button>
+          </li>
+        `).join('') || '<li class="empty-note">Пусто</li>'}
+      </ul>
+    `;
+    document.getElementById('expInboxForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('expInboxIn');
+      const v = inp.value.trim();
+      if (!v) return;
+      addInboxItem(v);
+      document.getElementById('expInboxIn')?.focus();
+    });
+  }
+
+  document.getElementById('expSearch').addEventListener('input', e => { listQuery = e.target.value; renderExplorerList(); });
+  document.getElementById('expFilters').addEventListener('click', e => {
+    const b = e.target.closest('[data-ef]');
+    if (!b) return;
+    listFilter = b.dataset.ef;
+    renderExplorerFilters();
+    renderExplorerList();
+  });
+  document.getElementById('expListWrap').addEventListener('click', e => {
+    const r = e.target.closest('[data-exp-go]');
+    if (r) selectNode(r.dataset.expGo, false);
+  });
+  document.getElementById('expInboxWrap').addEventListener('click', e => handleInboxActionClick(e));
+  document.getElementById('expOpenFolderBtn').onclick = openFolderVault;
+  document.getElementById('expReloadBtn').onclick = reloadFolderVault;
+
+  // ==================== GRAPH MODE QUICK DRAWER ====================
+  const drawerBody = document.getElementById('drawerBody');
+
+  function openDrawer(tab) {
+    flushPendingRename();
+    drawerOpen = true;
+    if (tab) drawerTab = tab;
+    document.body.classList.add('drawer-open');
+    document.getElementById('emptyOverlay').hidden = true;
+    syncDrawerTabs();
+    renderDrawer();
+    if (PREFS.mode === 'graph' && W > 820) targetPan[0] = -185;
+  }
+
+  function closeDrawer(silent = false) {
+    flushPendingRename();
+    drawerOpen = false;
+    document.body.classList.remove('drawer-open');
+    if (focusMode && !silent) {
+      focusMode = false;
+      document.body.classList.remove('focus-mode');
+      document.getElementById('focusBtn').classList.remove('active');
+    }
+    syncOverlaysAndTelemetry();
+  }
+
+  function syncDrawerTabs() {
+    document.querySelectorAll('.drawer-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === drawerTab));
+  }
+
+  function renderDrawer() {
+    if (!drawerOpen) return;
+    if (drawerTab === 'inbox') renderDrawerInbox();
+    else if (drawerTab === 'list' || !cur()) {
+      if (drawerTab === 'node' && !cur()) { drawerTab = 'list'; syncDrawerTabs(); }
+      renderDrawerList();
+    } else renderDrawerNode(cur());
+  }
+
+  function renderDrawerList() {
+    drawerBody.innerHTML = `
+      <input class="search-input" id="listSearch" placeholder="Поиск заметок…" value="${esc(listQuery)}" style="margin-bottom:10px;">
+      <div class="filter-strip" id="listFilters" style="margin-bottom:10px;">
+        <button class="btn" data-lf="all" style="height:24px;padding:0 8px;font-size:11px;${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
+        ${Object.entries(STATUSES).map(([k, v]) => `
+          <button class="btn" data-lf="${k}" style="height:24px;padding:0 8px;font-size:11px;${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
+            <span class="dot ${v.dot}"></span>${v.label}
+          </button>
+        `).join('')}
+      </div>
+      <div id="listWrap"></div>
+    `;
+    const drawList = () => {
+      const q = listQuery.trim().toLowerCase();
+      const items = S.nodes.filter(n => (listFilter === 'all' || n.status === listFilter) && (!q || n.name.toLowerCase().includes(q) || (n.next || '').toLowerCase().includes(q) || (n.notes || '').toLowerCase().includes(q)));
+      const ord = { work: 0, idea: 1, pause: 2, done: 3 };
+      items.sort((a, b) => ord[a.status] - ord[b.status]);
+      const wrap = document.getElementById('listWrap');
+      wrap.innerHTML = items.length ? `<ul class="node-list">${items.map(n => {
+        const lc = resolvedLinks(n).length + backlinks(n).length;
+        return `<li class="node-row ${n.id === S.sel ? 'active' : ''}" data-go="${esc(n.id)}"><span class="dot ${STATUSES[n.status].dot}"></span><div class="node-row-main"><div class="node-row-name">${esc(n.name)}</div>${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}</div><span class="node-row-meta">${lc ? '↔' + lc : ''}</span></li>`;
+      }).join('')}</ul>` : '<p class="empty-note">Заметок не найдено.</p>';
+      wrap.querySelectorAll('.node-row').forEach(row => {
+        const id = row.dataset.go;
+        row.addEventListener('mouseenter', () => { hoveredId = id; });
+        row.addEventListener('mouseleave', () => { if (hoveredId === id) hoveredId = null; });
+        row.addEventListener('click', () => { hoveredId = null; selectNode(id, PREFS.mode === 'graph'); });
+      });
+    };
+    drawList();
+    document.getElementById('listSearch').addEventListener('input', e => { listQuery = e.target.value; drawList(); });
+    document.getElementById('listFilters').addEventListener('click', e => {
+      const b = e.target.closest('[data-lf]');
+      if (!b) return;
+      listFilter = b.dataset.lf;
+      renderDrawerList();
+    });
+  }
+
+  function renderDrawerNode(node) {
+    const outLinks = resolvedLinks(node), inLinks = backlinks(node), missing = unresolvedLinkNames(node);
+    const linkable = S.nodes.filter(n => n.id !== node.id && !outLinks.some(l => l.id === n.id)).slice(0, 5);
+
+    drawerBody.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px;">
+        <button class="btn" id="openInEditorBtn" style="height:26px;font-size:11.5px;">Открыть в редакторе ↗</button>
+        <div style="display:flex;gap:5px;">
+          <button class="btn" id="drFocusBtn" style="height:26px;padding:0 8px;font-size:11.5px;" title="Приблизить">⊕</button>
+          <button class="btn" id="drExpMd" style="height:26px;padding:0 8px;font-size:11.5px;">.md</button>
+          <button class="btn" id="drDelBtn" style="height:26px;padding:0 8px;font-size:11.5px;">Удалить</button>
+        </div>
+      </div>
+
+      <input class="ed-title" id="fName" value="${esc(node.name)}" placeholder="Название заметки" style="font-size:20px;padding-bottom:6px;margin-bottom:10px;border-bottom:1px solid var(--border);">
+
+      <div class="field-label" style="margin-top:4px;"><span>Статус</span></div>
+      <div class="status-seg" id="statusSeg">
+        ${Object.entries(STATUSES).map(([k, v]) => `<button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}"><span class="dot ${v.dot}"></span>${v.label}</button>`).join('')}
+      </div>
+
+      <label class="field-label" for="fNext"><span>Следующий шаг</span></label>
+      <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}">
+        <textarea class="next-input" id="fNext" rows="1" placeholder="Одно конкретное действие…">${esc(node.next)}</textarea>
+      </div>
+
+      <label class="field-label" for="fNotes"><span>Заметки (Markdown)</span><span style="opacity:.7">[[связь]]</span></label>
+      <textarea class="notes-area" id="fNotes" placeholder="Строки заметки становятся звёздами, [[Название]] — связями…">${esc(node.notes)}</textarea>
+
+      <div class="ed-backlinks" id="linksSection" style="margin-top:14px;padding-top:12px;">
+        ${renderLinksBlock(outLinks, inLinks, missing, linkable)}
+      </div>
+    `;
+
+    const fName = document.getElementById('fName');
+    const fNext = document.getElementById('fNext');
+    const fNotes = document.getElementById('fNotes');
+    const autoSize = () => { fNext.style.height = 'auto'; fNext.style.height = Math.max(30, fNext.scrollHeight) + 'px'; };
+    autoSize();
+
+    bindRenameLogic(fName, node, () => {
+      const el = document.getElementById('linksSection');
+      if (el) {
+        const out = resolvedLinks(node), inc = backlinks(node), miss = unresolvedLinkNames(node);
+        const lkb = S.nodes.filter(n => n.id !== node.id && !out.some(l => l.id === n.id)).slice(0, 5);
+        el.innerHTML = renderLinksBlock(out, inc, miss, lkb);
+      }
+    });
+    fNext.addEventListener('input', e => { node.next = e.target.value; autoSize(); save(node); });
+    fNotes.addEventListener('input', e => {
+      node.notes = e.target.value;
+      dirty = true;
+      save(node);
+      const out = resolvedLinks(node), inc = backlinks(node), miss = unresolvedLinkNames(node);
+      const lkb = S.nodes.filter(n => n.id !== node.id && !out.some(l => l.id === n.id)).slice(0, 5);
+      document.getElementById('linksSection').innerHTML = renderLinksBlock(out, inc, miss, lkb);
+    });
+
+    document.getElementById('statusSeg').addEventListener('click', e => {
+      const b = e.target.closest('[data-st]');
+      if (!b) return;
+      node.status = b.dataset.st;
+      dirty = true;
+      save(node, true);
+      renderDrawerNode(node);
+    });
+    document.getElementById('openInEditorBtn').onclick = () => setMode('split');
+    document.getElementById('drFocusBtn').onclick = () => {
+      focusMode = true;
+      document.getElementById('focusBtn').classList.add('active');
+      frameSelected(1.9);
+    };
+    document.getElementById('drExpMd').onclick = () => exportSingleMd(node);
+
+    let armed = false;
+    const delBtn = document.getElementById('drDelBtn');
+    delBtn.onclick = async () => {
+      if (!armed) { armed = true; delBtn.textContent = 'Точно?'; delBtn.classList.add('btn-danger'); return; }
+      await deleteActiveNode(node);
+    };
+  }
+
+  function renderDrawerInbox() {
+    drawerBody.innerHTML = `
+      <form class="inbox-form" id="inboxForm">
+        <input class="inbox-input" id="inboxInput" placeholder="Мысль, идея, задача — Enter" autocomplete="off">
+        <button class="btn" type="submit" style="height:32px;padding:0 11px;">+</button>
+      </form>
+      <div class="field-label" style="margin-top:0;"><span>На внешней орбите</span><span>${S.inbox.length}</span></div>
+      ${S.inbox.length ? `<ul class="inbox-list" id="inboxList">${S.inbox.map(item => `
+        <li class="inbox-item">
+          <span class="inbox-text">${esc(item.t)}</span>
+          <button class="icon-btn" data-promote="${esc(item.id)}" title="Сделать заметкой">↗</button>
+          <button class="icon-btn" data-rm="${esc(item.id)}" title="Удалить">×</button>
+        </li>`).join('')}</ul>` : '<p class="empty-note">Пусто. Голова чистая.</p>'}
+    `;
+    document.getElementById('inboxForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('inboxInput');
+      const v = inp.value.trim();
+      if (!v) return;
+      addInboxItem(v);
+      document.getElementById('inboxInput')?.focus();
+    });
+  }
+
+  drawerBody.addEventListener('click', e => {
+    if (handleInboxActionClick(e)) return;
+    const go = e.target.closest('[data-go]');
+    if (go && drawerTab === 'node') { selectNode(go.dataset.go, true); return; }
+    const sp = e.target.closest('[data-spawn]');
+    if (sp) {
+      const created = createNode(sp.dataset.spawn, 'idea');
+      dirty = true;
+      save(created, true);
+      selectNode(created.id, true);
+      showToast(`Создана заметка «${created.name}»`);
+      return;
+    }
+    const ins = e.target.closest('[data-insert]');
+    if (ins && cur()) {
+      const node = cur();
+      const sep = node.notes && !node.notes.endsWith('\n') ? '\n' : '';
+      node.notes = (node.notes || '') + `${sep}- Связано с [[${ins.dataset.insert}]]`;
+      dirty = true;
+      save(node, true);
+      renderDrawerNode(node);
+    }
+  });
+
+  function addInboxItem(text) {
+    if (S.demo) exitDemo(true);
+    S.inbox.unshift({ id: uid(), t: text });
+    dirty = true;
+    save();
+    persistInboxToDisk();
+    renderAllViews();
+  }
+
+  function handleInboxActionClick(e) {
+    const b = e.target.closest('button[data-rm], button[data-promote]');
+    if (!b) return false;
+    if (b.dataset.rm) {
+      S.inbox = S.inbox.filter(i => i.id !== b.dataset.rm);
+      dirty = true;
+      save();
+      persistInboxToDisk();
+      renderAllViews();
+      return true;
+    }
+    if (b.dataset.promote) {
+      const item = S.inbox.find(i => i.id === b.dataset.promote);
+      if (!item) return true;
+      const text = item.t;
+      if (S.demo) exitDemo(true);
+      else S.inbox = S.inbox.filter(i => i.id !== item.id);
+      const created = createNode(text, 'idea');
+      dirty = true;
+      save(created, true);
+      persistInboxToDisk();
+      selectNode(created.id, PREFS.mode === 'graph');
+      showToast(`«${created.name}» переведена в заметку`);
+      return true;
+    }
+    return false;
+  }
+
+  // ==================== CORE NODE & DEMO ACTIONS ====================
+  function createNode(name, status = 'idea') {
+    const node = {
+      id: uid(),
+      filePath: null,
+      extraFrontmatter: '',
+      name: (name || 'Новая заметка').trim(),
+      status,
+      ph: Math.random() * Math.PI * 2,
+      next: '',
+      notes: ''
+    };
+    S.nodes.push(node);
+    return node;
+  }
+
+  async function deleteActiveNode(node) {
+    pendingRenameCommit = null;
+    await deleteNoteOnDisk(node);
+    S.nodes = S.nodes.filter(n => n.id !== node.id);
+    S.sel = S.nodes[0]?.id || null;
+    dirty = true;
+    save();
+    if (drawerOpen && drawerTab === 'node') drawerTab = 'list';
+    renderAllViews();
+    showToast(diskVault ? 'Файл перемещён в Корзину' : 'Заметка удалена');
+  }
+
+  function selectNode(id, openGraphDrawer = true) {
+    flushPendingRename();
+    S.sel = id;
+    if (PREFS.mode === 'graph' && openGraphDrawer) {
+      openDrawer('node');
+      frameSelected(focusMode ? 1.85 : Math.max(targetZoom, 1.22));
+    } else {
+      renderEditorPane();
+      renderExplorerList();
+      if (drawerOpen) renderDrawer();
+    }
+    syncOverlaysAndTelemetry();
+  }
+
+  function addAndEditNode() {
+    if (S.demo) exitDemo(true);
+    const node = createNode('Новая заметка', 'idea');
+    dirty = true;
+    save(node, true);
+    PREFS.preview = false;
+    selectNode(node.id, PREFS.mode === 'graph');
+    const inp = document.getElementById(PREFS.mode === 'graph' ? 'fName' : 'edTitle');
+    if (inp) { inp.focus(); inp.select(); }
+  }
+
   function enterDemo() {
     if (S.demo) return;
     flushPendingRename();
@@ -2295,11 +3405,9 @@ body.drawer-open aside.drawer {
     S = createDemoState();
     demoDirtyHintShown = false;
     document.getElementById('demoText').textContent = 'Демо-пространство';
-    closeDrawer();
-    focusMode = false;
-    document.body.classList.remove('focus-mode');
-    document.getElementById('focusBtn').classList.remove('active');
+    closeDrawer(true);
     dirty = true;
+    renderAllViews();
     resetCamera(true);
     showToast('Демо-пространство (твои заметки сохранены)');
   }
@@ -2310,458 +3418,54 @@ body.drawer-open aside.drawer {
     S = realBackup ? realBackup : { demo: false, sel: null, nodes: [], inbox: [] };
     demoDirtyHintShown = false;
     document.getElementById('demoText').textContent = 'Демо-пространство';
-    save();
-    closeDrawer();
-    focusMode = false;
-    document.body.classList.remove('focus-mode');
-    document.getElementById('focusBtn').classList.remove('active');
+    if (!diskVault) save();
+    closeDrawer(true);
     dirty = true;
+    renderAllViews();
     resetCamera(true);
-    if (!silent) {
-      showToast(S.nodes.length ? 'Возврат к твоему хранилищу' : 'Твоё чистое пространство готово');
-    }
+    if (!silent) showToast(S.nodes.length ? 'Возврат к твоему хранилищу' : 'Чистое пространство готово');
   }
 
-  // Drawer Management
-  function openDrawer(tab) {
-    flushPendingRename();
-    drawerOpen = true;
-    if (tab) drawerTab = tab;
-    document.body.classList.add('drawer-open');
-    document.getElementById('emptyOverlay').hidden = true;
-    syncDrawerTabs();
-    renderDrawer();
-    if (W > 820) targetPan[0] = -185;
+  function renderAllViews() {
+    buildGraph();
+    renderExplorerFilters();
+    renderExplorerList();
+    renderExplorerInbox();
+    renderEditorPane();
+    if (drawerOpen) renderDrawer();
   }
 
-  function closeDrawer() {
-    flushPendingRename();
-    drawerOpen = false;
-    document.body.classList.remove('drawer-open');
-    if (focusMode) {
-      focusMode = false;
-      document.body.classList.remove('focus-mode');
-      document.getElementById('focusBtn').classList.remove('active');
-    }
-    syncOverlaysAndTelemetry();
-  }
-
-  function syncDrawerTabs() {
-    document.querySelectorAll('.drawer-tab').forEach(b =>
-      b.classList.toggle('active', b.dataset.tab === drawerTab)
-    );
-  }
-
-  function selectNode(id, openPanel = true) {
-    flushPendingRename();
-    S.sel = id;
-    if (openPanel) {
-      openDrawer('node');
-      frameSelected(focusMode ? 1.85 : Math.max(targetZoom, 1.25));
-    }
-    syncOverlaysAndTelemetry();
-  }
-
-  // Drawer Rendering
-  const drawerBody = document.getElementById('drawerBody');
-
-  function renderDrawer() {
-    if (drawerTab === 'inbox') {
-      renderInboxTab();
-    } else if (drawerTab === 'list' || !cur()) {
-      if (drawerTab === 'node' && !cur()) {
-        drawerTab = 'list';
-        syncDrawerTabs();
-      }
-      renderListTab();
-    } else {
-      renderNodeTab(cur());
-    }
-  }
-
-  function renderListTab() {
-    drawerBody.innerHTML = `
-      <input class="search-input" id="listSearch" placeholder="Поиск узлов и заметок…" value="${esc(listQuery)}">
-      <div class="filter-strip" id="listFilters">
-        <button class="mini-pill" data-lf="all" style="${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
-        ${Object.entries(STATUSES).map(([k, v]) => `
-          <button class="mini-pill" data-lf="${k}" style="${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
-            <span class="dot ${v.dot}"></span>${v.label}
-          </button>
-        `).join('')}
-      </div>
-      <div id="listWrap"></div>
-    `;
-
-    const drawList = () => {
-      const q = listQuery.trim().toLowerCase();
-      const items = S.nodes.filter(n => {
-        if (listFilter !== 'all' && n.status !== listFilter) return false;
-        if (!q) return true;
-        return n.name.toLowerCase().includes(q) ||
-               (n.next || '').toLowerCase().includes(q) ||
-               (n.notes || '').toLowerCase().includes(q);
-      });
-      const ord = { work: 0, idea: 1, pause: 2, done: 3 };
-      items.sort((a, b) => ord[a.status] - ord[b.status]);
-
-      const wrap = document.getElementById('listWrap');
-      if (!items.length) {
-        wrap.innerHTML = `<p class="empty-note">Узлов не найдено.</p>`;
-        return;
-      }
-      wrap.innerHTML = `<ul class="node-list">${items.map(n => {
-        const lc = resolvedLinks(n).length + backlinks(n).length;
-        return `
-          <li class="node-row" data-go="${esc(n.id)}">
-            <span class="dot ${STATUSES[n.status].dot}"></span>
-            <div class="node-row-main">
-              <div class="node-row-name">${esc(n.name)}</div>
-              ${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}
-            </div>
-            <span class="node-row-meta">${lc ? '↔' + lc : ''}</span>
-          </li>`;
-      }).join('')}</ul>`;
-
-      wrap.querySelectorAll('.node-row').forEach(row => {
-        const id = row.dataset.go;
-        row.addEventListener('mouseenter', () => { hoveredId = id; });
-        row.addEventListener('mouseleave', () => { if (hoveredId === id) hoveredId = null; });
-        row.addEventListener('click', () => { hoveredId = null; selectNode(id, true); });
-      });
-    };
-
-    drawList();
-    document.getElementById('listSearch').addEventListener('input', e => {
-      listQuery = e.target.value;
-      drawList();
-    });
-    document.getElementById('listFilters').addEventListener('click', e => {
-      const b = e.target.closest('[data-lf]');
-      if (!b) return;
-      listFilter = b.dataset.lf;
-      renderListTab();
-    });
-  }
-
-  function renderNodeTab(node) {
-    const outLinks = resolvedLinks(node);
-    const inLinks = backlinks(node);
-    const missing = unresolvedLinkNames(node);
-    const linkable = S.nodes.filter(n => n.id !== node.id && !outLinks.some(l => l.id === n.id)).slice(0, 5);
-
-    drawerBody.innerHTML = `
-      <div class="detail-actions">
-        <button class="mini-pill" id="focusThisBtn">⊕ Приблизить</button>
-        <div style="display:flex;gap:6px;">
-          <button class="mini-pill" id="expOneMd" title="Скачать заметку Obsidian (.md)">.md</button>
-          <button class="mini-pill" id="delNodeBtn">Удалить</button>
-        </div>
-      </div>
-
-      <input class="title-input" id="fName" value="${esc(node.name)}" placeholder="Название узла">
-
-      <div class="field-label" style="margin-top:2px;"><span>Статус</span></div>
-      <div class="status-seg" id="statusSeg">
-        ${Object.entries(STATUSES).map(([k, v]) => `
-          <button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}">
-            <span class="dot ${v.dot}"></span>${v.label}
-          </button>
-        `).join('')}
-      </div>
-
-      <label class="field-label" for="fNext"><span>Следующий шаг</span></label>
-      <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}">
-        <textarea class="next-input" id="fNext" rows="1" placeholder="Одно конкретное действие…">${esc(node.next)}</textarea>
-      </div>
-
-      <label class="field-label" for="fNotes">
-        <span>Заметки</span>
-        <span style="opacity:.7">строка → звезда · [[связь]]</span>
-      </label>
-      <textarea class="notes-area" id="fNotes" placeholder="Каждая строка — отдельная звезда вокруг узла.&#10;Ссылка на другой узел: [[Название]]">${esc(node.notes)}</textarea>
-      <div class="notes-tip">Каждая строка становится звездой; <span class="mono">[[Узел]]</span> тянет луч прямо от этой звезды.</div>
-
-      ${linkable.length ? `
-        <div class="field-label"><span>Быстрая связь</span></div>
-        <div class="chip-row">
-          ${linkable.map(o => `<button type="button" class="chip chip-ghost" data-insert="${esc(o.name)}">+ ${esc(o.name)}</button>`).join('')}
-        </div>
-      ` : ''}
-
-      <div class="links-section" id="linksSection">
-        ${renderLinksHtml(outLinks, inLinks, missing)}
-      </div>
-    `;
-
-    const fName = document.getElementById('fName');
-    const fNext = document.getElementById('fNext');
-    const fNotes = document.getElementById('fNotes');
-
-    const autoSize = () => {
-      fNext.style.height = 'auto';
-      fNext.style.height = Math.max(34, fNext.scrollHeight) + 'px';
-    };
-    autoSize();
-
-    let committedName = node.name.trim();
-    const commitRename = () => {
-      const fresh = node.name.trim();
-      if (!fresh) {
-        node.name = committedName || 'Без названия';
-        const inp = document.getElementById('fName');
-        if (inp) inp.value = node.name;
-        dirty = true;
-        return;
-      }
-      if (committedName && fresh !== committedName) {
-        const updated = renameWikilinks(committedName, fresh);
-        committedName = fresh;
-        dirty = true;
-        save();
-        const lsEl = document.getElementById('linksSection');
-        if (lsEl) {
-          lsEl.innerHTML = renderLinksHtml(resolvedLinks(node), backlinks(node), unresolvedLinkNames(node));
-        }
-        if (updated > 0) {
-          showToast(`Обновлены ссылки в ${pl(updated, ['узле', 'узлах', 'узлах'])}`);
-        }
-      } else {
-        committedName = fresh;
-      }
-    };
-    pendingRenameCommit = commitRename;
-
-    fName.addEventListener('input', e => { node.name = e.target.value; dirty = true; save(); });
-    fName.addEventListener('change', commitRename);
-    fName.addEventListener('blur', commitRename);
-    fNext.addEventListener('input', e => { node.next = e.target.value; autoSize(); save(); });
-    fNotes.addEventListener('input', e => {
-      node.notes = e.target.value;
-      dirty = true;
-      save();
-      document.getElementById('linksSection').innerHTML =
-        renderLinksHtml(resolvedLinks(node), backlinks(node), unresolvedLinkNames(node));
-    });
-
-    document.getElementById('statusSeg').addEventListener('click', e => {
-      const btn = e.target.closest('[data-st]');
-      if (!btn) return;
-      node.status = btn.dataset.st;
-      dirty = true;
-      save();
-      renderNodeTab(node);
-    });
-
-    drawerBody.querySelectorAll('[data-insert]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sep = node.notes && !node.notes.endsWith('\n') ? '\n' : '';
-        node.notes = (node.notes || '') + `${sep}Связано с [[${btn.dataset.insert}]]`;
-        dirty = true;
-        save();
-        renderNodeTab(node);
-      });
-    });
-
-    document.getElementById('focusThisBtn').onclick = () => {
-      focusMode = true;
-      document.body.classList.add('focus-mode');
-      document.getElementById('focusBtn').classList.add('active');
-      frameSelected(1.9);
-    };
-
-    document.getElementById('expOneMd').onclick = () => exportSingleMd(node);
-
-    let armed = false;
-    const delBtn = document.getElementById('delNodeBtn');
-    delBtn.onclick = () => {
-      if (!armed) {
-        armed = true;
-        delBtn.textContent = 'Точно удалить?';
-        delBtn.classList.add('danger');
-        return;
-      }
-      pendingRenameCommit = null;
-      S.nodes = S.nodes.filter(n => n.id !== node.id);
-      S.sel = null;
-      dirty = true;
-      save();
-      drawerTab = 'list';
-      syncDrawerTabs();
-      renderDrawer();
-      showToast('Узел удалён');
-    };
-  }
-
-  function renderLinksHtml(outLinks, inLinks, missing) {
-    let html = '';
-    if (outLinks.length) {
-      html += `
-        <div>
-          <div class="field-label" style="margin-top:4px;"><span>Ссылается на</span></div>
-          <div class="chip-row">
-            ${outLinks.map(q => `<button type="button" class="chip" data-go="${esc(q.id)}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')}
-          </div>
-        </div>`;
-    }
-    if (inLinks.length) {
-      html += `
-        <div>
-          <div class="field-label" style="margin-top:4px;"><span>Упоминается в</span></div>
-          <div class="chip-row">
-            ${inLinks.map(q => `<button type="button" class="chip" data-go="${esc(q.id)}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')}
-          </div>
-        </div>`;
-    }
-    if (missing.length) {
-      html += `
-        <div>
-          <div class="field-label" style="margin-top:4px;"><span>Создать из ссылки</span></div>
-          <div class="chip-row">
-            ${missing.map(name => `<button type="button" class="chip chip-ghost" data-spawn="${esc(name)}">+ [[${esc(name)}]]</button>`).join('')}
-          </div>
-        </div>`;
-    }
-    return html;
-  }
-
-  function renderInboxTab() {
-    drawerBody.innerHTML = `
-      <form class="inbox-form" id="inboxForm">
-        <input class="inbox-input" id="inboxInput" placeholder="Мысль, идея, задача — Enter" autocomplete="off">
-        <button class="mini-pill" type="submit" style="height:36px;padding:0 12px;">+</button>
-      </form>
-      <div class="field-label" style="margin-top:0;">
-        <span>На внешней орбите</span>
-        <span>${S.inbox.length}</span>
-      </div>
-      ${S.inbox.length ? `
-        <ul class="inbox-list" id="inboxList">
-          ${S.inbox.map(item => `
-            <li class="inbox-item">
-              <span class="inbox-text">${esc(item.t)}</span>
-              <button class="icon-btn" data-promote="${esc(item.id)}" title="Сделать узлом" aria-label="Сделать узлом">
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
-                </svg>
-              </button>
-              <button class="icon-btn" data-rm="${esc(item.id)}" title="Удалить" aria-label="Удалить">
-                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-                  <path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>
-                </svg>
-              </button>
-            </li>
-          `).join('')}
-        </ul>
-      ` : `<p class="empty-note">Пусто. Голова чистая.</p>`}
-    `;
-
-    document.getElementById('inboxForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const inp = document.getElementById('inboxInput');
-      const v = inp.value.trim();
-      if (!v) return;
-      if (S.demo) exitDemo(true);
-      S.inbox.unshift({ id: uid(), t: v });
-      dirty = true;
-      save();
-      openDrawer('inbox');
-      document.getElementById('inboxInput')?.focus();
-    });
-
-    const list = document.getElementById('inboxList');
-    if (list) {
-      list.addEventListener('click', e => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        if (b.dataset.rm) {
-          S.inbox = S.inbox.filter(i => i.id !== b.dataset.rm);
-          dirty = true;
-          save();
-          renderInboxTab();
-        } else if (b.dataset.promote) {
-          const item = S.inbox.find(i => i.id === b.dataset.promote);
-          if (!item) return;
-          if (S.demo) {
-            const text = item.t;
-            exitDemo(true);
-            const created = createNode(text, 'idea');
-            dirty = true;
-            save();
-            selectNode(created.id, true);
-            showToast(`«${created.name}» добавлен в твоё хранилище`);
-            return;
-          }
-          S.inbox = S.inbox.filter(i => i.id !== item.id);
-          const created = createNode(item.t, 'idea');
-          dirty = true;
-          save();
-          selectNode(created.id, true);
-          showToast(`«${created.name}» выведен на орбиту`);
-        }
-      });
-    }
-  }
-
-  drawerBody.addEventListener('click', e => {
-    const go = e.target.closest('[data-go]');
-    if (go && drawerTab === 'node') {
-      selectNode(go.dataset.go, true);
-      return;
-    }
-    const sp = e.target.closest('[data-spawn]');
-    if (sp) {
-      const created = createNode(sp.dataset.spawn, 'idea');
-      dirty = true;
-      save();
-      selectNode(created.id, true);
-      showToast(`Создан узел «${created.name}»`);
-    }
+  // ==================== WIRE UP CONTROLS ====================
+  document.getElementById('modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode-val]');
+    if (b) setMode(b.dataset.modeVal);
   });
 
-  function createNode(name, status = 'idea') {
-    const node = {
-      id: uid(),
-      name: (name || 'Новый узел').trim(),
-      status,
-      ph: Math.random() * Math.PI * 2,
-      next: '',
-      notes: ''
-    };
-    S.nodes.push(node);
-    return node;
-  }
+  document.getElementById('toggleSidebarBtn').onclick = () => {
+    document.body.classList.toggle('sidebar-collapsed');
+  };
 
-  function addAndEditNode() {
-    if (S.demo) exitDemo(true);
-    const node = createNode('Новый узел', 'idea');
-    dirty = true;
-    save();
-    selectNode(node.id, true);
-    const inp = document.getElementById('fName');
-    if (inp) { inp.focus(); inp.select(); }
-  }
+  document.getElementById('vaultBtn').onclick = openFolderVault;
+  document.getElementById('demoOpenFolderBtn').onclick = openFolderVault;
+  document.getElementById('emptyOpenFolderBtn').onclick = openFolderVault;
+  document.getElementById('popOpenFolder').onclick = () => { closeCust(); openFolderVault(); };
+  document.getElementById('popReloadFolder').onclick = () => { closeCust(); reloadFolderVault(); };
+  document.getElementById('popRevealFolder').onclick = () => { closeCust(); desktop?.revealFile(null); };
+  document.getElementById('popCloseFolder').onclick = () => { closeCust(); closeFolderVault(); };
 
-  // HUD Controls
-  document.getElementById('openListBtn').onclick = () => {
+  document.getElementById('openListPill').onclick = () => {
     if (drawerOpen && drawerTab === 'list') { closeDrawer(); resetCamera(true); }
     else openDrawer('list');
   };
-
   document.getElementById('inboxToggleBtn').onclick = () => {
     if (drawerOpen && drawerTab === 'inbox') { closeDrawer(); resetCamera(true); }
     else openDrawer('inbox');
   };
-
   document.getElementById('addBtn').onclick = addAndEditNode;
   document.getElementById('emptyAddBtn').onclick = addAndEditNode;
   document.getElementById('emptyDemoBtn').onclick = enterDemo;
   document.getElementById('exitDemoBtn').onclick = () => exitDemo(false);
-
-  document.getElementById('closeDrawerBtn').onclick = () => {
-    closeDrawer();
-    resetCamera(true);
-  };
+  document.getElementById('closeDrawerBtn').onclick = () => { closeDrawer(); resetCamera(true); };
 
   document.querySelectorAll('.drawer-tab').forEach(b => {
     b.addEventListener('click', () => {
@@ -2774,41 +3478,24 @@ body.drawer-open aside.drawer {
 
   document.getElementById('resetViewBtn').onclick = () => {
     focusMode = false;
-    document.body.classList.remove('focus-mode');
     document.getElementById('focusBtn').classList.remove('active');
     resetCamera(false);
   };
-
   document.getElementById('focusBtn').onclick = () => {
     focusMode = !focusMode;
-    document.body.classList.toggle('focus-mode', focusMode);
     document.getElementById('focusBtn').classList.toggle('active', focusMode);
     if (focusMode) {
-      const target = cur() || S.nodes.find(n => n.status === 'work') || S.nodes[0];
-      if (target) {
-        S.sel = target.id;
-        frameSelected(1.85);
-        if (drawerOpen) renderDrawer();
-      }
+      const t = cur() || S.nodes.find(n => n.status === 'work') || S.nodes[0];
+      if (t) { S.sel = t.id; frameSelected(1.85); if (drawerOpen) renderDrawer(); }
       showToast('Режим фокуса');
-    } else {
-      resetCamera(true);
-    }
+    } else resetCamera(true);
   };
-
-  document.getElementById('motionBtn').onclick = () => {
-    PREFS.paused = !PREFS.paused;
-    applyPrefs();
-  };
+  document.getElementById('motionBtn').onclick = () => { PREFS.paused = !PREFS.paused; applyPrefs(); };
 
   // Customize Popover
   const custBtn = document.getElementById('customizeBtn');
   const custPop = document.getElementById('customizePop');
-  const closeCust = () => {
-    custPop.classList.remove('open');
-    custBtn.setAttribute('aria-expanded', 'false');
-    custBtn.classList.remove('active');
-  };
+  const closeCust = () => { custPop.classList.remove('open'); custBtn.setAttribute('aria-expanded', 'false'); custBtn.classList.remove('active'); };
 
   custBtn.addEventListener('click', e => {
     e.stopPropagation();
@@ -2816,10 +3503,7 @@ body.drawer-open aside.drawer {
     custBtn.setAttribute('aria-expanded', String(open));
     custBtn.classList.toggle('active', open);
   });
-
-  document.addEventListener('click', e => {
-    if (!custPop.contains(e.target) && e.target !== custBtn) closeCust();
-  });
+  document.addEventListener('click', e => { if (!custPop.contains(e.target) && e.target !== custBtn) closeCust(); });
 
   document.getElementById('dimSeg').addEventListener('click', e => {
     const b = e.target.closest('[data-dim-val]');
@@ -2829,39 +3513,30 @@ body.drawer-open aside.drawer {
     resetCamera(true);
     showToast(PREFS.dim === '3d' ? 'Режим 3D космос' : 'Режим 2D карта');
   });
-
   document.getElementById('themeSeg').addEventListener('click', e => {
     const b = e.target.closest('[data-theme-val]');
     if (!b) return;
     PREFS.theme = b.dataset.themeVal;
     applyPrefs();
   });
-
   document.getElementById('accentSeg').addEventListener('click', e => {
     const b = e.target.closest('[data-accent-val]');
     if (!b) return;
     PREFS.accent = b.dataset.accentVal;
     applyPrefs();
-    if (drawerOpen) renderDrawer();
+    renderAllViews();
   });
-
   document.getElementById('webSlider').addEventListener('input', e => {
     PREFS.web = Number(e.target.value);
     document.getElementById('webVal').textContent = `${PREFS.web}%`;
     savePrefs();
   });
-
   document.getElementById('glowSlider').addEventListener('input', e => {
     PREFS.glow = Number(e.target.value);
     document.getElementById('glowVal').textContent = `${PREFS.glow}%`;
     savePrefs();
   });
-
-  document.getElementById('toggleDemoAction').onclick = () => {
-    closeCust();
-    if (S.demo) exitDemo(false);
-    else enterDemo();
-  };
+  document.getElementById('toggleDemoAction').onclick = () => { closeCust(); S.demo ? exitDemo(false) : enterDemo(); };
 
   // Export / Import / Clear
   function downloadFile(filename, content, type = 'text/plain;charset=utf-8') {
@@ -2877,19 +3552,8 @@ body.drawer-open aside.drawer {
   }
 
   function exportSingleMd(node) {
-    const safe = (node.name || 'note').replace(/[\\/:*?"<>|]/g, '-').trim() || 'note';
-    const md = [
-      '---',
-      `status: ${node.status}`,
-      node.next ? `next: "${node.next.replace(/"/g, '\\"')}"` : null,
-      '---',
-      '',
-      `# ${node.name}`,
-      '',
-      node.next ? `> **Следующий шаг:** ${node.next}\n` : null,
-      node.notes || ''
-    ].filter(x => x !== null).join('\n');
-    downloadFile(`${safe}.md`, md, 'text/markdown;charset=utf-8');
+    const safe = sanitizeMdFileName(node.name);
+    downloadFile(`${safe}.md`, serializeMdNote(node), 'text/markdown;charset=utf-8');
     showToast(`Сохранён ${safe}.md`);
   }
 
@@ -2898,12 +3562,7 @@ body.drawer-open aside.drawer {
     downloadFile('mind-os-backup.json', JSON.stringify({ nodes: S.nodes, inbox: S.inbox }, null, 2), 'application/json');
     showToast('Экспортирован mind-os-backup.json');
   };
-
-  document.getElementById('impJson').onclick = () => {
-    closeCust();
-    document.getElementById('impFile').click();
-  };
-
+  document.getElementById('impJson').onclick = () => { closeCust(); document.getElementById('impFile').click(); };
   document.getElementById('impFile').addEventListener('change', e => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -2912,13 +3571,15 @@ body.drawer-open aside.drawer {
       try {
         const v = vaultFrom(JSON.parse(String(reader.result)));
         if (!v) throw new Error();
+        diskVault = null;
+        webDirHandle = null;
         S = v;
         demoDirtyHintShown = false;
         dirty = true;
         save();
-        if (drawerOpen) renderDrawer();
+        renderAllViews();
         resetCamera(true);
-        showToast(`Импортировано: ${pl(S.nodes.length, ['узел', 'узла', 'узлов'])}`);
+        showToast(`Импортировано: ${pl(S.nodes.length, ['заметка', 'заметки', 'заметок'])}`);
       } catch {
         showToast('Не удалось прочитать JSON');
       }
@@ -2936,9 +3597,7 @@ body.drawer-open aside.drawer {
       if (n.notes) lines.push('', n.notes);
       lines.push('');
     }
-    if (S.inbox.length) {
-      lines.push('## Входящие', ...S.inbox.map(i => `- [ ] ${i.t}`), '');
-    }
+    if (S.inbox.length) lines.push('## Входящие', ...S.inbox.map(i => `- [ ] ${i.t}`), '');
     downloadFile('mind-os.md', lines.join('\n'), 'text/markdown;charset=utf-8');
     showToast('Экспортирован mind-os.md');
   };
@@ -2946,48 +3605,37 @@ body.drawer-open aside.drawer {
   let clearArmed = false;
   document.getElementById('clearAllBtn').onclick = e => {
     const btn = e.currentTarget;
+    if (diskVault) { closeCust(); showToast('Файлы на диске защищены от массового удаления'); return; }
     if (!clearArmed) {
       clearArmed = true;
       btn.querySelector('span').textContent = 'Точно очистить всё?';
-      setTimeout(() => { clearArmed = false; btn.querySelector('span').textContent = 'Очистить своё'; }, 3000);
+      setTimeout(() => { clearArmed = false; btn.querySelector('span').textContent = 'Очистить локальное'; }, 3000);
       return;
     }
     clearArmed = false;
-    btn.querySelector('span').textContent = 'Очистить своё';
+    btn.querySelector('span').textContent = 'Очистить локальное';
     closeCust();
     S = { demo: false, sel: null, nodes: [], inbox: [] };
     realBackup = S;
     dirty = true;
     save();
-    closeDrawer();
+    closeDrawer(true);
+    renderAllViews();
     resetCamera(true);
-    showToast('Хранилище очищено');
+    showToast('Локальное хранилище очищено');
   };
 
-  // Command Palette (/ or ⌘K)
+  // Command Palette
   const cmdBackdrop = document.getElementById('cmdBackdrop');
   const cmdInput = document.getElementById('cmdInput');
   const cmdResults = document.getElementById('cmdResults');
 
-  function openCmd() {
-    closeCust();
-    cmdBackdrop.classList.add('open');
-    cmdInput.value = '';
-    renderCmd();
-    cmdInput.focus();
-  }
-
-  function closeCmd() {
-    cmdBackdrop.classList.remove('open');
-  }
+  function openCmd() { closeCust(); cmdBackdrop.classList.add('open'); cmdInput.value = ''; renderCmd(); cmdInput.focus(); }
+  function closeCmd() { cmdBackdrop.classList.remove('open'); }
 
   function renderCmd() {
-    const q = cmdInput.value.trim();
-    const ql = q.toLowerCase();
-    const matches = S.nodes.filter(n =>
-      !ql || n.name.toLowerCase().includes(ql) || (n.notes || '').toLowerCase().includes(ql)
-    ).slice(0, 8);
-
+    const q = cmdInput.value.trim(), ql = q.toLowerCase();
+    const matches = S.nodes.filter(n => !ql || n.name.toLowerCase().includes(ql) || (n.notes || '').toLowerCase().includes(ql)).slice(0, 8);
     let html = matches.map(n => `
       <button class="cmd-item" data-cmd-open="${esc(n.id)}">
         <span class="dot ${STATUSES[n.status].dot}"></span>
@@ -2995,59 +3643,52 @@ body.drawer-open aside.drawer {
         <span class="sub">${STATUSES[n.status].label}</span>
       </button>
     `).join('');
-
     if (q && !byName(q)) {
-      html += `
-        <button class="cmd-item" data-cmd-create="${esc(q)}">
-          <span class="mono">+</span>
-          <span>Создать узел «${esc(q)}»</span>
-          <span class="sub">новый</span>
-        </button>`;
+      html += `<button class="cmd-item" data-cmd-create="${esc(q)}"><span class="mono">+</span><span>Создать заметку «${esc(q)}»</span><span class="sub">новая</span></button>`;
     }
-    cmdResults.innerHTML = html || `<div class="empty-note" style="padding:12px;">Ничего не найдено</div>`;
+    cmdResults.innerHTML = html || '<div class="empty-note" style="padding:12px;">Ничего не найдено</div>';
   }
 
   cmdInput.addEventListener('input', renderCmd);
-  cmdInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      const first = cmdResults.querySelector('.cmd-item');
-      if (first) first.click();
-    }
-  });
+  cmdInput.addEventListener('keydown', e => { if (e.key === 'Enter') cmdResults.querySelector('.cmd-item')?.click(); });
   cmdResults.addEventListener('click', e => {
     const open = e.target.closest('[data-cmd-open]');
-    if (open) { closeCmd(); selectNode(open.dataset.cmdOpen, true); return; }
+    if (open) { closeCmd(); selectNode(open.dataset.cmdOpen, PREFS.mode === 'graph'); return; }
     const create = e.target.closest('[data-cmd-create]');
     if (create) {
       closeCmd();
       if (S.demo) exitDemo(true);
       const created = createNode(create.dataset.cmdCreate, 'idea');
       dirty = true;
-      save();
-      selectNode(created.id, true);
-      showToast(`Создан узел «${created.name}»`);
+      save(created, true);
+      selectNode(created.id, PREFS.mode === 'graph');
+      showToast(`Создана заметка «${created.name}»`);
     }
   });
   cmdBackdrop.addEventListener('click', e => { if (e.target === cmdBackdrop) closeCmd(); });
   document.getElementById('searchTrigger').onclick = openCmd;
 
-  // Keyboard Shortcuts
+  // Global Keyboard Shortcuts
   document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdBackdrop.classList.contains('open') ? closeCmd() : openCmd(); return; }
+    if (mod && e.key === '1') { e.preventDefault(); setMode('graph'); return; }
+    if (mod && e.key === '2') { e.preventDefault(); setMode('split'); return; }
+    if (mod && e.key === '3') { e.preventDefault(); setMode('editor'); return; }
+    if (mod && e.key.toLowerCase() === 'e') { e.preventDefault(); PREFS.preview = !PREFS.preview; savePrefs(); renderEditorPane(); return; }
+    if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); openFolderVault(); return; }
+    if (mod && e.key.toLowerCase() === 's') {
       e.preventDefault();
-      cmdBackdrop.classList.contains('open') ? closeCmd() : openCmd();
+      flushPendingRename();
+      if (cur()) save(cur(), true);
+      showToast(diskVault ? 'Сохранено на диск (.md)' : 'Сохранено');
       return;
     }
+
     if (e.key === 'Escape') {
       if (cmdBackdrop.classList.contains('open')) { closeCmd(); return; }
       closeCust();
-      if (focusMode) {
-        focusMode = false;
-        document.body.classList.remove('focus-mode');
-        document.getElementById('focusBtn').classList.remove('active');
-        resetCamera(true);
-        return;
-      }
+      if (focusMode) { focusMode = false; document.getElementById('focusBtn').classList.remove('active'); resetCamera(true); return; }
       if (drawerOpen) { closeDrawer(); resetCamera(true); }
       return;
     }
@@ -3056,20 +3697,34 @@ body.drawer-open aside.drawer {
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
     if (e.key === '/') { e.preventDefault(); openCmd(); }
-    else if (e.code === 'Space') { e.preventDefault(); document.getElementById('motionBtn').click(); }
-    else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { e.preventDefault(); document.getElementById('focusBtn').click(); }
-    else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') { e.preventDefault(); document.getElementById('resetViewBtn').click(); }
+    else if (e.code === 'Space' && PREFS.mode !== 'editor') { e.preventDefault(); document.getElementById('motionBtn').click(); }
+    else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') { if (PREFS.mode !== 'editor') document.getElementById('focusBtn').click(); }
+    else if (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К') { if (PREFS.mode !== 'editor') document.getElementById('resetViewBtn').click(); }
     else if (e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т') { e.preventDefault(); addAndEditNode(); }
   });
 
-  // PWA Service Worker & Install Prompt
-  if ('serviceWorker' in navigator && /^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href)) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Electron Native Menu Bridge
+  if (desktop && typeof desktop.onMenuAction === 'function') {
+    desktop.onMenuAction(action => {
+      if (action === 'new-note') addAndEditNode();
+      else if (action === 'open-vault') openFolderVault();
+      else if (action === 'reload-vault') reloadFolderVault();
+      else if (action === 'mode-graph') setMode('graph');
+      else if (action === 'mode-split') setMode('split');
+      else if (action === 'mode-editor') setMode('editor');
+      else if (action === 'toggle-preview') { PREFS.preview = !PREFS.preview; savePrefs(); renderEditorPane(); }
+      else if (action === 'toggle-theme') { PREFS.theme = PREFS.theme === 'dark' ? 'light' : 'dark'; applyPrefs(); }
+    });
   }
 
+  // PWA Service Worker & Install Prompt (web only)
+  if (!desktop && 'serviceWorker' in navigator && /^https:|^http:\/\/(localhost|127\.0\.0\.1)/.test(location.href)) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
   let deferredInstall = null;
   const installBtn = document.getElementById('installBtn');
   window.addEventListener('beforeinstallprompt', e => {
+    if (desktop) return;
     e.preventDefault();
     deferredInstall = e;
     installBtn.hidden = false;
@@ -3081,16 +3736,26 @@ body.drawer-open aside.drawer {
     deferredInstall = null;
     installBtn.hidden = true;
   };
-  window.addEventListener('appinstalled', () => {
-    installBtn.hidden = true;
-    showToast('mind-os установлен');
-  });
+  window.addEventListener('appinstalled', () => { installBtn.hidden = true; showToast('mind-os установлен'); });
 
-  // Boot
-  applyPrefs();
-  resize();
-  buildGraph();
-  requestAnimationFrame(frame);
+  // Boot (auto-reopen last desktop .md vault if available!)
+  async function boot() {
+    applyPrefs();
+    setMode(PREFS.mode);
+    if (desktop) {
+      try {
+        const info = await desktop.getVaultInfo();
+        if (info) {
+          const loaded = await desktop.readVault();
+          if (loaded) applyLoadedDiskVault('electron', loaded.vaultName, loaded.vaultPath, loaded.nodes, loaded.inbox);
+        }
+      } catch {}
+    }
+    resize();
+    renderAllViews();
+    requestAnimationFrame(frame);
+  }
+  boot();
 })();
 </script>
 </body>

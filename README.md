@@ -2,181 +2,145 @@
 
 [English](#english) · [Русский](#русский)
 
-**Live App / Открыть онлайн:** https://alizhan-t.github.io/mind-os/
+**Desktop App (macOS / Windows / Linux):** [Releases](https://github.com/Alizhan-T/mind-os/releases) · **Web / PWA:** https://alizhan-t.github.io/mind-os/
 
 ---
 
 <a id="english"></a>
 ## English
 
-A minimalist 3D/2D orbital knowledge graph and project manager inspired by Obsidian. Runs directly in the browser, installs as a standalone PWA, and works completely offline.
+A minimalist, local-first Markdown knowledge base and project app inspired by Obsidian — combining a real folder of `.md` files, a clean Markdown editor, and a 3D/2D glowing monochrome orbital graph.
 
 ### Features
 
-- **3D Space & 2D Map:** Orbit your constellation freely in 3D (`Shift` + drag or right-drag to pan, scroll or pinch to zoom), or switch to a flat 2D map from the **Вид** (View) menu.
+- **Real `.md` Vault on Disk (Obsidian-compatible):** Open any folder on your Mac or PC — including an existing Obsidian vault. Every note is a plain `.md` file with standard YAML frontmatter (`status`, `next`), extra frontmatter properties are preserved, and deleting a note safely moves it to Trash.
+- **3 Workspace Modes (`⌘1` / `⌘2` / `⌘3`):**
+  - **Graph** — full-bleed 3D/2D orbital constellation with cached 60–120 FPS glow sprites, depth perspective, and Focus flight (`F`).
+  - **Split** — live 3D/2D constellation on the left + full Markdown editor on the right (watch stars and `[[link]]` beams appear as you type).
+  - **Editor** — distraction-free writing canvas with a collapsible file explorer, live search, status filters, and inbox.
+- **Obsidian-style Markdown Editor & Reading View (`⌘E`):**
+  - Formatting toolbar, `Tab` indent, `⌘B`/`⌘I`, `#tags`, code blocks, blockquotes.
+  - **Interactive checklists (`- [ ]` / `- [x]`):** toggle tasks directly in Reading View and save straight to disk.
+  - **Automatic `[[wikilink]]` updates:** renaming a note renames the `.md` file on disk and updates all `[[Old Name]]` links across the entire vault automatically.
 - **Pure Monochrome + Restrained Semantic Color:**
-  - Two neutral themes — **Obsidian** (dark) and **Paper** (light).
-  - Color modes — **Accents** (subtle warm ember for active work, calm green for completed) or **Pure B&W**.
-  - Live sliders for filament web density and core glow intensity.
-- **Living Graph Driven by Your Notes:**
-  - Every line inside a node's notes becomes a satellite star orbiting its hub.
-  - `[[Node Name]]` links shoot beams directly from those note-stars, build backlinks, and let you create new nodes from unresolved links in one click.
-  - **Inbox** items drift along the outer orbit as comets and convert into nodes in a single click.
-- **Safe Demo Mode:** First-time visitors open into a non-destructive demo constellation (`Начать своё` switches cleanly to your own blank workspace; previewing demo later never overwrites your real notes).
-- **Offline PWA:** Install directly on Windows, macOS, iOS, or Android with zero build tools or dependencies.
-- **Obsidian Compatible:** Export any single node (with YAML frontmatter) or the full vault summary to `.md`, plus full `.json` backup and import.
+  - Themes: **Obsidian** (dark) and **Paper** (light).
+  - Color modes: **Accents** (subtle warm ember for active work, calm green for completed) or **Pure B&W**.
+- **Safe Demo Mode:** Opens with a non-destructive demo constellation so you can explore right away without overwriting your files.
 
-### Installation & Usage
+### Download & Install
 
-No build steps or dependencies required — `mind-os` runs in the browser and can be installed as an offline app (PWA).
+#### macOS (Desktop App — recommended)
+1. Download the `.dmg` installer from **[GitHub Releases](https://github.com/Alizhan-T/mind-os/releases)** (`arm64` for Apple Silicon M1–M4, `x64` for Intel).
+2. Open the `.dmg` and drag **mind-os** into **Applications**.
+3. *(First launch of an unsigned open-source app)*: if macOS shows a security prompt, right-click **mind-os** in Applications → **Open** (or allow it in **System Settings → Privacy & Security**).
+4. Click **«Папка .md»** (`⌘O`) to open or create your local Markdown vault folder.
 
-#### Windows
+#### Windows (Desktop App — recommended)
+1. Download `mind-os Setup x.x.x.exe` (installer) or the portable `.exe` from **[GitHub Releases](https://github.com/Alizhan-T/mind-os/releases)**.
+2. Run the installer (if Windows SmartScreen prompts for an unsigned open-source app, click **More info → Run anyway**).
+3. Launch **mind-os** from Start Menu / Desktop and click **«Папка .md»** (`Ctrl+O`) to pick your local `.md` folder.
 
-**Option 1 — Install as an app (PWA, recommended)**
-1. Open **https://alizhan-t.github.io/mind-os/** in **Google Chrome** or **Microsoft Edge**.
-2. Click **«Установить»** (Install) in the top-right corner of the app — or click the install icon on the right side of the browser address bar → **Install**.
-3. `mind-os` will be added to the **Start Menu** and Desktop as a standalone offline app.
+#### Web / PWA (No download needed — Windows, macOS, iOS, Android)
+- Open **https://alizhan-t.github.io/mind-os/**.
+- **Windows / macOS (Chrome / Edge):** click **Install** in the top-right corner (Chrome/Edge also support opening a real local `.md` folder directly from the browser!).
+- **macOS (Safari 14+):** **File → Add to Dock…**
+- **iOS (Safari):** **Share → Add to Home Screen** · **Android (Chrome):** **⋮ → Install app**.
 
-**Option 2 — Download and run locally**
-1. Click **Code → Download ZIP** on GitHub and extract the folder anywhere (e.g. `Documents\mind-os`).
-2. Double-click **`index.html`** to open `mind-os` directly in your browser.
-3. *(Optional, to install as a local PWA)*: open **PowerShell** in the folder and run:
-   ```powershell
-   python -m http.server 8765
-   ```
-   Then open `http://localhost:8765` in your browser and click **Install**.
+#### Run or Build from Source
+```bash
+git clone https://github.com/Alizhan-T/mind-os.git
+cd mind-os
+npm install
+npm start          # launch desktop app locally
+npm run dist       # build installer for your OS
+```
+To publish installers for macOS, Windows, and Linux automatically via GitHub Actions:
+```bash
+git tag v1.0.0 && git push --tags
+```
 
-#### macOS
+### Shortcuts
 
-**Option 1 — Install as an app (PWA, recommended)**
-- **Google Chrome / Edge / Brave:**
-  1. Open **https://alizhan-t.github.io/mind-os/**.
-  2. Click **«Установить»** (Install) in the top-right corner or the install icon in the address bar.
-  3. `mind-os` will appear in **Applications / Launchpad** and your **Dock**, ready for offline use.
-- **Safari (macOS Sonoma 14+):**
-  1. Open **https://alizhan-t.github.io/mind-os/** in Safari.
-  2. In the menu bar, choose **File → Add to Dock…** → **Add**.
-
-**Option 2 — Download and run locally**
-1. Click **Code → Download ZIP** (or clone via Terminal):
-   ```bash
-   git clone https://github.com/Alizhan-T/mind-os.git
-   cd mind-os
-   ```
-2. Double-click **`index.html`** in Finder to launch it directly in your browser.
-3. *(Optional, for local PWA install)*: run inside the folder:
-   ```bash
-   python3 -m http.server 8765
-   ```
-   Open `http://localhost:8765` and install to Dock / Applications.
-
-#### iPhone / Android
-
-- **iOS (Safari):** Open **https://alizhan-t.github.io/mind-os/** → tap **Share** → **Add to Home Screen**.
-- **Android (Chrome):** Open **https://alizhan-t.github.io/mind-os/** → tap **Install** in the app or **⋮ → Install app**.
-
-### Controls & Shortcuts
-
-- **Drag:** Rotate in 3D (pan in 2D)
-- **`Shift` + Drag / Right-Drag:** Pan in 3D
-- **Scroll / Two-finger pinch:** Zoom
-- `/` or `⌘K` / `Ctrl+K` — Quick search & create node
-- `N` — New node
-- `F` — Focus mode on selected node
-- `R` — Reset camera view
-- `Space` — Pause / resume orbital motion
-- `Esc` — Close drawer or exit focus mode
+- `⌘1` / `⌘2` / `⌘3` (or `Ctrl`) — Graph / Split / Editor mode
+- `⌘E` — Toggle Edit / Reading view
+- `⌘O` — Open local `.md` vault folder
+- `⌘N` / `N` — New note
+- `⌘K` / `/` — Quick search & create note
+- `⌘S` — Save immediately to disk
+- `F` — Focus selected node · `R` — Reset camera · `Space` — Pause motion · `Esc` — Close panel
 
 ### Privacy & Data
 
-This repository contains no personal user data. All notes are stored strictly locally in your browser's `localStorage` and are never sent to any server. Use **Вид → Экспорт / Импорт JSON** to back up or transfer your vault.
+This repository contains no personal user data. Everything stays 100% local — either as plain `.md` files in your chosen folder on disk or in your browser's `localStorage`.
 
 ---
 
 <a id="русский"></a>
 ## Русский
 
-Минималистичный 3D/2D орбитальный граф знаний и проектов в духе Obsidian. Работает в браузере, устанавливается как PWA-приложение и функционирует офлайн.
+Минималистичное локальное приложение для заметок в Markdown и управления проектами в духе Obsidian — настоящая папка с `.md`-файлами на диске, полноценный Markdown-редактор и 3D/2D орбитальный граф-созвездие.
 
 ### Возможности
 
-- **3D космос и 2D карта:** вращай созвездие в 3D мышкой или пальцем (`Shift`/ПКМ — сдвиг, колесо или щипок двумя пальцами — масштаб) либо переключись на плоскую 2D-карту в меню **Вид**.
-- **Чистый чёрно-белый минимализм + грамотные акценты:**
-  - две темы — **Обсидиан** (тёмная) и **Бумага** (светлая);
-  - режим цвета — **Акценты** (тонкий тёплый сигнал для `В работе`, спокойный зелёный для `Готово`) или **Чистый ч/б**;
-  - ползунки плотности паутины и свечения.
-- **Живой граф из заметок:**
-  - каждая строка внутри заметки превращается в звезду-спутник вокруг узла;
-  - ссылки `[[Название]]` тянут лучи прямо от конкретных звёзд-строк, строят обратные ссылки и позволяют создавать новые узлы из ссылок в один клик;
-  - **Входящие** скользят по внешней орбите в виде комет и одним нажатием переводятся в узел.
-- **Безопасное демо:** при первом открытии показывается демонстрационная галактика, которая не сохраняется в твоё хранилище — кнопка **«Начать своё»** открывает чистое личное пространство, а **Вид → Показать демо** никогда не затирает твои заметки.
-- **PWA и офлайн:** устанавливается на телефон (iOS / Android) или компьютер (macOS / Windows / Linux) прямо из браузера — работает без интернета.
-- **Совместимость с Obsidian:** экспорт любого узла или всей сводки в `.md`, а также резервное копирование и перенос в `.json`.
+- **Настоящая папка с `.md`-файлами (совместимо с Obsidian):** выбери любую папку на Mac или Windows — подойдёт даже уже существующее хранилище Obsidian. Каждая заметка хранится как обычный `.md`-файл со стандартным YAML frontmatter (`status`, `next`), сторонние поля frontmatter сохраняются, а удаление безопасно переносит файл в Корзину.
+- **3 режима работы (`⌘1` / `⌘2` / `⌘3`):**
+  - **Граф** — полноэкранное 3D/2D созвездие с кэшируемыми спрайтами свечения (60–120 FPS), глубиной перспективы и перелётом в режиме **Фокус (`F`)**.
+  - **Сплит** — живой 3D/2D граф слева + полноценный редактор справа (новые строки и `[[ссылки]]` сразу появляются на графе).
+  - **Редактор** — чистое пространство для письма с боковым проводником файлов, поиском, фильтрами по статусу и входящими.
+- **Markdown-редактор и режим чтения (`⌘E`):**
+  - панель форматирования, отступы `Tab`, `⌘B`/`⌘I`, `#теги`, блоки кода и цитаты;
+  - **интерактивные чеклисты (`- [ ]` / `- [x]`):** галочки можно отмечать прямо в режиме чтения — изменения сразу пишутся в `.md`-файл;
+  - **автообновление `[[ссылок]]`:** при переименовании заметки переименовывается сам `.md`-файл и автоматически обновляются все `[[Старое имя]]` во всём хранилище.
+- **Чистый чёрно-белый стиль + грамотные акценты:**
+  - темы **Обсидиан** (тёмная) и **Бумага** (светлая);
+  - режим цвета **Акценты** (тёплый сигнал для `В работе`, спокойный зелёный для `Готово`) или **Чистый ч/б**.
+- **Безопасное демо:** при первом запуске открывается демонстрационное созвездие — оно никогда не перезаписывает твои файлы.
 
-### Установка и запуск
+### Скачать и установить
 
-Сборка и сторонние зависимости не нужны — `mind-os` работает прямо в браузере и устанавливается как отдельное офлайн-приложение (PWA).
+#### macOS (десктопное приложение — рекомендуется)
+1. Скачай `.dmg` из раздела **[GitHub Releases](https://github.com/Alizhan-T/mind-os/releases)** (`arm64` для Apple Silicon M1–M4, `x64` для Intel).
+2. Открой `.dmg` и перетащи **mind-os** в папку **Программы (Applications)**.
+3. *(При первом запуске неподписанного open-source приложения)*: если macOS покажет предупреждение безопасности, нажми правой кнопкой по **mind-os** в Программах → **Открыть** (или разреши в **Системные настройки → Конфиденциальность и безопасность**).
+4. Нажми **«Папка .md»** (`⌘O`), чтобы выбрать или создать папку хранилища на диске.
 
-#### Windows
+#### Windows (десктопное приложение — рекомендуется)
+1. Скачай `mind-os Setup x.x.x.exe` (установщик) или portable-версию из **[GitHub Releases](https://github.com/Alizhan-T/mind-os/releases)**.
+2. Запусти установщик (если Windows SmartScreen покажет предупреждение для неподписанного open-source приложения, нажми **Подробнее → Выполнить в любом случае**).
+3. Открой **mind-os** из меню «Пуск» и нажми **«Папка .md»** (`Ctrl+O`), чтобы подключить свою локальную папку с `.md`-файлами.
 
-**Вариант 1 — установить как приложение (PWA, рекомендуется)**
-1. Открой **https://alizhan-t.github.io/mind-os/** в **Google Chrome** или **Microsoft Edge**.
-2. Нажми кнопку **«Установить»** в правом верхнем углу приложения — или иконку установки в правой части адресной строки браузера → **Установить**.
-3. `mind-os` появится в меню **Пуск** и на рабочем столе как отдельное окно без панели браузера и будет работать без интернета.
+#### Веб-версия / PWA (без скачивания — Windows, macOS, iOS, Android)
+- Открой **https://alizhan-t.github.io/mind-os/**.
+- **Windows / macOS (Chrome / Edge):** нажми **«Установить»** в правом верхнем углу (в Chrome/Edge прямо из браузера тоже можно открыть реальную локальную папку `.md`).
+- **macOS (Safari 14+):** **Файл → Добавить в Dock…**
+- **iOS (Safari):** **Поделиться → На экран «Домой»** · **Android (Chrome):** **⋮ → Установить приложение**.
 
-**Вариант 2 — скачать и открыть локально**
-1. На странице репозитория нажми **Code → Download ZIP** и распакуй архив в любую папку (например, `Documents\mind-os`).
-2. Дважды кликни по файлу **`index.html`** — приложение сразу откроется в браузере.
-3. *(Опционально, для локальной установки PWA)*: открой **PowerShell** в папке проекта и запусти локальный сервер:
-   ```powershell
-   python -m http.server 8765
-   ```
-   Затем открой в браузере `http://localhost:8765` и нажми **«Установить»**.
+#### Запуск и сборка из исходников
+```bash
+git clone https://github.com/Alizhan-T/mind-os.git
+cd mind-os
+npm install
+npm start          # запустить десктоп-приложение локально
+npm run dist       # собрать установщик под свою систему
+```
+Автосборка установщиков для macOS, Windows и Linux в GitHub Releases запускается по тегу:
+```bash
+git tag v1.0.0 && git push --tags
+```
 
-#### macOS
+### Горячие клавиши
 
-**Вариант 1 — установить как приложение (PWA, рекомендуется)**
-- **В Google Chrome / Edge / Brave:**
-  1. Открой **https://alizhan-t.github.io/mind-os/**.
-  2. Нажми **«Установить»** в правом верхнем углу (или иконку установки в адресной строке).
-  3. Приложение появится в **Applications / Launchpad** и в **Dock** и будет работать офлайн.
-- **В Safari (macOS Sonoma 14 и новее):**
-  1. Открой **https://alizhan-t.github.io/mind-os/** в Safari.
-  2. В верхнем меню выбери **Файл → Добавить в Dock…** (**File → Add to Dock…**) → **Добавить**.
-
-**Вариант 2 — скачать и открыть локально**
-1. Нажми **Code → Download ZIP** (или клонируй репозиторий через Терминал):
-   ```bash
-   git clone https://github.com/Alizhan-T/mind-os.git
-   cd mind-os
-   ```
-2. Открой **`index.html`** двойным кликом в Finder — приложение сразу заработает в браузере.
-3. *(Опционально, для локальной установки PWA)*: запусти в папке проекта:
-   ```bash
-   python3 -m http.server 8765
-   ```
-   Открой `http://localhost:8765` в браузере и установи приложение в Dock / Applications.
-
-#### iPhone / Android
-
-- **iOS (Safari):** открой **https://alizhan-t.github.io/mind-os/** → нажми **«Поделиться»** → **«На экран "Домой"»**.
-- **Android (Chrome):** открой **https://alizhan-t.github.io/mind-os/** → нажми **«Установить»** в приложении или меню **⋮ → «Установить приложение»**.
-
-### Управление и горячие клавиши
-
-- **Перетаскивание:** вращение в 3D (в 2D — сдвиг)
-- **`Shift` + перетаскивание / ПКМ:** сдвиг в 3D
-- **Колесо мыши / щипок двумя пальцами:** масштаб
-- `/` или `⌘K` / `Ctrl+K` — быстрый поиск и создание узла
-- `N` — новый узел
-- `F` — режим фокуса на узле
-- `R` — сброс вида
-- `Space` — пауза / запуск движения
-- `Esc` — закрыть панель или выйти из фокуса
+- `⌘1` / `⌘2` / `⌘3` (или `Ctrl`) — Граф / Сплит / Редактор
+- `⌘E` — переключить Правку / Чтение
+- `⌘O` — открыть папку хранилища `.md`
+- `⌘N` / `N` — новая заметка
+- `⌘K` / `/` — быстрый поиск и создание заметки
+- `⌘S` — сохранить на диск
+- `F` — фокус на узле · `R` — сброс камеры · `Space` — пауза · `Esc` — закрыть панель
 
 ### Приватность и данные
 
-В репозитории нет пользовательских данных. Все заметки хранятся только локально в `localStorage` твоего браузера и никуда не отправляются. Для резервной копии или переноса используй **Вид → Экспорт / Импорт JSON**.
+В репозитории нет личных данных. Все заметки хранятся только у тебя — в виде обычных `.md`-файлов в выбранной папке на диске (или локально в браузере в веб-версии).
 
 ---
 

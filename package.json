@@ -1,0 +1,84 @@
+{
+  "name": "mind-os",
+  "version": "1.0.0",
+  "description": "Minimalist 3D/2D orbital knowledge graph and Markdown vault app inspired by Obsidian.",
+  "main": "main.js",
+  "author": "Alizhan Toleukhan",
+  "license": "MIT",
+  "homepage": "https://alizhan-t.github.io/mind-os/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Alizhan-T/mind-os.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "dev.alizhan.mindos",
+    "productName": "mind-os",
+    "copyright": "Copyright © 2026 Alizhan Toleukhan",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "manifest.json",
+      "sw.js",
+      "favicon.svg",
+      "icon-192.png",
+      "icon-512.png",
+      "icon-maskable.png",
+      "apple-touch-icon.png",
+      "LICENSE"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "darkModeSupport": true,
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "dmg": {
+      "title": "mind-os",
+      "backgroundColor": "#050506"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "mind-os",
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Office",
+      "target": ["AppImage", "deb"]
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Alizhan-T",
+        "repo": "mind-os"
+      }
+    ]
+  }
+}
