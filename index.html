@@ -1170,120 +1170,45 @@ body.drawer-open aside.drawer {
 }
 .toast.show { opacity: 1; transform: translateY(0); }
 
-/* ==================== SUBTLE LAUNCH ANIMATION ==================== */
-.boot-splash {
-  position: fixed;
-  inset: 0;
-  z-index: 999;
-  display: grid;
-  place-items: center;
-  background: var(--bg);
-  transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1), transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
-}
-.boot-splash.is-leaving {
-  opacity: 0;
-  transform: scale(1.035);
-  pointer-events: none;
-}
-.boot-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  animation: bootRise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.boot-emblem {
-  width: 68px;
-  height: 68px;
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.boot-emblem::before {
-  content: "";
-  position: absolute;
-  inset: -14px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 68%);
-  animation: bootHalo 620ms ease-out both;
-}
-[data-theme="light"] .boot-emblem::before {
-  background: radial-gradient(circle, rgba(10, 10, 12, 0.08) 0%, rgba(10, 10, 12, 0) 68%);
-}
-.boot-svg {
-  width: 68px;
-  height: 68px;
-  position: relative;
-  z-index: 1;
-}
-.boot-peak-l { fill: #F8F8FA; }
-.boot-peak-r { fill: #9C9CA6; }
-.boot-bar-l  { fill: #E4E4EC; }
-.boot-bar-r  { fill: #8A8A94; }
-.boot-star   { fill: #FFFFFF; transform-origin: 32px 12px; animation: bootStar 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-[data-theme="light"] .boot-peak-l { fill: #0E0E12; }
-[data-theme="light"] .boot-peak-r { fill: #52525B; }
-[data-theme="light"] .boot-bar-l  { fill: #27272E; }
-[data-theme="light"] .boot-bar-r  { fill: #71717A; }
-[data-theme="light"] .boot-star   { fill: #0A0A0C; }
-
-.boot-word {
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--ink);
-  opacity: 0;
-  animation: bootWord 420ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
-}
-
-body.booting .app-shell {
-  opacity: 0;
-  transform: scale(0.992);
-}
-.app-shell {
+/* ==================== COMET IGNITION LAUNCH REVEAL ==================== */
+.topbar,
+.hud-tr,
+.hud-bl,
+.hud-br,
+.demo-bar,
+.editor-pane,
+.sidebar {
   transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-
-@keyframes bootRise {
-  from { opacity: 0; transform: translateY(8px) scale(0.93); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
+body.intro-chrome .topbar {
+  opacity: 0;
+  transform: translateY(-6px);
 }
-@keyframes bootStar {
-  0%   { opacity: 0; transform: translateY(-4px) scale(0.4); }
-  65%  { opacity: 1; transform: translateY(0) scale(1.18); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-@keyframes bootHalo {
-  from { opacity: 0; transform: scale(0.65); }
-  to   { opacity: 1; transform: scale(1); }
-}
-@keyframes bootWord {
-  from { opacity: 0; letter-spacing: 0.22em; }
-  to   { opacity: 0.68; letter-spacing: 0.12em; }
+body.intro-chrome .hud-tr,
+body.intro-chrome .hud-bl,
+body.intro-chrome .hud-br,
+body.intro-chrome .demo-bar,
+body.intro-chrome .editor-pane,
+body.intro-chrome .sidebar {
+  opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .boot-splash { display: none !important; }
-  body.booting .app-shell { opacity: 1; transform: none; }
+  body.intro-chrome .topbar {
+    opacity: 1;
+    transform: none;
+  }
+  body.intro-chrome .hud-tr,
+  body.intro-chrome .hud-bl,
+  body.intro-chrome .hud-br,
+  body.intro-chrome .demo-bar,
+  body.intro-chrome .editor-pane,
+  body.intro-chrome .sidebar {
+    opacity: 1;
+  }
 }
 </style>
 </head>
-<body data-mode="graph" class="booting">
-<div class="boot-splash" id="bootSplash" aria-hidden="true">
-  <div class="boot-mark">
-    <div class="boot-emblem">
-      <svg class="boot-svg" viewBox="0 0 64 64" fill="none">
-        <circle class="boot-star" cx="32" cy="12" r="2.3"/>
-        <polygon class="boot-bar-r" points="32,34.6 42.6,37.8 45.1,42.0 32,38.8"/>
-        <polygon class="boot-bar-l" points="21.4,37.8 32,34.6 32,38.8 18.9,42.0"/>
-        <polygon class="boot-peak-r" points="32,17.3 50.0,46.7 43.5,46.7 32,27.8"/>
-        <polygon class="boot-peak-l" points="14.0,46.7 32,17.3 32,27.8 20.5,46.7"/>
-      </svg>
-    </div>
-    <span class="boot-word">mind-os</span>
-  </div>
-</div>
+<body data-mode="graph" class="intro-chrome">
 <div class="app-shell">
   <!-- Native-style Minimalist Topbar -->
   <header class="topbar">
@@ -2835,6 +2760,21 @@ body.booting .app-shell {
     savePrefs();
   }
 
+  // Comet Ignition Launch State (runs natively on the live 3D/2D canvas)
+  let introStart = null;
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const easeOutCubic = x => 1 - Math.pow(1 - clamp01(x), 3);
+  const easeOutExpo = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const easeInOutCubic = x => {
+    const u = clamp01(x);
+    return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+  };
+
+  function skipIntro() {
+    introStart = null;
+    document.body.classList.remove('intro-chrome');
+  }
+
   function draw() {
     if (!W || !H || PREFS.mode === 'editor') return;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -2845,27 +2785,53 @@ body.booting .app-shell {
     pan[0] += (targetPan[0] - pan[0]) * 0.12;
     pan[1] += (targetPan[1] - pan[1]) * 0.12;
 
+    // Comet Ignition launch progression (~1.05s total, zero overhead after completion)
+    let introT = -1;
+    let introSpread = 1, introScale = 1, introRingA = 1, introWebA = 1;
+    let introStarA = 1, introLabelA = 1, introSunA = 1, introSunBoost = 1;
+    if (introStart !== null) {
+      introT = performance.now() - introStart;
+      if (introT >= 1120) {
+        introStart = null;
+        document.body.classList.remove('intro-chrome');
+        introT = -1;
+      } else {
+        if (introT >= 480) document.body.classList.remove('intro-chrome');
+        const igniteP = easeOutExpo((introT - 310) / 650);
+        introSpread = 0.42 + 0.58 * igniteP;
+        introScale = 0.88 + 0.12 * igniteP;
+        introRingA = easeOutCubic((introT - 370) / 490);
+        introWebA = easeOutCubic((introT - 430) / 480);
+        introStarA = easeOutCubic((introT - 330) / 390);
+        introLabelA = easeOutCubic((introT - 550) / 370);
+        introSunA = igniteP;
+        introSunBoost = 0.30 + 0.70 * igniteP + Math.sin(clamp01((introT - 290) / 390) * Math.PI) * 0.65;
+      }
+    }
+
     const is3D = PREFS.dim === '3d';
-    const webAlpha = PREFS.web / 100;
+    const webAlpha = (PREFS.web / 100) * introWebA;
     const glowScale = PREFS.glow / 100;
     const cx = W / 2 + pan[0];
     const cy = H / 2 + pan[1];
-    const baseScale = (Math.min(W, H) / (2 * G.Rmax)) * 0.85 * zoom;
+    const baseScale = (Math.min(W, H) / (2 * G.Rmax)) * 0.85 * zoom * introScale;
     const perspD = G.Rmax * 2.55;
     const zs = Math.sqrt(zoom);
 
     for (const H of G.hubs) {
       const a = H.ph + simTime * H.sp;
-      H.w = is3D ? ap3(H.M3, [Math.cos(a) * H.R, 0, Math.sin(a) * H.R]) : [Math.cos(a) * H.R, Math.sin(a) * H.R, 0];
+      const rNow = H.R * introSpread;
+      H.w = is3D ? ap3(H.M3, [Math.cos(a) * rNow, 0, Math.sin(a) * rNow]) : [Math.cos(a) * rNow, Math.sin(a) * rNow, 0];
     }
     for (const st of G.stars) {
       const hw = st.H.w, o = is3D ? st.off3 : st.off2;
-      st.w = [hw[0] + o[0], hw[1] + o[1], hw[2] + o[2]];
+      st.w = [hw[0] + o[0] * introSpread, hw[1] + o[1] * introSpread, hw[2] + o[2] * introSpread];
     }
     for (const C of G.comets) {
       const a = C.ph + simTime * C.sp;
       C.ang = a;
-      C.w = is3D ? ap3(C.M3, [Math.cos(a) * C.R, 0, Math.sin(a) * C.R]) : [Math.cos(a) * C.R, Math.sin(a) * C.R, 0];
+      const rNow = C.R * introSpread;
+      C.w = is3D ? ap3(C.M3, [Math.cos(a) * rNow, 0, Math.sin(a) * rNow]) : [Math.cos(a) * rNow, Math.sin(a) * rNow, 0];
     }
 
     const activeTargetHub = (focusMode || (PREFS.mode === 'graph' && drawerOpen)) && S.sel
@@ -2890,7 +2856,8 @@ body.booting .app-shell {
     ctx.fillRect(0, 0, W, H);
 
     ctx.fillStyle = TOK.ink;
-    for (const s of bgStars) { ctx.globalAlpha = s[3]; ctx.fillRect(s[0], s[1], s[2], s[2]); }
+    const dustFade = introT >= 0 ? (0.35 + 0.65 * introSunA) : 1;
+    for (const s of bgStars) { ctx.globalAlpha = s[3] * dustFade; ctx.fillRect(s[0], s[1], s[2], s[2]); }
     ctx.globalAlpha = 1;
 
     const focusId = hoveredId || S.sel;
@@ -2913,231 +2880,283 @@ body.booting .app-shell {
     if (TOK.dark) ctx.globalCompositeOperation = 'lighter';
 
     // Rings
-    ctx.lineWidth = 0.85;
-    for (const H of G.hubs) {
-      const dm = subDim(H.node.id);
-      const a = (focusHub && H === focusHub ? 0.22 : (0.045 + 0.055 * H.br)) * dm;
-      ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
-      ctx.beginPath();
-      if (is3D) {
-        for (let i = 0; i <= 72; i++) {
-          const ang = (i / 72) * Math.PI * 2;
-          const pt = project(ap3(H.M3, [Math.cos(ang) * H.R, 0, Math.sin(ang) * H.R]));
-          i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]);
+    if (introRingA > 0.01) {
+      ctx.lineWidth = 0.85;
+      for (const H of G.hubs) {
+        const dm = subDim(H.node.id);
+        const a = (focusHub && H === focusHub ? 0.22 : (0.045 + 0.055 * H.br)) * dm * introRingA;
+        ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+        ctx.beginPath();
+        if (is3D) {
+          for (let i = 0; i <= 72; i++) {
+            const ang = (i / 72) * Math.PI * 2;
+            const pt = project(ap3(H.M3, [Math.cos(ang) * H.R * introSpread, 0, Math.sin(ang) * H.R * introSpread]));
+            i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1]);
+          }
+        } else {
+          ctx.arc(sunS[0], sunS[1], H.R * introSpread * baseScale, 0, Math.PI * 2);
         }
-      } else {
-        ctx.arc(sunS[0], sunS[1], H.R * baseScale, 0, Math.PI * 2);
+        ctx.stroke();
       }
-      ctx.stroke();
     }
 
     // Core spokes
-    ctx.lineWidth = 0.65;
-    for (const H of G.hubs) {
-      const a = (H.node.status === 'work' ? 0.12 : 0.055) * webAlpha * subDim(H.node.id);
-      ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(sunS[0], sunS[1]);
-      ctx.lineTo(H.s[0], H.s[1]);
-      ctx.stroke();
+    if (webAlpha > 0.005) {
+      ctx.lineWidth = 0.65;
+      for (const H of G.hubs) {
+        const a = (H.node.status === 'work' ? 0.12 : 0.055) * webAlpha * subDim(H.node.id);
+        ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(sunS[0], sunS[1]);
+        ctx.lineTo(H.s[0], H.s[1]);
+        ctx.stroke();
+      }
     }
 
     // Local cluster edges
-    ctx.lineWidth = 0.6;
-    for (const [A, B, weight] of G.localEdges) {
-      const hubId = A.H ? A.H.node.id : A.node.id;
-      const a = 0.14 * weight * webAlpha * subDim(hubId) * depthAlpha((A.s[2] + B.s[2]) * 0.5);
-      if (a < 0.01) continue;
-      ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(A.s[0], A.s[1]);
-      ctx.lineTo(B.s[0], B.s[1]);
-      ctx.stroke();
+    if (webAlpha > 0.005) {
+      ctx.lineWidth = 0.6;
+      for (const [A, B, weight] of G.localEdges) {
+        const hubId = A.H ? A.H.node.id : A.node.id;
+        const a = 0.14 * weight * webAlpha * subDim(hubId) * depthAlpha((A.s[2] + B.s[2]) * 0.5);
+        if (a < 0.01) continue;
+        ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(A.s[0], A.s[1]);
+        ctx.lineTo(B.s[0], B.s[1]);
+        ctx.stroke();
+      }
     }
 
     // Proximity web
-    const proxMax = Math.max(54, Math.min(108, 78 * zs));
-    const proxMaxSq = proxMax * proxMax;
-    ctx.lineWidth = 0.5;
-    const starStep = Math.max(1, Math.ceil(G.stars.length / 320));
-    for (let i = 0; i < G.stars.length; i += starStep) {
-      const A = G.stars[i];
-      let c = 0;
-      for (let j = i + starStep; j < G.stars.length && c < 3; j += starStep) {
-        const B = G.stars[j];
-        if (A.H === B.H) continue;
-        const dx = A.s[0] - B.s[0], dy = A.s[1] - B.s[1], dSq = dx * dx + dy * dy;
-        if (dSq < proxMaxSq) {
-          c++;
-          const a = 0.11 * (1 - Math.sqrt(dSq) / proxMax) * webAlpha * Math.min(subDim(A.H.node.id), subDim(B.H.node.id));
-          if (a > 0.01) {
-            ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(A.s[0], A.s[1]);
-            ctx.lineTo(B.s[0], B.s[1]);
-            ctx.stroke();
+    if (webAlpha > 0.005) {
+      const proxMax = Math.max(54, Math.min(108, 78 * zs));
+      const proxMaxSq = proxMax * proxMax;
+      ctx.lineWidth = 0.5;
+      const starStep = Math.max(1, Math.ceil(G.stars.length / 320));
+      for (let i = 0; i < G.stars.length; i += starStep) {
+        const A = G.stars[i];
+        let c = 0;
+        for (let j = i + starStep; j < G.stars.length && c < 3; j += starStep) {
+          const B = G.stars[j];
+          if (A.H === B.H) continue;
+          const dx = A.s[0] - B.s[0], dy = A.s[1] - B.s[1], dSq = dx * dx + dy * dy;
+          if (dSq < proxMaxSq) {
+            c++;
+            const a = 0.11 * (1 - Math.sqrt(dSq) / proxMax) * webAlpha * Math.min(subDim(A.H.node.id), subDim(B.H.node.id));
+            if (a > 0.01) {
+              ctx.strokeStyle = `rgba(${TOK.rgb},${a.toFixed(3)})`;
+              ctx.beginPath();
+              ctx.moveTo(A.s[0], A.s[1]);
+              ctx.lineTo(B.s[0], B.s[1]);
+              ctx.stroke();
+            }
           }
         }
       }
     }
 
     // Wikilink beams
-    for (const edge of G.linkEdges) {
-      const A = edge.from.s, B = edge.toHub.s;
-      const isDirect = focusHub && (edge.fromHub === focusHub || edge.toHub === focusHub);
-      const involvesWork = edge.fromHub.node.status === 'work' || edge.toHub.node.status === 'work';
-      if (isDirect) {
-        ctx.strokeStyle = `rgba(${(!TOK.mono && involvesWork) ? TOK.workRgb : TOK.rgb},${TOK.dark ? 0.68 : 0.72})`;
-        ctx.lineWidth = 1.1;
-      } else {
-        ctx.strokeStyle = `rgba(${TOK.rgb},${(focusHub ? (focusMode ? 0.04 : 0.09) : 0.22 * webAlpha).toFixed(3)})`;
-        ctx.lineWidth = 0.7;
+    if (introWebA > 0.01) {
+      for (const edge of G.linkEdges) {
+        const A = edge.from.s, B = edge.toHub.s;
+        const isDirect = focusHub && (edge.fromHub === focusHub || edge.toHub === focusHub);
+        const involvesWork = edge.fromHub.node.status === 'work' || edge.toHub.node.status === 'work';
+        if (isDirect) {
+          ctx.strokeStyle = `rgba(${(!TOK.mono && involvesWork) ? TOK.workRgb : TOK.rgb},${((TOK.dark ? 0.68 : 0.72) * introWebA).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+        } else {
+          ctx.strokeStyle = `rgba(${TOK.rgb},${((focusHub ? (focusMode ? 0.04 : 0.09) : 0.22 * (PREFS.web / 100)) * introWebA).toFixed(3)})`;
+          ctx.lineWidth = 0.7;
+        }
+        ctx.beginPath();
+        ctx.moveTo(A[0], A[1]);
+        ctx.lineTo(B[0], B[1]);
+        ctx.stroke();
       }
-      ctx.beginPath();
-      ctx.moveTo(A[0], A[1]);
-      ctx.lineTo(B[0], B[1]);
-      ctx.stroke();
     }
 
     // Comets
     cometPick = [];
-    for (const C of G.comets) {
-      const tailLen = 0.48, segs = 12;
-      for (let s = 0; s < segs; s++) {
-        const t0 = s / segs, t1 = (s + 1) / segs;
-        const a0 = C.ang - tailLen * (1 - t0), a1 = C.ang - tailLen * (1 - t1);
-        const p0 = project(is3D ? ap3(C.M3, [Math.cos(a0) * C.R, 0, Math.sin(a0) * C.R]) : [Math.cos(a0) * C.R, Math.sin(a0) * C.R, 0]);
-        const p1 = project(is3D ? ap3(C.M3, [Math.cos(a1) * C.R, 0, Math.sin(a1) * C.R]) : [Math.cos(a1) * C.R, Math.sin(a1) * C.R, 0]);
-        ctx.strokeStyle = `rgba(${TOK.rgb},${(t1 * t1 * 0.38 * depthAlpha(p1[2])).toFixed(3)})`;
-        ctx.lineWidth = 0.55 + t1 * 1.05;
-        ctx.beginPath();
-        ctx.moveTo(p0[0], p0[1]);
-        ctx.lineTo(p1[0], p1[1]);
-        ctx.stroke();
+    if (introStarA > 0.01) {
+      for (const C of G.comets) {
+        const tailLen = 0.48, segs = 12;
+        for (let s = 0; s < segs; s++) {
+          const t0 = s / segs, t1 = (s + 1) / segs;
+          const a0 = C.ang - tailLen * (1 - t0), a1 = C.ang - tailLen * (1 - t1);
+          const rNow = C.R * introSpread;
+          const p0 = project(is3D ? ap3(C.M3, [Math.cos(a0) * rNow, 0, Math.sin(a0) * rNow]) : [Math.cos(a0) * rNow, Math.sin(a0) * rNow, 0]);
+          const p1 = project(is3D ? ap3(C.M3, [Math.cos(a1) * rNow, 0, Math.sin(a1) * rNow]) : [Math.cos(a1) * rNow, Math.sin(a1) * rNow, 0]);
+          ctx.strokeStyle = `rgba(${TOK.rgb},${(t1 * t1 * 0.38 * depthAlpha(p1[2]) * introStarA).toFixed(3)})`;
+          ctx.lineWidth = 0.55 + t1 * 1.05;
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]);
+          ctx.lineTo(p1[0], p1[1]);
+          ctx.stroke();
+        }
+        const k = C.s[2], sz = 14 * k * zs * glowScale;
+        ctx.globalAlpha = depthAlpha(k) * 0.85 * introStarA;
+        ctx.drawImage(SPR.star, C.s[0] - sz / 2, C.s[1] - sz / 2, sz, sz);
+        cometPick.push({ item: C.item, x: C.s[0], y: C.s[1] });
       }
-      const k = C.s[2], sz = 14 * k * zs * glowScale;
-      ctx.globalAlpha = depthAlpha(k) * 0.85;
-      ctx.drawImage(SPR.star, C.s[0] - sz / 2, C.s[1] - sz / 2, sz, sz);
-      cometPick.push({ item: C.item, x: C.s[0], y: C.s[1] });
     }
 
     // Singularity
-    const sunSize = Math.min(W, H) * 0.25 * sunS[2] * zs * glowScale;
-    ctx.globalAlpha = TOK.dark ? 0.94 : 0.72;
-    ctx.drawImage(SPR.sun, sunS[0] - sunSize / 2, sunS[1] - sunSize / 2, sunSize, sunSize);
-    const coreDot = 22 * sunS[2] * zs;
-    ctx.globalAlpha = 1;
-    ctx.drawImage(SPR.star, sunS[0] - coreDot / 2, sunS[1] - coreDot / 2, coreDot, coreDot);
-
-    // Note stars
-    for (const st of G.stars) {
-      const k = st.s[2], sz = (st.real ? 10 : 7) * k * zs * (0.65 + 0.35 * glowScale);
-      ctx.globalAlpha = depthAlpha(k) * (st.real ? 0.78 : 0.40) * subDim(st.H.node.id);
-      ctx.drawImage(SPR.star, st.s[0] - sz / 2, st.s[1] - sz / 2, sz, sz);
+    if (introSunA > 0.005) {
+      const sunSize = Math.min(W, H) * 0.25 * sunS[2] * zs * glowScale * introSunBoost;
+      ctx.globalAlpha = (TOK.dark ? 0.94 : 0.72) * introSunA;
+      ctx.drawImage(SPR.sun, sunS[0] - sunSize / 2, sunS[1] - sunSize / 2, sunSize, sunSize);
+      const coreDot = 22 * sunS[2] * zs * (0.65 + 0.35 * introSunBoost);
+      ctx.globalAlpha = introSunA;
+      ctx.drawImage(SPR.star, sunS[0] - coreDot / 2, sunS[1] - coreDot / 2, coreDot, coreDot);
     }
 
-    // Hub stars
-    for (const H of G.hubs) {
-      const k = H.s[2], st = H.node.status;
-      const spr = st === 'work' ? SPR.work : st === 'done' ? SPR.done : st === 'pause' ? SPR.pause : SPR.star;
-      const sz = (st === 'work' ? 36 : st === 'done' ? 28 : st === 'idea' ? 25 : 21) * k * zs * (0.65 + 0.35 * glowScale);
-      ctx.globalAlpha = depthAlpha(k) * H.br * subDim(H.node.id);
-      ctx.drawImage(spr, H.s[0] - sz / 2, H.s[1] - sz / 2, sz, sz);
+    // Note stars
+    if (introStarA > 0.01) {
+      for (const st of G.stars) {
+        const k = st.s[2], sz = (st.real ? 10 : 7) * k * zs * (0.65 + 0.35 * glowScale);
+        ctx.globalAlpha = depthAlpha(k) * (st.real ? 0.78 : 0.40) * subDim(st.H.node.id) * introStarA;
+        ctx.drawImage(SPR.star, st.s[0] - sz / 2, st.s[1] - sz / 2, sz, sz);
+      }
+
+      // Hub stars
+      for (const H of G.hubs) {
+        const k = H.s[2], st = H.node.status;
+        const spr = st === 'work' ? SPR.work : st === 'done' ? SPR.done : st === 'pause' ? SPR.pause : SPR.star;
+        const sz = (st === 'work' ? 36 : st === 'done' ? 28 : st === 'idea' ? 25 : 21) * k * zs * (0.65 + 0.35 * glowScale);
+        ctx.globalAlpha = depthAlpha(k) * H.br * subDim(H.node.id) * introStarA;
+        ctx.drawImage(spr, H.s[0] - sz / 2, H.s[1] - sz / 2, sz, sz);
+      }
+    }
+
+    // Hero Launch Comet (sweeps a tilted elliptical arc & ignites the singularity!)
+    if (introT >= 0 && introT < 880) {
+      const cometFade = introT < 560 ? 1 : 1 - easeOutCubic((introT - 560) / 320);
+      const sweep = easeInOutCubic(clamp01(introT / 700));
+      const rx = Math.min(W * 0.40, Math.max(190, H * 0.42), 360);
+      const ry = rx * 0.42;
+      const tilt = -0.20, ct = Math.cos(tilt), st = Math.sin(tilt);
+      const ptAt = a => {
+        const ex = Math.cos(a) * rx, ey = Math.sin(a) * ry;
+        return [sunS[0] + ex * ct - ey * st, sunS[1] + ex * st + ey * ct];
+      };
+      const aHead = -Math.PI * 0.94 + sweep * Math.PI * 1.44;
+      const tailSpan = 0.80, segs = 26;
+      ctx.lineCap = 'round';
+      for (let s = 0; s < segs; s++) {
+        const f0 = s / segs, f1 = (s + 1) / segs;
+        const [x0, y0] = ptAt(aHead - tailSpan * (1 - f0));
+        const [x1, y1] = ptAt(aHead - tailSpan * (1 - f1));
+        ctx.strokeStyle = `rgba(${TOK.rgb},${(f1 * f1 * 0.78 * cometFade).toFixed(3)})`;
+        ctx.lineWidth = 0.6 + f1 * 2.1;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+      }
+      const [hx, hy] = ptAt(aHead);
+      const headSz = 34 * (0.7 + 0.3 * glowScale);
+      ctx.globalAlpha = cometFade;
+      ctx.drawImage(SPR.star, hx - headSz / 2, hy - headSz / 2, headSz, headSz);
+      const coreSz = 12;
+      ctx.drawImage(SPR.star, hx - coreSz / 2, hy - coreSz / 2, coreSz, coreSz);
     }
 
     ctx.restore();
 
     // Screen-space labels with collision avoidance
-    ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const sortedHubs = [...G.hubs].sort((a, b) => b.s[2] - a.s[2]);
-    const placedLabels = [{ x: sunS[0], y: sunS[1], w: 46, h: 44 }];
+    if (introLabelA > 0.02) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const sortedHubs = [...G.hubs].sort((a, b) => b.s[2] - a.s[2]);
+      const placedLabels = [{ x: sunS[0], y: sunS[1], w: 46, h: 44 }];
 
-    for (const H of sortedHubs) {
-      const [sx, sy, k] = H.s;
-      const isSel = H.node.id === S.sel;
-      const isHov = H.node.id === hoveredId;
-      const dm = subDim(H.node.id);
-      const da = depthAlpha(k);
+      for (const H of sortedHubs) {
+        const [sx, sy, k] = H.s;
+        const isSel = H.node.id === S.sel;
+        const isHov = H.node.id === hoveredId;
+        const dm = subDim(H.node.id);
+        const da = depthAlpha(k);
 
-      if (isSel || isHov) {
-        ctx.globalAlpha = isSel ? 0.9 : 0.5;
-        ctx.strokeStyle = TOK.ink;
-        ctx.lineWidth = isSel ? 1.2 : 0.85;
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(10, 11 * k * zs + 3), 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      if (!TOK.dark || H.node.status === 'pause') {
-        ctx.globalAlpha = da * dm;
-        if (H.node.status === 'pause') {
-          ctx.strokeStyle = `rgba(${TOK.pauseRgb},0.85)`;
-          ctx.lineWidth = 1.1;
+        if (isSel || isHov) {
+          ctx.globalAlpha = (isSel ? 0.9 : 0.5) * introLabelA;
+          ctx.strokeStyle = TOK.ink;
+          ctx.lineWidth = isSel ? 1.2 : 0.85;
           ctx.beginPath();
-          ctx.arc(sx, sy, 3.6 * k, 0, Math.PI * 2);
+          ctx.arc(sx, sy, Math.max(10, 11 * k * zs + 3), 0, Math.PI * 2);
           ctx.stroke();
-        } else {
-          ctx.fillStyle = H.node.status === 'work' && !TOK.mono ? `rgb(${TOK.workRgb})`
-                        : H.node.status === 'done' && !TOK.mono ? `rgb(${TOK.doneRgb})` : TOK.ink;
-          ctx.beginPath();
-          ctx.arc(sx, sy, (H.node.status === 'work' ? 3.5 : 2.6) * Math.min(1.4, k), 0, Math.PI * 2);
-          ctx.fill();
+        }
+
+        if (!TOK.dark || H.node.status === 'pause') {
+          ctx.globalAlpha = da * dm * introLabelA;
+          if (H.node.status === 'pause') {
+            ctx.strokeStyle = `rgba(${TOK.pauseRgb},0.85)`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.6 * k, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = H.node.status === 'work' && !TOK.mono ? `rgb(${TOK.workRgb})`
+                          : H.node.status === 'done' && !TOK.mono ? `rgb(${TOK.doneRgb})` : TOK.ink;
+            ctx.beginPath();
+            ctx.arc(sx, sy, (H.node.status === 'work' ? 3.5 : 2.6) * Math.min(1.4, k), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        const label = H.node.name.length > 22 ? H.node.name.slice(0, 21) + '…' : H.node.name;
+        const fontSize = Math.round((isSel || isHov ? 12 : 11) + Math.min(1.5, Math.max(0, (k - 0.9) * 2)));
+        ctx.font = `${isSel || isHov ? 600 : 500} ${fontSize}px "Inter", system-ui, sans-serif`;
+        const tw = ctx.measureText(label).width;
+        const wantSub = zoom >= 0.72 && (k > 0.72 || isSel || isHov);
+        const offsetBelow = Math.max(15, 12 * k * zs + 7);
+        const clampX = x => Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, x));
+
+        const fullW = Math.max(tw + 16, wantSub ? 76 : 56);
+        const fullH = wantSub ? 32 : 18;
+        const collidesBox = (x, cy, bw, bh) => placedLabels.some(b =>
+          Math.abs(x - b.x) < (bw + b.w) * 0.50 && Math.abs(cy - b.y) < (bh + b.h) * 0.50
+        );
+        const candidates = [
+          [clampX(sx), sy + offsetBelow],
+          [clampX(sx), sy - offsetBelow - (wantSub ? 12 : 4)],
+          [clampX(sx + tw / 2 + 16), sy],
+          [clampX(sx - tw / 2 - 16), sy],
+          [clampX(sx), sy + offsetBelow + 24]
+        ];
+        let lx = candidates[0][0], ly = candidates[0][1], showSub = wantSub;
+        if (!isSel && !isHov) {
+          const freeFull = candidates.find(([cx, cy]) => !collidesBox(cx, cy + (wantSub ? 6 : 0), fullW, fullH));
+          if (freeFull) { lx = freeFull[0]; ly = freeFull[1]; }
+          else {
+            showSub = false;
+            const freeTitle = candidates.find(([cx, cy]) => !collidesBox(cx, cy, tw + 12, 18));
+            if (freeTitle) { lx = freeTitle[0]; ly = freeTitle[1]; }
+          }
+        }
+        placedLabels.push({ x: lx, y: ly + (showSub ? 6 : 0), w: showSub ? fullW : tw + 12, h: showSub ? fullH : 18 });
+
+        const baseAlpha = (isSel || isHov ? 1 : Math.min(1, da * (0.52 + 0.48 * H.br)) * dm) * introLabelA;
+        ctx.globalAlpha = baseAlpha;
+        ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.82)' : 'rgba(243,243,241,0.88)';
+        ctx.fillRect(lx - tw / 2 - 4, ly - 7, tw + 8, 14);
+        ctx.fillStyle = isSel || isHov ? TOK.ink : (TOK.dark ? '#EBEBF2' : '#121216');
+        ctx.fillText(label, lx, ly);
+
+        if (showSub) {
+          const sub = isSel || isHov ? statusLabel(H.node.status).toLowerCase() : plUnit(H.lineCount, 'line');
+          ctx.globalAlpha = baseAlpha * 0.78;
+          ctx.font = '400 9.5px "JetBrains Mono", monospace';
+          const stw = ctx.measureText(sub).width;
+          ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.72)' : 'rgba(243,243,241,0.80)';
+          ctx.fillRect(lx - stw / 2 - 3, ly + 7, stw + 6, 11);
+          ctx.fillStyle = TOK.dark ? '#8E8E9A' : '#585862';
+          ctx.fillText(sub, lx, ly + 12.5);
         }
       }
-
-      const label = H.node.name.length > 22 ? H.node.name.slice(0, 21) + '…' : H.node.name;
-      const fontSize = Math.round((isSel || isHov ? 12 : 11) + Math.min(1.5, Math.max(0, (k - 0.9) * 2)));
-      ctx.font = `${isSel || isHov ? 600 : 500} ${fontSize}px "Inter", system-ui, sans-serif`;
-      const tw = ctx.measureText(label).width;
-      const wantSub = zoom >= 0.72 && (k > 0.72 || isSel || isHov);
-      const offsetBelow = Math.max(15, 12 * k * zs + 7);
-      const clampX = x => Math.max(tw / 2 + 12, Math.min(W - tw / 2 - 12, x));
-
-      const fullW = Math.max(tw + 16, wantSub ? 76 : 56);
-      const fullH = wantSub ? 32 : 18;
-      const collidesBox = (x, cy, bw, bh) => placedLabels.some(b =>
-        Math.abs(x - b.x) < (bw + b.w) * 0.50 && Math.abs(cy - b.y) < (bh + b.h) * 0.50
-      );
-      const candidates = [
-        [clampX(sx), sy + offsetBelow],
-        [clampX(sx), sy - offsetBelow - (wantSub ? 12 : 4)],
-        [clampX(sx + tw / 2 + 16), sy],
-        [clampX(sx - tw / 2 - 16), sy],
-        [clampX(sx), sy + offsetBelow + 24]
-      ];
-      let lx = candidates[0][0], ly = candidates[0][1], showSub = wantSub;
-      if (!isSel && !isHov) {
-        const freeFull = candidates.find(([cx, cy]) => !collidesBox(cx, cy + (wantSub ? 6 : 0), fullW, fullH));
-        if (freeFull) { lx = freeFull[0]; ly = freeFull[1]; }
-        else {
-          showSub = false;
-          const freeTitle = candidates.find(([cx, cy]) => !collidesBox(cx, cy, tw + 12, 18));
-          if (freeTitle) { lx = freeTitle[0]; ly = freeTitle[1]; }
-        }
-      }
-      placedLabels.push({ x: lx, y: ly + (showSub ? 6 : 0), w: showSub ? fullW : tw + 12, h: showSub ? fullH : 18 });
-
-      const baseAlpha = isSel || isHov ? 1 : Math.min(1, da * (0.52 + 0.48 * H.br)) * dm;
-      ctx.globalAlpha = baseAlpha;
-      ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.82)' : 'rgba(243,243,241,0.88)';
-      ctx.fillRect(lx - tw / 2 - 4, ly - 7, tw + 8, 14);
-      ctx.fillStyle = isSel || isHov ? TOK.ink : (TOK.dark ? '#EBEBF2' : '#121216');
-      ctx.fillText(label, lx, ly);
-
-      if (showSub) {
-        const sub = isSel || isHov ? statusLabel(H.node.status).toLowerCase() : plUnit(H.lineCount, 'line');
-        ctx.globalAlpha = baseAlpha * 0.78;
-        ctx.font = '400 9.5px "JetBrains Mono", monospace';
-        const stw = ctx.measureText(sub).width;
-        ctx.fillStyle = TOK.dark ? 'rgba(3,3,4,0.72)' : 'rgba(243,243,241,0.80)';
-        ctx.fillRect(lx - stw / 2 - 3, ly + 7, stw + 6, 11);
-        ctx.fillStyle = TOK.dark ? '#8E8E9A' : '#585862';
-        ctx.fillText(sub, lx, ly + 12.5);
-      }
+      ctx.restore();
     }
-    ctx.restore();
 
     pickList = [
       ...G.hubs.map(H => ({ x: H.s[0], y: H.s[1], node: H.node, r: 18 })),
@@ -4359,30 +4378,8 @@ body.booting .app-shell {
   };
   window.addEventListener('appinstalled', () => { installBtn.hidden = true; showToast(t('toastInstalled')); });
 
-  // Boot (auto-reopen last desktop .md vault + subtle launch reveal)
-  function finishLaunchReveal(immediate = false) {
-    const splash = document.getElementById('bootSplash');
-    if (!document.body.classList.contains('booting') && !splash) return;
-    if (!reduceMotion && !immediate) {
-      zoom = 0.84;
-      if (PREFS.dim === '3d') Rv = mul3(Ry(-0.14), V3_DEFAULT());
-    }
-    document.body.classList.remove('booting');
-    if (!splash) return;
-    if (reduceMotion || immediate) {
-      splash.remove();
-      return;
-    }
-    splash.classList.add('is-leaving');
-    setTimeout(() => splash.remove(), 420);
-  }
-
+  // Boot (auto-reopen last desktop .md vault + native Comet Ignition launch reveal)
   async function boot() {
-    const t0 = performance.now();
-    const skipSplash = () => finishLaunchReveal(true);
-    window.addEventListener('pointerdown', skipSplash, { once: true });
-    window.addEventListener('keydown', skipSplash, { once: true });
-
     applyPrefs();
     setMode(PREFS.mode);
     if (desktop) {
@@ -4396,15 +4393,20 @@ body.booting .app-shell {
     }
     resize();
     renderAllViews();
-    requestAnimationFrame(frame);
 
-    const minBeat = reduceMotion ? 0 : 440;
-    const wait = Math.max(0, minBeat - (performance.now() - t0));
-    setTimeout(() => {
-      window.removeEventListener('pointerdown', skipSplash);
-      window.removeEventListener('keydown', skipSplash);
-      finishLaunchReveal(false);
-    }, wait);
+    if (reduceMotion || PREFS.mode === 'editor') {
+      skipIntro();
+    } else {
+      introStart = performance.now();
+      window.addEventListener('pointerdown', skipIntro, { once: true });
+      window.addEventListener('keydown', skipIntro, { once: true });
+      setTimeout(() => {
+        window.removeEventListener('pointerdown', skipIntro);
+        window.removeEventListener('keydown', skipIntro);
+        document.body.classList.remove('intro-chrome');
+      }, 1200);
+    }
+    requestAnimationFrame(frame);
   }
   boot();
 })();
