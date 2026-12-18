@@ -1,16 +1,16 @@
-# Obsidian workspace & cache
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
-.obsidian/cache
-.trash/
-
-# Uncomment the line below if you don't want to track any Obsidian settings/plugins at all
-# .obsidian/
-
-# macOS & OS files
+# macOS & Windows OS files
 .DS_Store
 .AppleDouble
 .LSOverride
 ._*
 Thumbs.db
 desktop.ini
+
+# Editor & temporary files
+*.swp
+*.swo
+*~
+
+# Optional local build artifacts
+node_modules/
+dist/
