@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark" data-accent="smart">
+<html lang="en" data-theme="dark" data-accent="smart">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>mind-os</title>
-<meta name="description" content="Минималистичное приложение заметок на Markdown с 3D/2D графом связей в духе Obsidian.">
+<meta name="description" content="Minimalist 3D/2D orbital Markdown knowledge graph and project app inspired by Obsidian.">
 <meta name="theme-color" content="#030304" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1173,64 +1173,64 @@ body.drawer-open aside.drawer {
   <!-- Native-style Minimalist Topbar -->
   <header class="topbar">
     <div class="tb-left">
-      <button class="icon-btn" id="toggleSidebarBtn" title="Показать/скрыть список файлов" style="display:none;">
+      <button class="icon-btn" id="toggleSidebarBtn" data-i18n-title="toggleSidebarTitle" title="Toggle file explorer" style="display:none;">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
           <rect x="2" y="2.5" width="12" height="11" rx="1.8"/><path d="M6 2.5v11"/>
         </svg>
       </button>
-      <button class="vault-btn" id="vaultBtn" title="Выбрать папку хранилища (.md)">
+      <button class="vault-btn" id="vaultBtn" data-i18n-title="pickVaultTitle" title="Open local Markdown folder (.md)">
         <span class="vault-status-dot" id="vaultDot"></span>
         <span class="vault-name" id="vaultLabel">mind-os</span>
       </button>
-      <button class="btn hide-sm" id="searchTrigger" title="Быстрый поиск (/ или ⌘K)">
+      <button class="btn hide-sm" id="searchTrigger" data-i18n-title="searchTitle" title="Quick search (/ or ⌘K)">
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>
         </svg>
-        <span>Поиск</span>
+        <span data-i18n="search">Search</span>
         <span class="mono" style="font-size:10px;opacity:.55">/</span>
       </button>
     </div>
 
     <div class="tb-center">
-      <div class="mode-seg" id="modeSeg" role="tablist" aria-label="Режим рабочей области">
-        <button class="mode-btn active" data-mode-val="graph" title="Граф (⌘1)">Граф</button>
-        <button class="mode-btn hide-sm" data-mode-val="split" title="Граф + Редактор (⌘2)">Сплит</button>
-        <button class="mode-btn" data-mode-val="editor" title="Редактор заметок (⌘3)">Редактор</button>
+      <div class="mode-seg" id="modeSeg" role="tablist" aria-label="Workspace mode">
+        <button class="mode-btn active" data-mode-val="graph" data-i18n="modeGraph" data-i18n-title="modeGraphTitle" title="Graph (⌘1)">Graph</button>
+        <button class="mode-btn hide-sm" data-mode-val="split" data-i18n="modeSplit" data-i18n-title="modeSplitTitle" title="Graph + Editor (⌘2)">Split</button>
+        <button class="mode-btn" data-mode-val="editor" data-i18n="modeEditor" data-i18n-title="modeEditorTitle" title="Note Editor (⌘3)">Editor</button>
       </div>
     </div>
 
     <div class="tb-right">
-      <button class="btn" id="installBtn" hidden>Установить</button>
-      <button class="btn" id="inboxToggleBtn" title="Входящие">
-        <span class="hide-sm">Входящие</span>
+      <button class="btn" id="installBtn" data-i18n="install" hidden>Install</button>
+      <button class="btn" id="inboxToggleBtn" data-i18n-title="inbox" title="Inbox">
+        <span class="hide-sm" data-i18n="inbox">Inbox</span>
         <span class="badge" id="inboxBadge">0</span>
       </button>
-      <button class="btn" id="customizeBtn" aria-expanded="false">Вид</button>
-      <button class="btn btn-primary" id="addBtn" title="Новая заметка (N или ⌘N)">+ Заметка</button>
+      <button class="btn" id="customizeBtn" data-i18n="view" aria-expanded="false">View</button>
+      <button class="btn btn-primary" id="addBtn" data-i18n="newNoteBtn" data-i18n-title="newNoteTitle" title="New note (N or ⌘N)">+ Note</button>
     </div>
   </header>
 
   <!-- Main Workspace -->
   <div class="workspace">
     <!-- Left File Explorer (Editor Mode) -->
-    <aside class="explorer" id="explorer" aria-label="Проводник заметок">
+    <aside class="explorer" id="explorer" aria-label="Notes explorer">
       <div class="exp-head">
         <div class="exp-vault-row">
-          <span class="exp-vault-label" id="expVaultTitle">Хранилище</span>
+          <span class="exp-vault-label" id="expVaultTitle">Vault</span>
           <div style="display:flex;gap:3px;">
-            <button class="icon-btn" id="expOpenFolderBtn" title="Открыть папку .md" style="width:24px;height:24px;">
+            <button class="icon-btn" id="expOpenFolderBtn" data-i18n-title="openFolderMd" title="Open .md folder" style="width:24px;height:24px;">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M2 4.2A1.2 1.2 0 0 1 3.2 3h3l1.3 1.5h5.3A1.2 1.2 0 0 1 14 5.7v6.1a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 11.8V4.2Z"/>
               </svg>
             </button>
-            <button class="icon-btn" id="expReloadBtn" title="Обновить из папки" style="width:24px;height:24px;" hidden>
+            <button class="icon-btn" id="expReloadBtn" data-i18n-title="reloadFolder" title="Reload from folder" style="width:24px;height:24px;" hidden>
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M13 8a5 5 0 1 1-1.5-3.6M13 3v2.5h-2.5"/>
               </svg>
             </button>
           </div>
         </div>
-        <input class="search-input" id="expSearch" placeholder="Фильтр заметок…">
+        <input class="search-input" id="expSearch" data-i18n-ph="filterNotes" placeholder="Filter notes…">
         <div class="filter-strip" id="expFilters"></div>
       </div>
       <div class="exp-list-wrap" id="expListWrap"></div>
@@ -1239,28 +1239,28 @@ body.drawer-open aside.drawer {
 
     <!-- 3D/2D Constellation Graph Pane -->
     <section class="graph-pane" id="graphPane">
-      <canvas id="cv" aria-label="Орбитальный граф знаний mind-os"></canvas>
+      <canvas id="cv" aria-label="mind-os orbital knowledge graph"></canvas>
 
       <div class="demo-bar" id="demoBar" hidden>
-        <span id="demoText">Демо-пространство</span>
-        <button class="pill" id="demoOpenFolderBtn" style="height:22px;padding:0 9px;font-size:11px;">Папка .md</button>
-        <button class="pill pill-primary" id="exitDemoBtn" style="height:22px;padding:0 9px;font-size:11px;">Начать своё</button>
+        <span id="demoText">Demo space</span>
+        <button class="pill" id="demoOpenFolderBtn" data-i18n="folderMd" style="height:22px;padding:0 9px;font-size:11px;">.md Folder</button>
+        <button class="pill pill-primary" id="exitDemoBtn" style="height:22px;padding:0 9px;font-size:11px;">Start my own</button>
       </div>
 
       <div class="graph-hud-tr">
-        <button class="pill hide-sm" id="openListPill" title="Список всех заметок">Список</button>
-        <button class="pill hide-sm" id="resetViewBtn" title="Сбросить вид (R)">Сброс</button>
-        <button class="pill hide-sm" id="focusBtn" title="Фокус (F)">Фокус <span class="mono" style="opacity:.6">F</span></button>
+        <button class="pill hide-sm" id="openListPill" data-i18n="list" data-i18n-title="listTitle" title="All notes list">List</button>
+        <button class="pill hide-sm" id="resetViewBtn" data-i18n="reset" data-i18n-title="resetTitle" title="Reset view (R)">Reset</button>
+        <button class="pill hide-sm" id="focusBtn" data-i18n-title="focusTitle" title="Focus (F)"><span data-i18n="focus">Focus</span> <span class="mono" style="opacity:.6">F</span></button>
       </div>
 
       <div class="empty-overlay" id="emptyOverlay" hidden>
         <div class="empty-card">
-          <h2 id="emptyTitle">Чистое хранилище</h2>
-          <p>Открой локальную папку для настоящих <span class="mono">.md</span>-файлов (как в Obsidian) или создай первую заметку прямо здесь.</p>
+          <h2 id="emptyTitle" data-i18n="emptyVaultTitle">Clean vault</h2>
+          <p id="emptyDesc">Open a local folder for real <span class="mono">.md</span> files (Obsidian-compatible) or create your first note here.</p>
           <div class="empty-actions">
-            <button class="pill pill-primary" id="emptyOpenFolderBtn">Открыть папку .md</button>
-            <button class="pill" id="emptyAddBtn">+ Новая заметка</button>
-            <button class="pill" id="emptyDemoBtn">Демо</button>
+            <button class="pill pill-primary" id="emptyOpenFolderBtn" data-i18n="openFolderMd">Open .md folder</button>
+            <button class="pill" id="emptyAddBtn" data-i18n="newNoteLong">+ New note</button>
+            <button class="pill" id="emptyDemoBtn" data-i18n="demoShort">Demo</button>
           </div>
         </div>
       </div>
@@ -1270,50 +1270,58 @@ body.drawer-open aside.drawer {
       </div>
 
       <div class="graph-hud-br">
-        <span class="hint-text" id="hintText">тяни — вращать 3D · Shift/ПКМ — сдвиг · колесо — зум</span>
-        <button class="pill" id="motionBtn" title="Пауза / Движение (Пробел)" style="height:25px;padding:0 9px;font-size:11px;">
+        <span class="hint-text" id="hintText">drag — rotate 3D · Shift/right-drag — pan · scroll — zoom</span>
+        <button class="pill" id="motionBtn" data-i18n-title="motionTitle" title="Pause / Resume (Space)" style="height:25px;padding:0 9px;font-size:11px;">
           <span id="motionIcon">❚❚</span>
-          <span id="motionLabel">Пауза</span>
+          <span id="motionLabel">Pause</span>
         </button>
       </div>
     </section>
 
     <!-- Dedicated Obsidian-Style Markdown Editor Pane (Split & Editor Modes) -->
-    <section class="editor-pane" id="editorPane" aria-label="Редактор заметки"></section>
+    <section class="editor-pane" id="editorPane" aria-label="Note editor"></section>
   </div>
 </div>
 
 <!-- Customize & Vault Popover -->
 <div class="popover" id="customizePop">
-  <div class="pop-title">Отображение</div>
+  <div class="pop-title" data-i18n="display">Display</div>
 
   <div class="pop-group">
-    <div class="pop-row"><span>Проекция</span></div>
+    <div class="pop-row"><span data-i18n="language">Language</span></div>
+    <div class="seg-2" id="langSeg">
+      <button class="seg-btn active" data-lang-val="en">English</button>
+      <button class="seg-btn" data-lang-val="ru">Русский</button>
+    </div>
+  </div>
+
+  <div class="pop-group">
+    <div class="pop-row"><span data-i18n="projection">Projection</span></div>
     <div class="seg-2" id="dimSeg">
-      <button class="seg-btn active" data-dim-val="3d">3D космос</button>
-      <button class="seg-btn" data-dim-val="2d">2D карта</button>
+      <button class="seg-btn active" data-dim-val="3d" data-i18n="dim3d">3D space</button>
+      <button class="seg-btn" data-dim-val="2d" data-i18n="dim2d">2D map</button>
     </div>
   </div>
 
   <div class="pop-group">
-    <div class="pop-row"><span>Тема</span></div>
+    <div class="pop-row"><span data-i18n="theme">Theme</span></div>
     <div class="seg-2" id="themeSeg">
-      <button class="seg-btn active" data-theme-val="dark">Обсидиан</button>
-      <button class="seg-btn" data-theme-val="light">Бумага</button>
+      <button class="seg-btn active" data-theme-val="dark" data-i18n="themeDark">Obsidian</button>
+      <button class="seg-btn" data-theme-val="light" data-i18n="themeLight">Paper</button>
     </div>
   </div>
 
   <div class="pop-group">
-    <div class="pop-row"><span>Цвет</span></div>
+    <div class="pop-row"><span data-i18n="color">Color</span></div>
     <div class="seg-2" id="accentSeg">
-      <button class="seg-btn active" data-accent-val="smart">Акценты</button>
-      <button class="seg-btn" data-accent-val="mono">Чистый ч/б</button>
+      <button class="seg-btn active" data-accent-val="smart" data-i18n="colorSmart">Accents</button>
+      <button class="seg-btn" data-accent-val="mono" data-i18n="colorMono">Pure B&amp;W</button>
     </div>
   </div>
 
   <div class="pop-group">
     <div class="pop-row">
-      <span>Паутина связей</span>
+      <span data-i18n="webDensity">Web density</span>
       <span class="mono" id="webVal" style="font-size:11px">68%</span>
     </div>
     <input class="slider" id="webSlider" type="range" min="15" max="100" value="68">
@@ -1321,37 +1329,37 @@ body.drawer-open aside.drawer {
 
   <div class="pop-group">
     <div class="pop-row">
-      <span>Свечение</span>
+      <span data-i18n="glow">Glow</span>
       <span class="mono" id="glowVal" style="font-size:11px">85%</span>
     </div>
     <input class="slider" id="glowSlider" type="range" min="25" max="125" value="85">
   </div>
 
   <div class="pop-div"></div>
-  <div class="pop-title">Хранилище (.md / JSON)</div>
+  <div class="pop-title" data-i18n="vaultSection">Vault (.md / JSON)</div>
 
-  <button class="pop-action" id="popOpenFolder"><span>Открыть папку .md…</span><span class="mono">⌘O</span></button>
-  <button class="pop-action" id="popReloadFolder" hidden><span>Обновить из папки</span><span class="mono">↻</span></button>
-  <button class="pop-action" id="popRevealFolder" hidden><span>Показать папку в системе</span><span class="mono">↗</span></button>
-  <button class="pop-action" id="popCloseFolder" hidden><span>Закрыть папку</span><span class="mono">×</span></button>
-  <button class="pop-action" id="toggleDemoAction"><span id="toggleDemoLabel">Показать демо</span><span class="mono">demo</span></button>
-  <button class="pop-action" id="expJson"><span>Экспорт JSON</span><span class="mono">.json</span></button>
-  <button class="pop-action" id="impJson"><span>Импорт JSON</span><span class="mono">↑</span></button>
-  <button class="pop-action" id="expMdAll"><span>Экспорт сводки</span><span class="mono">.md</span></button>
-  <button class="pop-action danger" id="clearAllBtn"><span>Очистить локальное</span><span class="mono">×</span></button>
+  <button class="pop-action" id="popOpenFolder"><span data-i18n="openFolderDots">Open .md folder…</span><span class="mono">⌘O</span></button>
+  <button class="pop-action" id="popReloadFolder" hidden><span data-i18n="reloadFolder">Reload from folder</span><span class="mono">↻</span></button>
+  <button class="pop-action" id="popRevealFolder" hidden><span data-i18n="revealFolder">Reveal folder in OS</span><span class="mono">↗</span></button>
+  <button class="pop-action" id="popCloseFolder" hidden><span data-i18n="closeFolder">Close folder</span><span class="mono">×</span></button>
+  <button class="pop-action" id="toggleDemoAction"><span id="toggleDemoLabel">Show demo</span><span class="mono">demo</span></button>
+  <button class="pop-action" id="expJson"><span data-i18n="exportJson">Export JSON</span><span class="mono">.json</span></button>
+  <button class="pop-action" id="impJson"><span data-i18n="importJson">Import JSON</span><span class="mono">↑</span></button>
+  <button class="pop-action" id="expMdAll"><span data-i18n="exportMdAll">Export summary</span><span class="mono">.md</span></button>
+  <button class="pop-action danger" id="clearAllBtn"><span id="clearAllLabel" data-i18n="clearLocal">Clear local data</span><span class="mono">×</span></button>
   <input type="file" id="impFile" accept=".json,application/json" hidden>
 </div>
 
 <!-- Slide-Over Quick Inspector / Inbox Drawer (Graph Mode) -->
-<aside class="drawer" id="drawer" aria-label="Быстрая панель">
+<aside class="drawer" id="drawer" aria-label="Quick panel">
   <div class="sheet-handle" aria-hidden="true"></div>
   <div class="drawer-top">
     <div class="drawer-tabs">
-      <button class="drawer-tab active" data-tab="node">Заметка</button>
-      <button class="drawer-tab" data-tab="list">Все</button>
-      <button class="drawer-tab" data-tab="inbox">Входящие</button>
+      <button class="drawer-tab active" data-tab="node" data-i18n="tabNote">Note</button>
+      <button class="drawer-tab" data-tab="list" data-i18n="tabAll">All</button>
+      <button class="drawer-tab" data-tab="inbox" data-i18n="inbox">Inbox</button>
     </div>
-    <button class="icon-btn" id="closeDrawerBtn" title="Закрыть панель (Esc)" aria-label="Закрыть">
+    <button class="icon-btn" id="closeDrawerBtn" data-i18n-title="closePanel" title="Close panel (Esc)" aria-label="Close">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
         <path d="M4 4l8 8M12 4l-8 8"/>
       </svg>
@@ -1363,7 +1371,7 @@ body.drawer-open aside.drawer {
 <!-- Command Palette Search Modal -->
 <div class="cmd-backdrop" id="cmdBackdrop">
   <div class="cmd-box">
-    <input class="cmd-input" id="cmdInput" placeholder="Найти заметку или создать новую…" autocomplete="off">
+    <input class="cmd-input" id="cmdInput" data-i18n-ph="cmdPlaceholder" placeholder="Find a note or create a new one…" autocomplete="off">
     <div class="cmd-results" id="cmdResults"></div>
   </div>
 </div>
@@ -1382,17 +1390,283 @@ body.drawer-open aside.drawer {
   const PREFS_KEY = 'mind-os.prefs';
 
   const STATUSES = {
-    work:  { label: 'В работе', dot: 'dot-work',  spd: 0.000095, br: 1.00 },
-    idea:  { label: 'Идея',     dot: 'dot-idea',  spd: 0.000055, br: 0.78 },
-    pause: { label: 'Пауза',    dot: 'dot-pause', spd: 0.000020, br: 0.50 },
-    done:  { label: 'Готово',   dot: 'dot-done',  spd: 0.000014, br: 0.62 }
+    work:  { en: 'Active', ru: 'В работе', dot: 'dot-work',  spd: 0.000095, br: 1.00 },
+    idea:  { en: 'Idea',   ru: 'Идея',     dot: 'dot-idea',  spd: 0.000055, br: 0.78 },
+    pause: { en: 'Paused', ru: 'Пауза',    dot: 'dot-pause', spd: 0.000020, br: 0.50 },
+    done:  { en: 'Done',   ru: 'Готово',   dot: 'dot-done',  spd: 0.000014, br: 0.62 }
+  };
+
+  const I18N = {
+    en: {
+      toggleSidebarTitle: 'Toggle file explorer',
+      pickVaultTitle: 'Open local Markdown folder (.md)',
+      searchTitle: 'Quick search (/ or ⌘K)',
+      search: 'Search',
+      modeGraph: 'Graph', modeGraphTitle: 'Graph (⌘1)',
+      modeSplit: 'Split', modeSplitTitle: 'Graph + Editor (⌘2)',
+      modeEditor: 'Editor', modeEditorTitle: 'Note Editor (⌘3)',
+      install: 'Install',
+      inbox: 'Inbox',
+      view: 'View',
+      newNoteBtn: '+ Note', newNoteTitle: 'New note (N or ⌘N)',
+      openFolderMd: 'Open .md folder',
+      openFolderDots: 'Open .md folder…',
+      reloadFolder: 'Reload from folder',
+      revealFolder: 'Reveal folder in OS',
+      closeFolder: 'Close folder',
+      filterNotes: 'Filter notes…',
+      folderMd: '.md Folder',
+      list: 'List', listTitle: 'All notes list',
+      reset: 'Reset', resetTitle: 'Reset view (R)',
+      focus: 'Focus', focusTitle: 'Focus (F)',
+      emptyVaultTitle: 'Clean vault',
+      emptyVaultDescHtml: 'Open a local folder for real <span class="mono">.md</span> files (Obsidian-compatible) or create your first note here.',
+      newNoteLong: '+ New note',
+      demoShort: 'Demo',
+      motionTitle: 'Pause / Resume (Space)',
+      pause: 'Pause', resume: 'Play',
+      display: 'Display',
+      language: 'Language',
+      projection: 'Projection',
+      dim3d: '3D space', dim2d: '2D map',
+      theme: 'Theme',
+      themeDark: 'Obsidian', themeLight: 'Paper',
+      color: 'Color',
+      colorSmart: 'Accents', colorMono: 'Pure B&W',
+      webDensity: 'Web density',
+      glow: 'Glow',
+      vaultSection: 'Vault (.md / JSON)',
+      exportJson: 'Export JSON',
+      importJson: 'Import JSON',
+      exportMdAll: 'Export summary',
+      clearLocal: 'Clear local data',
+      confirmClearLocal: 'Clear all local data?',
+      tabNote: 'Note', tabAll: 'All',
+      closePanel: 'Close panel (Esc)',
+      cmdPlaceholder: 'Find a note or create a new one…',
+      untitled: 'Untitled',
+      newNoteName: 'New note',
+      demoSpace: 'Demo space',
+      demoUnsaved: 'Demo · edits not saved',
+      demoUnsavedToast: 'Demo is not saved — click "Start my own" or ".md Folder"',
+      demoStartOwn: 'Start my own',
+      demoReturnOwn: 'Back to mine',
+      demoExit: 'Exit demo',
+      demoShow: 'Show demo',
+      demoEnteredToast: 'Demo space (your notes are safe)',
+      demoBackVaultToast: 'Back to your vault',
+      demoCleanSpaceToast: 'Your clean space is ready',
+      vaultDemoBadge: 'mind-os · demo',
+      vaultDemoTitle: 'Demo Vault',
+      vaultLocalBadge: 'mind-os · local',
+      vaultLocalTitle: 'Local Vault',
+      emptyTelemetryPrefix: 'empty',
+      inboxAbbr: 'inbox',
+      hint3d: 'drag — rotate 3D · Shift/right-drag — pan · scroll — zoom',
+      hint2d: 'drag — pan · scroll — zoom · click — open',
+      noNoteTitle: 'No note selected',
+      noNoteDesc: 'Pick a note from the list or graph, or create a new one.',
+      demoInlineTag: '· demo',
+      read: 'Read', edit: 'Edit',
+      toggleReadTitle: 'Toggle reading / edit view (⌘E)',
+      inFolder: 'Reveal', revealFileTitle: 'Reveal file in Finder / Explorer',
+      saveMdCopyTitle: 'Download .md copy',
+      del: 'Delete', delConfirm: 'Delete?', delConfirmLong: 'Confirm delete?',
+      noteTitlePh: 'Note title',
+      status: 'Status',
+      nextStepShort: 'Next step',
+      nextStepLong: 'Next step',
+      nextStepPh: 'One concrete next action…',
+      fmtHeading: 'Heading', fmtBold: 'Bold (⌘B)', fmtItalic: 'Italic (⌘I)',
+      fmtTask: '☑ Task', fmtTaskTitle: 'Checklist', fmtQuote: 'Quote', fmtCode: 'Code', fmtLink: 'Link [[...]]',
+      fmtSampleBold: 'bold', fmtSampleItalic: 'italic', fmtSampleText: 'text', fmtSampleCode: 'code', fmtSampleLink: 'Note Name',
+      editorPh: 'Write in Markdown…\n\n## Heading\n- [ ] Task\nLink to another note: [[Note Name]]',
+      emptyPreview: 'Note is empty. Press ⌘E or click "Edit" to start writing.',
+      linksOut: 'Links to', linksIn: 'Backlinks', linksCreate: 'Create from link', linksQuick: 'Link with note',
+      linkedWithPrefix: 'Linked with',
+      allFilter: 'All',
+      noNotes: 'No notes.',
+      noNotesFound: 'No matching notes.',
+      quickThoughtPh: 'Quick thought…',
+      promoteNoteTitle: 'Promote to note',
+      emptyShort: 'Empty',
+      emptyInbox: 'Empty. Clear mind.',
+      onOuterOrbit: 'On outer orbit',
+      inboxInputPh: 'Thought, idea, task — Enter',
+      openInEditor: 'Open in editor ↗',
+      zoomInTitle: 'Focus node',
+      notesMdLabel: 'Notes (Markdown)',
+      linkHint: '[[link]]',
+      drawerNotesPh: 'Each line becomes a star, [[Name]] creates a link…',
+      cmdCreateNew: 'new',
+      cmdNothing: 'Nothing found',
+      toastViewReset: 'View reset',
+      toastFocusMode: 'Focus mode',
+      toastDim3d: '3D space mode',
+      toastDim2d: '2D map mode',
+      toastOpenFolderErr: 'Could not open folder',
+      toastFolderApiHint: 'Opening local .md folders works in the desktop app or Chrome / Edge',
+      toastFolderClosed: 'Folder closed',
+      toastTrash: 'Moved file to Trash',
+      toastDeleted: 'Note deleted',
+      toastSavedDisk: 'Saved to disk (.md)',
+      toastSaved: 'Saved',
+      toastExportJson: 'Exported mind-os-backup.json',
+      toastExportMd: 'Exported mind-os.md',
+      toastJsonErr: 'Could not parse JSON',
+      toastDiskProtected: 'Files on disk are protected from bulk clear',
+      toastLocalCleared: 'Local storage cleared',
+      toastInstalled: 'mind-os installed',
+      summaryNextStep: 'Next step',
+      summaryInbox: 'Inbox'
+    },
+    ru: {
+      toggleSidebarTitle: 'Показать/скрыть список файлов',
+      pickVaultTitle: 'Выбрать папку хранилища (.md)',
+      searchTitle: 'Быстрый поиск (/ или ⌘K)',
+      search: 'Поиск',
+      modeGraph: 'Граф', modeGraphTitle: 'Граф (⌘1)',
+      modeSplit: 'Сплит', modeSplitTitle: 'Граф + Редактор (⌘2)',
+      modeEditor: 'Редактор', modeEditorTitle: 'Редактор заметок (⌘3)',
+      install: 'Установить',
+      inbox: 'Входящие',
+      view: 'Вид',
+      newNoteBtn: '+ Заметка', newNoteTitle: 'Новая заметка (N или ⌘N)',
+      openFolderMd: 'Открыть папку .md',
+      openFolderDots: 'Открыть папку .md…',
+      reloadFolder: 'Обновить из папки',
+      revealFolder: 'Показать папку в системе',
+      closeFolder: 'Закрыть папку',
+      filterNotes: 'Фильтр заметок…',
+      folderMd: 'Папка .md',
+      list: 'Список', listTitle: 'Список всех заметок',
+      reset: 'Сброс', resetTitle: 'Сбросить вид (R)',
+      focus: 'Фокус', focusTitle: 'Фокус (F)',
+      emptyVaultTitle: 'Чистое хранилище',
+      emptyVaultDescHtml: 'Открой локальную папку для настоящих <span class="mono">.md</span>-файлов (как в Obsidian) или создай первую заметку прямо здесь.',
+      newNoteLong: '+ Новая заметка',
+      demoShort: 'Демо',
+      motionTitle: 'Пауза / Движение (Пробел)',
+      pause: 'Пауза', resume: 'Пуск',
+      display: 'Отображение',
+      language: 'Язык',
+      projection: 'Проекция',
+      dim3d: '3D космос', dim2d: '2D карта',
+      theme: 'Тема',
+      themeDark: 'Обсидиан', themeLight: 'Бумага',
+      color: 'Цвет',
+      colorSmart: 'Акценты', colorMono: 'Чистый ч/б',
+      webDensity: 'Паутина связей',
+      glow: 'Свечение',
+      vaultSection: 'Хранилище (.md / JSON)',
+      exportJson: 'Экспорт JSON',
+      importJson: 'Импорт JSON',
+      exportMdAll: 'Экспорт сводки',
+      clearLocal: 'Очистить локальное',
+      confirmClearLocal: 'Точно очистить всё?',
+      tabNote: 'Заметка', tabAll: 'Все',
+      closePanel: 'Закрыть панель (Esc)',
+      cmdPlaceholder: 'Найти заметку или создать новую…',
+      untitled: 'Без названия',
+      newNoteName: 'Новая заметка',
+      demoSpace: 'Демо-пространство',
+      demoUnsaved: 'Демо · правки не сохраняются',
+      demoUnsavedToast: 'Демо не сохраняется — нажми «Начать своё» или «Папка .md»',
+      demoStartOwn: 'Начать своё',
+      demoReturnOwn: 'Вернуться к своим',
+      demoExit: 'Выйти из демо',
+      demoShow: 'Показать демо',
+      demoEnteredToast: 'Демо-пространство (твои заметки сохранены)',
+      demoBackVaultToast: 'Возврат к твоему хранилищу',
+      demoCleanSpaceToast: 'Чистое пространство готово',
+      vaultDemoBadge: 'mind-os · демо',
+      vaultDemoTitle: 'Демо-хранилище',
+      vaultLocalBadge: 'mind-os · локально',
+      vaultLocalTitle: 'Локальное хранилище',
+      emptyTelemetryPrefix: 'пусто',
+      inboxAbbr: 'вх.',
+      hint3d: 'тяни — вращать 3D · Shift/ПКМ — сдвиг · колесо — зум',
+      hint2d: 'тяни — сдвиг · колесо — зум · клик — открыть',
+      noNoteTitle: 'Нет выбранной заметки',
+      noNoteDesc: 'Выбери заметку в списке или на графе, либо создай новую.',
+      demoInlineTag: '· демо',
+      read: 'Читать', edit: 'Править',
+      toggleReadTitle: 'Режим чтения / правки (⌘E)',
+      inFolder: 'В папке', revealFileTitle: 'Показать файл в Finder / Проводнике',
+      saveMdCopyTitle: 'Сохранить копию .md',
+      del: 'Удалить', delConfirm: 'Точно?', delConfirmLong: 'Точно удалить?',
+      noteTitlePh: 'Название заметки',
+      status: 'Статус',
+      nextStepShort: 'След. шаг',
+      nextStepLong: 'Следующий шаг',
+      nextStepPh: 'Одно конкретное действие…',
+      fmtHeading: 'Заголовок', fmtBold: 'Жирный (⌘B)', fmtItalic: 'Курсив (⌘I)',
+      fmtTask: '☑ Задача', fmtTaskTitle: 'Чеклист', fmtQuote: 'Цитата', fmtCode: 'Код', fmtLink: 'Ссылка [[...]]',
+      fmtSampleBold: 'жирный', fmtSampleItalic: 'курсив', fmtSampleText: 'текст', fmtSampleCode: 'код', fmtSampleLink: 'Название',
+      editorPh: 'Пиши в Markdown…\n\n## Заголовок\n- [ ] Задача\nСсылка на другую заметку: [[Название]]',
+      emptyPreview: 'Заметка пуста. Нажми ⌘E или «Править», чтобы начать писать.',
+      linksOut: 'Ссылается на', linksIn: 'Упоминается в', linksCreate: 'Создать из ссылки', linksQuick: 'Связать с заметкой',
+      linkedWithPrefix: 'Связано с',
+      allFilter: 'Все',
+      noNotes: 'Заметок нет.',
+      noNotesFound: 'Заметок не найдено.',
+      quickThoughtPh: 'Быстрая мысль…',
+      promoteNoteTitle: 'В заметку',
+      emptyShort: 'Пусто',
+      emptyInbox: 'Пусто. Голова чистая.',
+      onOuterOrbit: 'На внешней орбите',
+      inboxInputPh: 'Мысль, идея, задача — Enter',
+      openInEditor: 'Открыть в редакторе ↗',
+      zoomInTitle: 'Приблизить',
+      notesMdLabel: 'Заметки (Markdown)',
+      linkHint: '[[связь]]',
+      drawerNotesPh: 'Строки заметки становятся звёздами, [[Название]] — связями…',
+      cmdCreateNew: 'новая',
+      cmdNothing: 'Ничего не найдено',
+      toastViewReset: 'Вид сброшен',
+      toastFocusMode: 'Режим фокуса',
+      toastDim3d: 'Режим 3D космос',
+      toastDim2d: 'Режим 2D карта',
+      toastOpenFolderErr: 'Не удалось открыть папку',
+      toastFolderApiHint: 'Выбор папки .md доступен в десктоп-приложении или Chrome / Edge',
+      toastFolderClosed: 'Папка закрыта',
+      toastTrash: 'Файл перемещён в Корзину',
+      toastDeleted: 'Заметка удалена',
+      toastSavedDisk: 'Сохранено на диск (.md)',
+      toastSaved: 'Сохранено',
+      toastExportJson: 'Экспортирован mind-os-backup.json',
+      toastExportMd: 'Экспортирован mind-os.md',
+      toastJsonErr: 'Не удалось прочитать JSON',
+      toastDiskProtected: 'Файлы на диске защищены от массового удаления',
+      toastLocalCleared: 'Локальное хранилище очищено',
+      toastInstalled: 'mind-os установлен',
+      summaryNextStep: 'Следующий шаг',
+      summaryInbox: 'Входящие'
+    }
   };
 
   const uid = () => Math.random().toString(36).slice(2, 9);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
-  const pl = (n, forms) => `${n} ${forms[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2]}`;
+  const plRu = (n, forms) => `${n} ${forms[(n % 10 === 1 && n % 100 !== 11) ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 1 : 2]}`;
+  const t = key => (I18N[PREFS?.lang === 'ru' ? 'ru' : 'en'][key] ?? I18N.en[key] ?? key);
+  const statusLabel = key => {
+    const st = STATUSES[key] || STATUSES.idea;
+    return PREFS?.lang === 'ru' ? st.ru : st.en;
+  };
+  function plUnit(n, unit) {
+    if (PREFS?.lang === 'ru') {
+      if (unit === 'note') return plRu(n, ['заметка', 'заметки', 'заметок']);
+      if (unit === 'noteLoc') return plRu(n, ['заметке', 'заметках', 'заметках']);
+      if (unit === 'line') return plRu(n, ['строка', 'строки', 'строк']);
+      if (unit === 'link') return plRu(n, ['связь', 'связи', 'связей']);
+    }
+    if (unit === 'note' || unit === 'noteLoc') return `${n} ${n === 1 ? 'note' : 'notes'}`;
+    if (unit === 'line') return `${n} ${n === 1 ? 'line' : 'lines'}`;
+    if (unit === 'link') return `${n} ${n === 1 ? 'link' : 'links'}`;
+    return String(n);
+  }
 
   function rng(seed) {
     let h = 2166136261;
@@ -1424,8 +1698,70 @@ body.drawer-open aside.drawer {
   const V3_DEFAULT = () => mul3(Rx(-0.44), Ry(0.28));
 
   // Universal Demo Constellation (supports rich Markdown: headings, checklists, tags, [[links]])
-  function createDemoState() {
+  function createDemoState(lang = 'en') {
     const mk = (id, name, status, ph, next, notes) => ({ id, name, status, ph, next, notes });
+    if (lang === 'en') {
+      return {
+        demo: true,
+        sel: 'd-focus',
+        nodes: [
+          mk('d-focus', 'Focus', 'work', -0.4,
+            'Ship the top 2 priorities this week',
+            '## Weekly Priorities\n\n- [x] 90-minute morning deep work block\n- [ ] Align roadmap with [[Goals]]\n- [ ] Log key tradeoffs in [[Decisions]]\n- [ ] Trim friction from [[System]]\n\n> Fewer parallel threads lead to faster clarity.\n\nSee also [[Journal]] #focus #weekly'
+          ),
+          mk('d-core', 'Knowledge Base', 'work', 1.85,
+            'Connect recent reading notes to core topics',
+            '## Vault Architecture\n\n- [x] Atomic notes inspired by [[Zettelkasten]]\n- [x] Live link graph and backlinks\n- [ ] Minimal templates in [[Checklists]]\n- [ ] Clean review loop in [[System]]\n\nVisual grammar lives in [[Design]]. #obsidian #pkm'
+          ),
+          mk('d-goals', 'Goals', 'work', -1.65,
+            'Distill the quarter into three clear milestones',
+            '## Quarterly Milestones\n\n- [ ] Launch core product\n- [ ] Consistent reading cadence from [[Library]]\n- [x] Weekly alignment with [[Focus]]\n- [ ] Filter choices through [[Principles]] and [[Decisions]]\n\n#goals'
+          ),
+          mk('d-decisions', 'Decisions', 'done', 0.42,
+            'Keep a crisp log of key bets and hypotheses',
+            '## Decision Log\n\n- Move fast on reversible choices\n- Stress-test irreversible bets with [[Principles]]\n- Selection criteria feeding [[Focus]]\n- Retrospectives in [[Journal]]'
+          ),
+          mk('d-design', 'Design', 'work', -2.45,
+            'Refine monochrome typography and spacing rhythm',
+            '## Visual Language\n\n- Pure black and white without visual noise\n- Color reserved strictly for semantic state\n- Hairline grids, light, and breathing room\n- Study [[References]] for [[Knowledge Base]] #design'
+          ),
+          mk('d-zk', 'Zettelkasten', 'done', 2.75,
+            'One note per crisp, reusable idea',
+            '## Core Rules\n\n- Link evergreen notes to [[Library]]\n- Distill raw captures from [[Journal]]\n- Anchor thinking in [[Principles]]\n- Foundation for [[Knowledge Base]]'
+          ),
+          mk('d-howto', 'Checklists', 'idea', 1.25,
+            'Document repeatable workflows cleanly',
+            '## Reusable Flows\n\n- [ ] 15-minute weekly review\n- [ ] Book distillation template for [[Library]]\n- [ ] Project kickoff in [[System]]\n- [ ] Local vault backup'
+          ),
+          mk('d-refs', 'References', 'idea', 3.02,
+            'Curate timeless visual and structural examples',
+            '- Swiss graphic design and Dieter Rams\n- Star charts and orbital diagrams\n- Composition notes for [[Design]]\n- Highlights pulled from [[Library]]'
+          ),
+          mk('d-lib', 'Library', 'pause', -0.95,
+            'Capture 5 core takeaways from current book',
+            '## Reading\n\n- Short distillations over raw summaries\n- Quotes linked straight into [[Zettelkasten]]\n- Ideas feeding [[Principles]] and [[Goals]]\n- Seasonal reading queue #reading'
+          ),
+          mk('d-journal', 'Journal', 'idea', 0.98,
+            'Three honest lines each evening, zero fluff',
+            '## Evening Check-In\n\n- What actually moved forward today\n- One evergreen insight for [[Zettelkasten]]\n- Energy check against [[Focus]]\n- Lessons for [[Decisions]]'
+          ),
+          mk('d-princ', 'Principles', 'done', -2.02,
+            'Review before every planning cycle',
+            '> Clarity beats note volume every time.\n\n- Fewer tools, deeper focus\n- Structure first, polish second\n- Guardrails for [[Decisions]] and [[Goals]]\n- Backbone of [[System]]'
+          ),
+          mk('d-sys', 'System', 'idea', -2.95,
+            'Keep weekly review under 10 minutes',
+            '- [ ] Process inbox to zero\n- [ ] Audit active nodes in [[Focus]]\n- [ ] Archive completed work into [[Knowledge Base]]\n- [ ] Sync with [[Principles]] and [[Checklists]]'
+          )
+        ],
+        inbox: [
+          { id: 'di-1', t: 'Draft a 10-minute weekly review template' },
+          { id: 'di-2', t: 'Capture top 3 ideas from this week' },
+          { id: 'di-3', t: 'Prune bookmarks down to the essential 10' },
+          { id: 'di-4', t: 'Connect book highlights with quarterly goals' }
+        ]
+      };
+    }
     return {
       demo: true,
       sel: 'd-focus',
@@ -1488,11 +1824,12 @@ body.drawer-open aside.drawer {
     };
   }
 
-  // Preferences
+  // Preferences (English by default, switchable to Russian)
   let PREFS = (() => {
     try {
       const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
       return {
+        lang: p.lang === 'ru' ? 'ru' : 'en',
         mode: ['graph', 'split', 'editor'].includes(p.mode) ? p.mode : (desktop ? 'split' : 'graph'),
         dim: p.dim === '2d' ? '2d' : '3d',
         theme: p.theme === 'light' ? 'light' : 'dark',
@@ -1503,7 +1840,7 @@ body.drawer-open aside.drawer {
         preview: Boolean(p.preview)
       };
     } catch {
-      return { mode: desktop ? 'split' : 'graph', dim: '3d', theme: 'dark', accent: 'smart', web: 68, glow: 85, paused: false, preview: false };
+      return { lang: 'en', mode: desktop ? 'split' : 'graph', dim: '3d', theme: 'dark', accent: 'smart', web: 68, glow: 85, paused: false, preview: false };
     }
   })();
 
@@ -1522,7 +1859,7 @@ body.drawer-open aside.drawer {
         id,
         filePath: typeof n.filePath === 'string' ? n.filePath : null,
         extraFrontmatter: typeof n.extraFrontmatter === 'string' ? n.extraFrontmatter : '',
-        name: String(n.name ?? '').trim() || 'Без названия',
+        name: String(n.name ?? '').trim() || t('untitled'),
         status: Object.prototype.hasOwnProperty.call(STATUSES, n.status) ? n.status : 'idea',
         ph: Number.isFinite(n.ph) ? n.ph : Math.random() * Math.PI * 2,
         next: String(n.next ?? ''),
@@ -1616,7 +1953,7 @@ body.drawer-open aside.drawer {
         if (!loaded) return;
         applyLoadedDiskVault('electron', loaded.vaultName, loaded.vaultPath, loaded.nodes, loaded.inbox);
       } catch {
-        showToast('Не удалось открыть папку');
+        showToast(t('toastOpenFolderErr'));
       }
       return;
     }
@@ -1628,12 +1965,12 @@ body.drawer-open aside.drawer {
         const { nodes, inbox } = await readWebDirectory(handle);
         applyLoadedDiskVault('web-fs', handle.name, handle.name, nodes, inbox);
       } catch (err) {
-        if (err?.name !== 'AbortError') showToast('Не удалось открыть папку');
+        if (err?.name !== 'AbortError') showToast(t('toastOpenFolderErr'));
       }
       return;
     }
 
-    showToast('Выбор папки .md доступен в десктоп-приложении или Chrome / Edge');
+    showToast(t('toastFolderApiHint'));
   }
 
   function applyLoadedDiskVault(kind, name, pathStr, nodes, inbox) {
@@ -1647,7 +1984,9 @@ body.drawer-open aside.drawer {
     syncVaultUI();
     renderAllViews();
     resetCamera(true);
-    showToast(`Открыта папка «${name}» (${pl(clean.length, ['заметка', 'заметки', 'заметок'])})`);
+    showToast(PREFS.lang === 'ru'
+      ? `Открыта папка «${name}» (${plUnit(clean.length, 'note')})`
+      : `Opened "${name}" (${plUnit(clean.length, 'note')})`);
   }
 
   async function reloadFolderVault() {
@@ -1666,13 +2005,13 @@ body.drawer-open aside.drawer {
     webDirHandle = null;
     diskVault = null;
     const local = loadLocalVault();
-    S = local ? local : createDemoState();
+    S = local ? local : createDemoState(PREFS.lang);
     realBackup = local;
     dirty = true;
     syncVaultUI();
     renderAllViews();
     resetCamera(true);
-    showToast('Папка закрыта');
+    showToast(t('toastFolderClosed'));
   }
 
   // Debounced disk persistence for individual notes
@@ -1768,7 +2107,7 @@ body.drawer-open aside.drawer {
       } else if (diskVault.kind === 'web-fs' && webDirHandle) {
         const fh = await webDirHandle.getFileHandle('_inbox.md', { create: true });
         const w = await fh.createWritable();
-        const md = ['# Входящие', '', ...S.inbox.map(i => `- [ ] ${i.t}`), ''].join('\n');
+        const md = [`# ${t('summaryInbox')}`, '', ...S.inbox.map(i => `- [ ] ${i.t}`), ''].join('\n');
         await w.write(md);
         await w.close();
       }
@@ -1789,7 +2128,7 @@ body.drawer-open aside.drawer {
   }
 
   let realBackup = loadLocalVault();
-  let S = realBackup ? realBackup : createDemoState();
+  let S = realBackup ? realBackup : createDemoState(PREFS.lang);
   let demoDirtyHintShown = false;
   let pendingRenameCommit = null;
 
@@ -1804,10 +2143,10 @@ body.drawer-open aside.drawer {
   function save(changedNode = null, immediateDisk = false) {
     if (S.demo) {
       const dt = document.getElementById('demoText');
-      if (dt) dt.textContent = 'Демо · правки не сохраняются';
+      if (dt) dt.textContent = t('demoUnsaved');
       if (!demoDirtyHintShown) {
         demoDirtyHintShown = true;
-        showToast('Демо не сохраняется — нажми «Начать своё» или «Папка .md»');
+        showToast(t('demoUnsavedToast'));
       }
       return;
     }
@@ -2033,7 +2372,7 @@ body.drawer-open aside.drawer {
 
     if (inCode) out.push(`<pre><code>${esc(codeBuf.join('\n'))}</code></pre>`);
     closeList();
-    return out.length ? out.join('') : '<p style="color:var(--ink-3)">Заметка пуста. Нажми ⌘E или «Править», чтобы начать писать.</p>';
+    return out.length ? out.join('') : `<p style="color:var(--ink-3)">${esc(t('emptyPreview'))}</p>`;
   }
 
   // ==================== GRAPH ENGINE (3D + 2D) ====================
@@ -2155,15 +2494,15 @@ body.drawer-open aside.drawer {
       revealPop.hidden = !(desktop && diskVault.kind === 'electron');
       expReload.hidden = false;
     } else if (S.demo) {
-      lbl.textContent = 'mind-os · демо';
-      expTitle.textContent = 'Демо-хранилище';
+      lbl.textContent = t('vaultDemoBadge');
+      expTitle.textContent = t('vaultDemoTitle');
       reloadPop.hidden = true;
       revealPop.hidden = true;
       closePop.hidden = true;
       expReload.hidden = true;
     } else {
-      lbl.textContent = 'mind-os · локально';
-      expTitle.textContent = 'Локальное хранилище';
+      lbl.textContent = t('vaultLocalBadge');
+      expTitle.textContent = t('vaultLocalTitle');
       reloadPop.hidden = true;
       revealPop.hidden = true;
       closePop.hidden = true;
@@ -2175,8 +2514,8 @@ body.drawer-open aside.drawer {
     const uniquePairs = new Set(G.linkEdges.map(e => [e.fromHub.node.id, e.toHub.node.id].sort().join(':')));
     const totalNotes = G.hubs.reduce((acc, H) => acc + H.lineCount, 0);
     document.getElementById('telemetry').textContent = S.nodes.length
-      ? `${pl(S.nodes.length, ['заметка', 'заметки', 'заметок'])} · ${pl(totalNotes, ['строка', 'строки', 'строк'])} · ${pl(uniquePairs.size, ['связь', 'связи', 'связей'])} · ${S.inbox.length} вх.`
-      : `пусто · ${S.inbox.length} вх.`;
+      ? `${plUnit(S.nodes.length, 'note')} · ${plUnit(totalNotes, 'line')} · ${plUnit(uniquePairs.size, 'link')} · ${S.inbox.length} ${t('inboxAbbr')}`
+      : `${t('emptyTelemetryPrefix')} · ${S.inbox.length} ${t('inboxAbbr')}`;
 
     document.getElementById('inboxBadge').textContent = S.inbox.length;
 
@@ -2185,11 +2524,12 @@ body.drawer-open aside.drawer {
     const toggleDemoLabel = document.getElementById('toggleDemoLabel');
     if (S.demo) {
       demoBar.hidden = false;
-      exitDemoBtn.textContent = realBackup && realBackup.nodes.length > 0 ? 'Вернуться к своим' : 'Начать своё';
-      toggleDemoLabel.textContent = realBackup && realBackup.nodes.length > 0 ? 'Вернуться к своим' : 'Выйти из демо';
+      document.getElementById('demoText').textContent = demoDirtyHintShown ? t('demoUnsaved') : t('demoSpace');
+      exitDemoBtn.textContent = realBackup && realBackup.nodes.length > 0 ? t('demoReturnOwn') : t('demoStartOwn');
+      toggleDemoLabel.textContent = realBackup && realBackup.nodes.length > 0 ? t('demoReturnOwn') : t('demoExit');
     } else {
       demoBar.hidden = true;
-      toggleDemoLabel.textContent = 'Показать демо';
+      toggleDemoLabel.textContent = t('demoShow');
     }
 
     document.getElementById('emptyOverlay').hidden = S.demo || S.nodes.length > 0 || drawerOpen;
@@ -2228,7 +2568,7 @@ body.drawer-open aside.drawer {
     Rv = PREFS.dim === '3d' ? V3_DEFAULT() : I3();
     targetZoom = 1;
     targetPan = [PREFS.mode === 'graph' && drawerOpen && W > 820 ? -185 : 0, 0];
-    if (!silent) showToast('Вид сброшен');
+    if (!silent) showToast(t('toastViewReset'));
   }
 
   function frameSelected(zoomGoal = 1.55) {
@@ -2255,10 +2595,32 @@ body.drawer-open aside.drawer {
     setTimeout(() => { resize(); resetCamera(true); }, 0);
   }
 
+  function applyI18n() {
+    document.documentElement.lang = PREFS.lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      el.setAttribute('placeholder', t(el.dataset.i18nPh));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.setAttribute('title', t(el.dataset.i18nTitle));
+    });
+    const emptyDesc = document.getElementById('emptyDesc');
+    if (emptyDesc) emptyDesc.innerHTML = t('emptyVaultDescHtml');
+    document.querySelectorAll('#langSeg .seg-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.langVal === PREFS.lang)
+    );
+    if (desktop && typeof desktop.setLanguage === 'function') {
+      desktop.setLanguage(PREFS.lang).catch(() => {});
+    }
+  }
+
   function applyPrefs() {
     document.documentElement.setAttribute('data-theme', PREFS.theme);
     document.documentElement.setAttribute('data-accent', PREFS.accent);
     rebuildTokensAndSprites();
+    applyI18n();
 
     document.querySelectorAll('#dimSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.dimVal === PREFS.dim));
     document.querySelectorAll('#themeSeg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.themeVal === PREFS.theme));
@@ -2267,13 +2629,11 @@ body.drawer-open aside.drawer {
     document.getElementById('webVal').textContent = `${PREFS.web}%`;
     document.getElementById('glowSlider').value = PREFS.glow;
     document.getElementById('glowVal').textContent = `${PREFS.glow}%`;
-    document.getElementById('hintText').textContent = PREFS.dim === '3d'
-      ? 'тяни — вращать 3D · Shift/ПКМ — сдвиг · колесо — зум'
-      : 'тяни — сдвиг · колесо — зум · клик — открыть';
+    document.getElementById('hintText').textContent = PREFS.dim === '3d' ? t('hint3d') : t('hint2d');
 
     const paused = PREFS.paused || reduceMotion;
     document.getElementById('motionIcon').textContent = paused ? '▶' : '❚❚';
-    document.getElementById('motionLabel').textContent = paused ? 'Пуск' : 'Пауза';
+    document.getElementById('motionLabel').textContent = paused ? t('resume') : t('pause');
     savePrefs();
   }
 
@@ -2569,7 +2929,7 @@ body.drawer-open aside.drawer {
       ctx.fillText(label, lx, ly);
 
       if (showSub) {
-        const sub = isSel || isHov ? STATUSES[H.node.status].label.toLowerCase() : `${pl(H.lineCount, ['строка', 'строки', 'строк'])}`;
+        const sub = isSel || isHov ? statusLabel(H.node.status).toLowerCase() : plUnit(H.lineCount, 'line');
         ctx.globalAlpha = baseAlpha * 0.78;
         ctx.font = '400 9.5px "JetBrains Mono", monospace';
         const stw = ctx.measureText(sub).width;
@@ -2707,11 +3067,11 @@ body.drawer-open aside.drawer {
       editorPane.innerHTML = `
         <div class="ed-empty-state">
           <div>
-            <h2 style="margin:0 0 8px;font-size:18px;color:var(--ink);">Нет выбранной заметки</h2>
-            <p style="margin:0 0 16px;font-size:13px;">Выбери заметку в списке или на графе, либо создай новую.</p>
+            <h2 style="margin:0 0 8px;font-size:18px;color:var(--ink);">${esc(t('noNoteTitle'))}</h2>
+            <p style="margin:0 0 16px;font-size:13px;">${esc(t('noNoteDesc'))}</p>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-              <button class="btn btn-primary" id="edNewBtn">+ Новая заметка</button>
-              <button class="btn" id="edOpenFolderBtn">Открыть папку .md</button>
+              <button class="btn btn-primary" id="edNewBtn">${esc(t('newNoteLong'))}</button>
+              <button class="btn" id="edOpenFolderBtn">${esc(t('openFolderMd'))}</button>
             </div>
           </div>
         </div>
@@ -2732,37 +3092,37 @@ body.drawer-open aside.drawer {
         <div class="ed-path">
           <span class="dot ${STATUSES[node.status].dot}"></span>
           <span>${esc(fileLabel)}</span>
-          ${S.demo ? '<span style="color:var(--c-work);margin-left:6px;">· демо</span>' : ''}
+          ${S.demo ? `<span style="color:var(--c-work);margin-left:6px;">${esc(t('demoInlineTag'))}</span>` : ''}
         </div>
         <div class="ed-actions">
-          <button class="btn ${PREFS.preview ? 'active' : ''}" id="edPreviewBtn" title="Режим чтения / правки (⌘E)">
-            ${PREFS.preview ? 'Править' : 'Читать'} <span class="mono" style="opacity:.55;font-size:10px;">⌘E</span>
+          <button class="btn ${PREFS.preview ? 'active' : ''}" id="edPreviewBtn" title="${esc(t('toggleReadTitle'))}">
+            ${esc(PREFS.preview ? t('edit') : t('read'))} <span class="mono" style="opacity:.55;font-size:10px;">⌘E</span>
           </button>
-          ${desktop && diskVault?.kind === 'electron' ? `<button class="btn" id="edRevealBtn" title="Показать файл в Finder / Проводнике">В папке</button>` : ''}
-          <button class="btn" id="edExpMd" title="Сохранить копию .md">.md</button>
-          <button class="btn" id="edDelBtn">Удалить</button>
+          ${desktop && diskVault?.kind === 'electron' ? `<button class="btn" id="edRevealBtn" title="${esc(t('revealFileTitle'))}">${esc(t('inFolder'))}</button>` : ''}
+          <button class="btn" id="edExpMd" title="${esc(t('saveMdCopyTitle'))}">.md</button>
+          <button class="btn" id="edDelBtn">${esc(t('del'))}</button>
         </div>
       </div>
 
       <div class="ed-scroll">
         <div class="ed-inner">
-          <input class="ed-title" id="edTitle" value="${esc(node.name)}" placeholder="Название заметки">
+          <input class="ed-title" id="edTitle" value="${esc(node.name)}" placeholder="${esc(t('noteTitlePh'))}">
 
           <div class="props-box">
             <div class="prop-row">
-              <span class="prop-key">Статус</span>
+              <span class="prop-key">${esc(t('status'))}</span>
               <div class="status-seg" id="edStatusSeg">
                 ${Object.entries(STATUSES).map(([k, v]) => `
                   <button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}">
-                    <span class="dot ${v.dot}"></span>${v.label}
+                    <span class="dot ${v.dot}"></span>${esc(statusLabel(k))}
                   </button>
                 `).join('')}
               </div>
             </div>
             <div class="prop-row">
-              <span class="prop-key">След. шаг</span>
+              <span class="prop-key">${esc(t('nextStepShort'))}</span>
               <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}">
-                <textarea class="next-input" id="edNext" rows="1" placeholder="Одно конкретное действие…">${esc(node.next)}</textarea>
+                <textarea class="next-input" id="edNext" rows="1" placeholder="${esc(t('nextStepPh'))}">${esc(node.next)}</textarea>
               </div>
             </div>
           </div>
@@ -2771,15 +3131,15 @@ body.drawer-open aside.drawer {
             <div class="md-preview" id="edPreviewBody">${renderMarkdownHtml(node.notes)}</div>
           ` : `
             <div class="md-toolbar" id="mdToolbar">
-              <button type="button" class="fmt-btn" data-fmt="h2" title="Заголовок">H2</button>
-              <button type="button" class="fmt-btn" data-fmt="bold" title="Жирный (⌘B)"><b>B</b></button>
-              <button type="button" class="fmt-btn" data-fmt="italic" title="Курсив (⌘I)"><i>I</i></button>
-              <button type="button" class="fmt-btn" data-fmt="task" title="Чеклист">☑ Задача</button>
-              <button type="button" class="fmt-btn" data-fmt="quote" title="Цитата">❝</button>
-              <button type="button" class="fmt-btn" data-fmt="code" title="Код">&lt;/&gt;</button>
-              <button type="button" class="fmt-btn" data-fmt="link" title="Ссылка [[...]]">[[ ]]</button>
+              <button type="button" class="fmt-btn" data-fmt="h2" title="${esc(t('fmtHeading'))}">H2</button>
+              <button type="button" class="fmt-btn" data-fmt="bold" title="${esc(t('fmtBold'))}"><b>B</b></button>
+              <button type="button" class="fmt-btn" data-fmt="italic" title="${esc(t('fmtItalic'))}"><i>I</i></button>
+              <button type="button" class="fmt-btn" data-fmt="task" title="${esc(t('fmtTaskTitle'))}">${esc(t('fmtTask'))}</button>
+              <button type="button" class="fmt-btn" data-fmt="quote" title="${esc(t('fmtQuote'))}">❝</button>
+              <button type="button" class="fmt-btn" data-fmt="code" title="${esc(t('fmtCode'))}">&lt;/&gt;</button>
+              <button type="button" class="fmt-btn" data-fmt="link" title="${esc(t('fmtLink'))}">[[ ]]</button>
             </div>
-            <textarea class="md-editor" id="edBody" placeholder="Пиши в Markdown…&#10;&#10;## Заголовок&#10;- [ ] Задача&#10;Ссылка на другую заметку: [[Название]]">${esc(node.notes)}</textarea>
+            <textarea class="md-editor" id="edBody" placeholder="${esc(t('editorPh')).replace(/\n/g, '&#10;')}">${esc(node.notes)}</textarea>
           `}
 
           <div class="ed-backlinks" id="edLinksWrap">
@@ -2838,7 +3198,7 @@ body.drawer-open aside.drawer {
     let delArmed = false;
     const delBtn = document.getElementById('edDelBtn');
     delBtn.onclick = async () => {
-      if (!delArmed) { delArmed = true; delBtn.textContent = 'Точно удалить?'; delBtn.classList.add('btn-danger'); return; }
+      if (!delArmed) { delArmed = true; delBtn.textContent = t('delConfirmLong'); delBtn.classList.add('btn-danger'); return; }
       await deleteActiveNode(node);
     };
 
@@ -2884,10 +3244,10 @@ body.drawer-open aside.drawer {
           insertAtCursor(bodyEl, '  ', '');
         } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
           e.preventDefault();
-          wrapSelection(bodyEl, '**', '**', 'жирный');
+          wrapSelection(bodyEl, '**', '**', t('fmtSampleBold'));
         } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') {
           e.preventDefault();
-          wrapSelection(bodyEl, '*', '*', 'курсив');
+          wrapSelection(bodyEl, '*', '*', t('fmtSampleItalic'));
         }
       });
 
@@ -2897,12 +3257,12 @@ body.drawer-open aside.drawer {
         if (!b) return;
         const fmt = b.dataset.fmt;
         if (fmt === 'h2') insertLinePrefix(bodyEl, '## ');
-        else if (fmt === 'bold') wrapSelection(bodyEl, '**', '**', 'текст');
-        else if (fmt === 'italic') wrapSelection(bodyEl, '*', '*', 'текст');
+        else if (fmt === 'bold') wrapSelection(bodyEl, '**', '**', t('fmtSampleText'));
+        else if (fmt === 'italic') wrapSelection(bodyEl, '*', '*', t('fmtSampleText'));
         else if (fmt === 'task') insertLinePrefix(bodyEl, '- [ ] ');
         else if (fmt === 'quote') insertLinePrefix(bodyEl, '> ');
-        else if (fmt === 'code') wrapSelection(bodyEl, '`', '`', 'код');
-        else if (fmt === 'link') wrapSelection(bodyEl, '[[', ']]', 'Название');
+        else if (fmt === 'code') wrapSelection(bodyEl, '`', '`', t('fmtSampleCode'));
+        else if (fmt === 'link') wrapSelection(bodyEl, '[[', ']]', t('fmtSampleLink'));
       });
     }
   }
@@ -2937,22 +3297,22 @@ body.drawer-open aside.drawer {
   function renderLinksBlock(outLinks, inLinks, missing, linkable = []) {
     let html = '';
     if (outLinks.length) {
-      html += `<div><div class="field-label" style="margin-top:0;"><span>Ссылается на (${outLinks.length})</span></div><div class="chip-row">${
+      html += `<div><div class="field-label" style="margin-top:0;"><span>${esc(t('linksOut'))} (${outLinks.length})</span></div><div class="chip-row">${
         outLinks.map(q => `<button type="button" class="chip" data-go="${esc(q.id)}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')
       }</div></div>`;
     }
     if (inLinks.length) {
-      html += `<div><div class="field-label" style="margin-top:0;"><span>Упоминается в (${inLinks.length})</span></div><div class="chip-row">${
+      html += `<div><div class="field-label" style="margin-top:0;"><span>${esc(t('linksIn'))} (${inLinks.length})</span></div><div class="chip-row">${
         inLinks.map(q => `<button type="button" class="chip" data-go="${esc(q.id)}"><span class="dot ${STATUSES[q.status].dot}"></span>${esc(q.name)}</button>`).join('')
       }</div></div>`;
     }
     if (missing.length) {
-      html += `<div><div class="field-label" style="margin-top:0;"><span>Создать из ссылки</span></div><div class="chip-row">${
+      html += `<div><div class="field-label" style="margin-top:0;"><span>${esc(t('linksCreate'))}</span></div><div class="chip-row">${
         missing.map(name => `<button type="button" class="chip chip-ghost" data-spawn="${esc(name)}">+ [[${esc(name)}]]</button>`).join('')
       }</div></div>`;
     }
     if (linkable.length) {
-      html += `<div><div class="field-label" style="margin-top:0;"><span>Связать с заметкой</span></div><div class="chip-row">${
+      html += `<div><div class="field-label" style="margin-top:0;"><span>${esc(t('linksQuick'))}</span></div><div class="chip-row">${
         linkable.map(o => `<button type="button" class="chip chip-ghost" data-insert="${esc(o.name)}">+ ${esc(o.name)}</button>`).join('')
       }</div></div>`;
     }
@@ -2969,14 +3329,14 @@ body.drawer-open aside.drawer {
       dirty = true;
       save(created, true);
       selectNode(created.id, false);
-      showToast(`Создана заметка «${created.name}»`);
+      showToast(PREFS.lang === 'ru' ? `Создана заметка «${created.name}»` : `Created note "${created.name}"`);
       return;
     }
     const ins = e.target.closest('[data-insert]');
     if (ins && cur()) {
       const node = cur();
       const sep = node.notes && !node.notes.endsWith('\n') ? '\n' : '';
-      node.notes = (node.notes || '') + `${sep}- Связано с [[${ins.dataset.insert}]]`;
+      node.notes = (node.notes || '') + `${sep}- ${t('linkedWithPrefix')} [[${ins.dataset.insert}]]`;
       dirty = true;
       save(node, true);
       renderEditorPane();
@@ -2989,7 +3349,7 @@ body.drawer-open aside.drawer {
     const commitRename = async () => {
       const fresh = node.name.trim();
       if (!fresh) {
-        node.name = committedName || 'Без названия';
+        node.name = committedName || t('untitled');
         if (document.body.contains(inputEl)) inputEl.value = node.name;
         dirty = true;
         return;
@@ -3002,7 +3362,9 @@ body.drawer-open aside.drawer {
         dirty = true;
         save(node, true);
         if (onUpdated) onUpdated();
-        if (updated > 0) showToast(`Обновлены ссылки в ${pl(updated, ['заметке', 'заметках', 'заметках'])}`);
+        if (updated > 0) showToast(PREFS.lang === 'ru'
+          ? `Обновлены ссылки в ${plUnit(updated, 'noteLoc')}`
+          : `Updated links in ${plUnit(updated, 'noteLoc')}`);
       } else {
         committedName = fresh;
       }
@@ -3022,9 +3384,9 @@ body.drawer-open aside.drawer {
   function renderExplorerFilters() {
     const el = document.getElementById('expFilters');
     el.innerHTML = `
-      <button class="btn" data-ef="all" style="height:22px;padding:0 7px;font-size:11px;${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
+      <button class="btn" data-ef="all" style="height:22px;padding:0 7px;font-size:11px;${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">${esc(t('allFilter'))}</button>
       ${Object.entries(STATUSES).map(([k, v]) => `
-        <button class="btn" data-ef="${k}" title="${v.label}" style="height:22px;padding:0 7px;font-size:11px;${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
+        <button class="btn" data-ef="${k}" title="${esc(statusLabel(k))}" style="height:22px;padding:0 7px;font-size:11px;${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
           <span class="dot ${v.dot}"></span>
         </button>
       `).join('')}
@@ -3051,26 +3413,26 @@ body.drawer-open aside.drawer {
           ${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}
         </div>
       </li>
-    `).join('')}</ul>` : '<p class="empty-note" style="padding:8px;">Заметок нет.</p>';
+    `).join('')}</ul>` : `<p class="empty-note" style="padding:8px;">${esc(t('noNotes'))}</p>`;
   }
 
   function renderExplorerInbox() {
     const wrap = document.getElementById('expInboxWrap');
     if (!wrap) return;
     wrap.innerHTML = `
-      <div class="field-label" style="margin:0 0 6px;"><span>Входящие</span><span>${S.inbox.length}</span></div>
+      <div class="field-label" style="margin:0 0 6px;"><span>${esc(t('inbox'))}</span><span>${S.inbox.length}</span></div>
       <form class="inbox-form" id="expInboxForm">
-        <input class="inbox-input" id="expInboxIn" placeholder="Быстрая мысль…" autocomplete="off">
+        <input class="inbox-input" id="expInboxIn" placeholder="${esc(t('quickThoughtPh'))}" autocomplete="off">
         <button class="btn" type="submit" style="height:32px;padding:0 9px;">+</button>
       </form>
       <ul class="inbox-list">
         ${S.inbox.slice(0, 8).map(item => `
           <li class="inbox-item">
             <span class="inbox-text">${esc(item.t)}</span>
-            <button class="icon-btn" data-promote="${esc(item.id)}" title="В заметку" style="width:22px;height:22px;">↗</button>
-            <button class="icon-btn" data-rm="${esc(item.id)}" title="Удалить" style="width:22px;height:22px;">×</button>
+            <button class="icon-btn" data-promote="${esc(item.id)}" title="${esc(t('promoteNoteTitle'))}" style="width:22px;height:22px;">↗</button>
+            <button class="icon-btn" data-rm="${esc(item.id)}" title="${esc(t('del'))}" style="width:22px;height:22px;">×</button>
           </li>
-        `).join('') || '<li class="empty-note">Пусто</li>'}
+        `).join('') || `<li class="empty-note">${esc(t('emptyShort'))}</li>`}
       </ul>
     `;
     document.getElementById('expInboxForm').addEventListener('submit', e => {
@@ -3140,12 +3502,12 @@ body.drawer-open aside.drawer {
 
   function renderDrawerList() {
     drawerBody.innerHTML = `
-      <input class="search-input" id="listSearch" placeholder="Поиск заметок…" value="${esc(listQuery)}" style="margin-bottom:10px;">
+      <input class="search-input" id="listSearch" placeholder="${esc(t('filterNotes'))}" value="${esc(listQuery)}" style="margin-bottom:10px;">
       <div class="filter-strip" id="listFilters" style="margin-bottom:10px;">
-        <button class="btn" data-lf="all" style="height:24px;padding:0 8px;font-size:11px;${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">Все</button>
+        <button class="btn" data-lf="all" style="height:24px;padding:0 8px;font-size:11px;${listFilter === 'all' ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">${esc(t('allFilter'))}</button>
         ${Object.entries(STATUSES).map(([k, v]) => `
           <button class="btn" data-lf="${k}" style="height:24px;padding:0 8px;font-size:11px;${listFilter === k ? 'color:var(--ink);border-color:var(--border-strong);background:var(--surface-hover)' : ''}">
-            <span class="dot ${v.dot}"></span>${v.label}
+            <span class="dot ${v.dot}"></span>${esc(statusLabel(k))}
           </button>
         `).join('')}
       </div>
@@ -3160,7 +3522,7 @@ body.drawer-open aside.drawer {
       wrap.innerHTML = items.length ? `<ul class="node-list">${items.map(n => {
         const lc = resolvedLinks(n).length + backlinks(n).length;
         return `<li class="node-row ${n.id === S.sel ? 'active' : ''}" data-go="${esc(n.id)}"><span class="dot ${STATUSES[n.status].dot}"></span><div class="node-row-main"><div class="node-row-name">${esc(n.name)}</div>${n.next ? `<div class="node-row-next">${esc(n.next)}</div>` : ''}</div><span class="node-row-meta">${lc ? '↔' + lc : ''}</span></li>`;
-      }).join('')}</ul>` : '<p class="empty-note">Заметок не найдено.</p>';
+      }).join('')}</ul>` : `<p class="empty-note">${esc(t('noNotesFound'))}</p>`;
       wrap.querySelectorAll('.node-row').forEach(row => {
         const id = row.dataset.go;
         row.addEventListener('mouseenter', () => { hoveredId = id; });
@@ -3184,28 +3546,28 @@ body.drawer-open aside.drawer {
 
     drawerBody.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px;">
-        <button class="btn" id="openInEditorBtn" style="height:26px;font-size:11.5px;">Открыть в редакторе ↗</button>
+        <button class="btn" id="openInEditorBtn" style="height:26px;font-size:11.5px;">${esc(t('openInEditor'))}</button>
         <div style="display:flex;gap:5px;">
-          <button class="btn" id="drFocusBtn" style="height:26px;padding:0 8px;font-size:11.5px;" title="Приблизить">⊕</button>
+          <button class="btn" id="drFocusBtn" style="height:26px;padding:0 8px;font-size:11.5px;" title="${esc(t('zoomInTitle'))}">⊕</button>
           <button class="btn" id="drExpMd" style="height:26px;padding:0 8px;font-size:11.5px;">.md</button>
-          <button class="btn" id="drDelBtn" style="height:26px;padding:0 8px;font-size:11.5px;">Удалить</button>
+          <button class="btn" id="drDelBtn" style="height:26px;padding:0 8px;font-size:11.5px;">${esc(t('del'))}</button>
         </div>
       </div>
 
-      <input class="ed-title" id="fName" value="${esc(node.name)}" placeholder="Название заметки" style="font-size:20px;padding-bottom:6px;margin-bottom:10px;border-bottom:1px solid var(--border);">
+      <input class="ed-title" id="fName" value="${esc(node.name)}" placeholder="${esc(t('noteTitlePh'))}" style="font-size:20px;padding-bottom:6px;margin-bottom:10px;border-bottom:1px solid var(--border);">
 
-      <div class="field-label" style="margin-top:4px;"><span>Статус</span></div>
+      <div class="field-label" style="margin-top:4px;"><span>${esc(t('status'))}</span></div>
       <div class="status-seg" id="statusSeg">
-        ${Object.entries(STATUSES).map(([k, v]) => `<button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}"><span class="dot ${v.dot}"></span>${v.label}</button>`).join('')}
+        ${Object.entries(STATUSES).map(([k, v]) => `<button type="button" class="status-opt ${node.status === k ? 'active' : ''}" data-st="${k}"><span class="dot ${v.dot}"></span>${esc(statusLabel(k))}</button>`).join('')}
       </div>
 
-      <label class="field-label" for="fNext"><span>Следующий шаг</span></label>
+      <label class="field-label" for="fNext"><span>${esc(t('nextStepLong'))}</span></label>
       <div class="next-box ${node.status === 'work' ? 'is-work' : node.status === 'done' ? 'is-done' : ''}">
-        <textarea class="next-input" id="fNext" rows="1" placeholder="Одно конкретное действие…">${esc(node.next)}</textarea>
+        <textarea class="next-input" id="fNext" rows="1" placeholder="${esc(t('nextStepPh'))}">${esc(node.next)}</textarea>
       </div>
 
-      <label class="field-label" for="fNotes"><span>Заметки (Markdown)</span><span style="opacity:.7">[[связь]]</span></label>
-      <textarea class="notes-area" id="fNotes" placeholder="Строки заметки становятся звёздами, [[Название]] — связями…">${esc(node.notes)}</textarea>
+      <label class="field-label" for="fNotes"><span>${esc(t('notesMdLabel'))}</span><span style="opacity:.7">${esc(t('linkHint'))}</span></label>
+      <textarea class="notes-area" id="fNotes" placeholder="${esc(t('drawerNotesPh'))}">${esc(node.notes)}</textarea>
 
       <div class="ed-backlinks" id="linksSection" style="margin-top:14px;padding-top:12px;">
         ${renderLinksBlock(outLinks, inLinks, missing, linkable)}
@@ -3255,7 +3617,7 @@ body.drawer-open aside.drawer {
     let armed = false;
     const delBtn = document.getElementById('drDelBtn');
     delBtn.onclick = async () => {
-      if (!armed) { armed = true; delBtn.textContent = 'Точно?'; delBtn.classList.add('btn-danger'); return; }
+      if (!armed) { armed = true; delBtn.textContent = t('delConfirm'); delBtn.classList.add('btn-danger'); return; }
       await deleteActiveNode(node);
     };
   }
@@ -3263,16 +3625,16 @@ body.drawer-open aside.drawer {
   function renderDrawerInbox() {
     drawerBody.innerHTML = `
       <form class="inbox-form" id="inboxForm">
-        <input class="inbox-input" id="inboxInput" placeholder="Мысль, идея, задача — Enter" autocomplete="off">
+        <input class="inbox-input" id="inboxInput" placeholder="${esc(t('inboxInputPh'))}" autocomplete="off">
         <button class="btn" type="submit" style="height:32px;padding:0 11px;">+</button>
       </form>
-      <div class="field-label" style="margin-top:0;"><span>На внешней орбите</span><span>${S.inbox.length}</span></div>
+      <div class="field-label" style="margin-top:0;"><span>${esc(t('onOuterOrbit'))}</span><span>${S.inbox.length}</span></div>
       ${S.inbox.length ? `<ul class="inbox-list" id="inboxList">${S.inbox.map(item => `
         <li class="inbox-item">
           <span class="inbox-text">${esc(item.t)}</span>
-          <button class="icon-btn" data-promote="${esc(item.id)}" title="Сделать заметкой">↗</button>
-          <button class="icon-btn" data-rm="${esc(item.id)}" title="Удалить">×</button>
-        </li>`).join('')}</ul>` : '<p class="empty-note">Пусто. Голова чистая.</p>'}
+          <button class="icon-btn" data-promote="${esc(item.id)}" title="${esc(t('promoteNoteTitle'))}">↗</button>
+          <button class="icon-btn" data-rm="${esc(item.id)}" title="${esc(t('del'))}">×</button>
+        </li>`).join('')}</ul>` : `<p class="empty-note">${esc(t('emptyInbox'))}</p>`}
     `;
     document.getElementById('inboxForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -3294,14 +3656,14 @@ body.drawer-open aside.drawer {
       dirty = true;
       save(created, true);
       selectNode(created.id, true);
-      showToast(`Создана заметка «${created.name}»`);
+      showToast(PREFS.lang === 'ru' ? `Создана заметка «${created.name}»` : `Created note "${created.name}"`);
       return;
     }
     const ins = e.target.closest('[data-insert]');
     if (ins && cur()) {
       const node = cur();
       const sep = node.notes && !node.notes.endsWith('\n') ? '\n' : '';
-      node.notes = (node.notes || '') + `${sep}- Связано с [[${ins.dataset.insert}]]`;
+      node.notes = (node.notes || '') + `${sep}- ${t('linkedWithPrefix')} [[${ins.dataset.insert}]]`;
       dirty = true;
       save(node, true);
       renderDrawerNode(node);
@@ -3339,7 +3701,7 @@ body.drawer-open aside.drawer {
       save(created, true);
       persistInboxToDisk();
       selectNode(created.id, PREFS.mode === 'graph');
-      showToast(`«${created.name}» переведена в заметку`);
+      showToast(PREFS.lang === 'ru' ? `«${created.name}» переведена в заметку` : `Promoted "${created.name}" to note`);
       return true;
     }
     return false;
@@ -3351,7 +3713,7 @@ body.drawer-open aside.drawer {
       id: uid(),
       filePath: null,
       extraFrontmatter: '',
-      name: (name || 'Новая заметка').trim(),
+      name: (name || t('newNoteName')).trim(),
       status,
       ph: Math.random() * Math.PI * 2,
       next: '',
@@ -3370,7 +3732,7 @@ body.drawer-open aside.drawer {
     save();
     if (drawerOpen && drawerTab === 'node') drawerTab = 'list';
     renderAllViews();
-    showToast(diskVault ? 'Файл перемещён в Корзину' : 'Заметка удалена');
+    showToast(diskVault ? t('toastTrash') : t('toastDeleted'));
   }
 
   function selectNode(id, openGraphDrawer = true) {
@@ -3389,7 +3751,7 @@ body.drawer-open aside.drawer {
 
   function addAndEditNode() {
     if (S.demo) exitDemo(true);
-    const node = createNode('Новая заметка', 'idea');
+    const node = createNode(t('newNoteName'), 'idea');
     dirty = true;
     save(node, true);
     PREFS.preview = false;
@@ -3402,14 +3764,14 @@ body.drawer-open aside.drawer {
     if (S.demo) return;
     flushPendingRename();
     realBackup = S;
-    S = createDemoState();
+    S = createDemoState(PREFS.lang);
     demoDirtyHintShown = false;
-    document.getElementById('demoText').textContent = 'Демо-пространство';
+    document.getElementById('demoText').textContent = t('demoSpace');
     closeDrawer(true);
     dirty = true;
     renderAllViews();
     resetCamera(true);
-    showToast('Демо-пространство (твои заметки сохранены)');
+    showToast(t('demoEnteredToast'));
   }
 
   function exitDemo(silent = false) {
@@ -3417,13 +3779,13 @@ body.drawer-open aside.drawer {
     pendingRenameCommit = null;
     S = realBackup ? realBackup : { demo: false, sel: null, nodes: [], inbox: [] };
     demoDirtyHintShown = false;
-    document.getElementById('demoText').textContent = 'Демо-пространство';
+    document.getElementById('demoText').textContent = t('demoSpace');
     if (!diskVault) save();
     closeDrawer(true);
     dirty = true;
     renderAllViews();
     resetCamera(true);
-    if (!silent) showToast(S.nodes.length ? 'Возврат к твоему хранилищу' : 'Чистое пространство готово');
+    if (!silent) showToast(S.nodes.length ? t('demoBackVaultToast') : t('demoCleanSpaceToast'));
   }
 
   function renderAllViews() {
@@ -3485,9 +3847,9 @@ body.drawer-open aside.drawer {
     focusMode = !focusMode;
     document.getElementById('focusBtn').classList.toggle('active', focusMode);
     if (focusMode) {
-      const t = cur() || S.nodes.find(n => n.status === 'work') || S.nodes[0];
-      if (t) { S.sel = t.id; frameSelected(1.85); if (drawerOpen) renderDrawer(); }
-      showToast('Режим фокуса');
+      const tgt = cur() || S.nodes.find(n => n.status === 'work') || S.nodes[0];
+      if (tgt) { S.sel = tgt.id; frameSelected(1.85); if (drawerOpen) renderDrawer(); }
+      showToast(t('toastFocusMode'));
     } else resetCamera(true);
   };
   document.getElementById('motionBtn').onclick = () => { PREFS.paused = !PREFS.paused; applyPrefs(); };
@@ -3505,13 +3867,28 @@ body.drawer-open aside.drawer {
   });
   document.addEventListener('click', e => { if (!custPop.contains(e.target) && e.target !== custBtn) closeCust(); });
 
+  document.getElementById('langSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-lang-val]');
+    if (!b || b.dataset.langVal === PREFS.lang) return;
+    PREFS.lang = b.dataset.langVal;
+    if (S.demo) {
+      const prevSel = S.sel;
+      S = createDemoState(PREFS.lang);
+      if (prevSel && S.nodes.some(n => n.id === prevSel)) S.sel = prevSel;
+      demoDirtyHintShown = false;
+      dirty = true;
+    }
+    applyPrefs();
+    renderAllViews();
+  });
+
   document.getElementById('dimSeg').addEventListener('click', e => {
     const b = e.target.closest('[data-dim-val]');
     if (!b) return;
     PREFS.dim = b.dataset.dimVal;
     applyPrefs();
     resetCamera(true);
-    showToast(PREFS.dim === '3d' ? 'Режим 3D космос' : 'Режим 2D карта');
+    showToast(PREFS.dim === '3d' ? t('toastDim3d') : t('toastDim2d'));
   });
   document.getElementById('themeSeg').addEventListener('click', e => {
     const b = e.target.closest('[data-theme-val]');
@@ -3554,13 +3931,13 @@ body.drawer-open aside.drawer {
   function exportSingleMd(node) {
     const safe = sanitizeMdFileName(node.name);
     downloadFile(`${safe}.md`, serializeMdNote(node), 'text/markdown;charset=utf-8');
-    showToast(`Сохранён ${safe}.md`);
+    showToast(PREFS.lang === 'ru' ? `Сохранён ${safe}.md` : `Saved ${safe}.md`);
   }
 
   document.getElementById('expJson').onclick = () => {
     closeCust();
     downloadFile('mind-os-backup.json', JSON.stringify({ nodes: S.nodes, inbox: S.inbox }, null, 2), 'application/json');
-    showToast('Экспортирован mind-os-backup.json');
+    showToast(t('toastExportJson'));
   };
   document.getElementById('impJson').onclick = () => { closeCust(); document.getElementById('impFile').click(); };
   document.getElementById('impFile').addEventListener('change', e => {
@@ -3579,9 +3956,11 @@ body.drawer-open aside.drawer {
         save();
         renderAllViews();
         resetCamera(true);
-        showToast(`Импортировано: ${pl(S.nodes.length, ['заметка', 'заметки', 'заметок'])}`);
+        showToast(PREFS.lang === 'ru'
+          ? `Импортировано: ${plUnit(S.nodes.length, 'note')}`
+          : `Imported ${plUnit(S.nodes.length, 'note')}`);
       } catch {
-        showToast('Не удалось прочитать JSON');
+        showToast(t('toastJsonErr'));
       }
     };
     reader.readAsText(file);
@@ -3592,28 +3971,28 @@ body.drawer-open aside.drawer {
     closeCust();
     const lines = ['# mind-os\n'];
     for (const n of S.nodes) {
-      lines.push(`## ${n.name} (${STATUSES[n.status].label})`);
-      if (n.next) lines.push(`- **Следующий шаг:** ${n.next}`);
+      lines.push(`## ${n.name} (${statusLabel(n.status)})`);
+      if (n.next) lines.push(`- **${t('summaryNextStep')}:** ${n.next}`);
       if (n.notes) lines.push('', n.notes);
       lines.push('');
     }
-    if (S.inbox.length) lines.push('## Входящие', ...S.inbox.map(i => `- [ ] ${i.t}`), '');
+    if (S.inbox.length) lines.push(`## ${t('summaryInbox')}`, ...S.inbox.map(i => `- [ ] ${i.t}`), '');
     downloadFile('mind-os.md', lines.join('\n'), 'text/markdown;charset=utf-8');
-    showToast('Экспортирован mind-os.md');
+    showToast(t('toastExportMd'));
   };
 
   let clearArmed = false;
   document.getElementById('clearAllBtn').onclick = e => {
     const btn = e.currentTarget;
-    if (diskVault) { closeCust(); showToast('Файлы на диске защищены от массового удаления'); return; }
+    if (diskVault) { closeCust(); showToast(t('toastDiskProtected')); return; }
     if (!clearArmed) {
       clearArmed = true;
-      btn.querySelector('span').textContent = 'Точно очистить всё?';
-      setTimeout(() => { clearArmed = false; btn.querySelector('span').textContent = 'Очистить локальное'; }, 3000);
+      btn.querySelector('span').textContent = t('confirmClearLocal');
+      setTimeout(() => { clearArmed = false; btn.querySelector('span').textContent = t('clearLocal'); }, 3000);
       return;
     }
     clearArmed = false;
-    btn.querySelector('span').textContent = 'Очистить локальное';
+    btn.querySelector('span').textContent = t('clearLocal');
     closeCust();
     S = { demo: false, sel: null, nodes: [], inbox: [] };
     realBackup = S;
@@ -3622,7 +4001,7 @@ body.drawer-open aside.drawer {
     closeDrawer(true);
     renderAllViews();
     resetCamera(true);
-    showToast('Локальное хранилище очищено');
+    showToast(t('toastLocalCleared'));
   };
 
   // Command Palette
@@ -3640,13 +4019,14 @@ body.drawer-open aside.drawer {
       <button class="cmd-item" data-cmd-open="${esc(n.id)}">
         <span class="dot ${STATUSES[n.status].dot}"></span>
         <span>${esc(n.name)}</span>
-        <span class="sub">${STATUSES[n.status].label}</span>
+        <span class="sub">${esc(statusLabel(n.status))}</span>
       </button>
     `).join('');
     if (q && !byName(q)) {
-      html += `<button class="cmd-item" data-cmd-create="${esc(q)}"><span class="mono">+</span><span>Создать заметку «${esc(q)}»</span><span class="sub">новая</span></button>`;
+      const createLabel = PREFS.lang === 'ru' ? `Создать заметку «${esc(q)}»` : `Create note "${esc(q)}"`;
+      html += `<button class="cmd-item" data-cmd-create="${esc(q)}"><span class="mono">+</span><span>${createLabel}</span><span class="sub">${esc(t('cmdCreateNew'))}</span></button>`;
     }
-    cmdResults.innerHTML = html || '<div class="empty-note" style="padding:12px;">Ничего не найдено</div>';
+    cmdResults.innerHTML = html || `<div class="empty-note" style="padding:12px;">${esc(t('cmdNothing'))}</div>`;
   }
 
   cmdInput.addEventListener('input', renderCmd);
@@ -3662,7 +4042,7 @@ body.drawer-open aside.drawer {
       dirty = true;
       save(created, true);
       selectNode(created.id, PREFS.mode === 'graph');
-      showToast(`Создана заметка «${created.name}»`);
+      showToast(PREFS.lang === 'ru' ? `Создана заметка «${created.name}»` : `Created note "${created.name}"`);
     }
   });
   cmdBackdrop.addEventListener('click', e => { if (e.target === cmdBackdrop) closeCmd(); });
@@ -3681,7 +4061,7 @@ body.drawer-open aside.drawer {
       e.preventDefault();
       flushPendingRename();
       if (cur()) save(cur(), true);
-      showToast(diskVault ? 'Сохранено на диск (.md)' : 'Сохранено');
+      showToast(diskVault ? t('toastSavedDisk') : t('toastSaved'));
       return;
     }
 
@@ -3736,7 +4116,7 @@ body.drawer-open aside.drawer {
     deferredInstall = null;
     installBtn.hidden = true;
   };
-  window.addEventListener('appinstalled', () => { installBtn.hidden = true; showToast('mind-os установлен'); });
+  window.addEventListener('appinstalled', () => { installBtn.hidden = true; showToast(t('toastInstalled')); });
 
   // Boot (auto-reopen last desktop .md vault if available!)
   async function boot() {

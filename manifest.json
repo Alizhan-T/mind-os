@@ -1,8 +1,8 @@
 {
   "name": "mind-os",
   "short_name": "mind-os",
-  "description": "Минималистичный 3D/2D граф знаний и проектов в духе Obsidian.",
-  "lang": "ru",
+  "description": "Minimalist 3D/2D orbital Markdown knowledge graph and project app inspired by Obsidian.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('mindDesktop', {
   deleteNote: relPath => ipcRenderer.invoke('vault:delete-note', relPath),
   writeInbox: inbox => ipcRenderer.invoke('vault:write-inbox', inbox),
   revealFile: relPath => ipcRenderer.invoke('vault:reveal', relPath),
+  setLanguage: lang => ipcRenderer.invoke('app:set-lang', lang),
   onMenuAction: cb => {
     const handler = (_ev, action) => cb(action);
     ipcRenderer.on('menu:action', handler);

@@ -11,6 +11,7 @@ const VALID_STATUSES = new Set(['work', 'idea', 'pause', 'done']);
 
 let mainWindow = null;
 let currentVaultDir = null;
+let currentLang = 'en';
 
 // ---------------- Config Persistence ----------------
 function loadConfig() {
@@ -220,9 +221,10 @@ function registerIpc() {
   });
 
   ipcMain.handle('vault:pick', async () => {
+    const ru = currentLang === 'ru';
     const res = await dialog.showOpenDialog(mainWindow, {
-      title: 'Выбери папку хранилища mind-os (.md)',
-      buttonLabel: 'Открыть хранилище',
+      title: ru ? 'Выбери папку хранилища mind-os (.md)' : 'Choose mind-os Markdown vault folder',
+      buttonLabel: ru ? 'Открыть хранилище' : 'Open Vault',
       properties: ['openDirectory', 'createDirectory']
     });
     if (res.canceled || !res.filePaths[0]) return null;
@@ -325,6 +327,13 @@ function registerIpc() {
     await shell.openPath(currentVaultDir);
     return true;
   });
+
+  ipcMain.handle('app:set-lang', async (_ev, lang) => {
+    currentLang = lang === 'ru' ? 'ru' : 'en';
+    saveConfig({ lang: currentLang });
+    buildMenu();
+    return true;
+  });
 }
 
 // ---------------- Native Application Menu ----------------
@@ -336,53 +345,55 @@ function sendMenu(action) {
 
 function buildMenu() {
   const isMac = process.platform === 'darwin';
+  const ru = currentLang === 'ru';
+  const L = (en, r) => (ru ? r : en);
   const template = [
     ...(isMac ? [{
       label: 'mind-os',
       submenu: [
-        { role: 'about', label: 'О mind-os' },
+        { role: 'about', label: L('About mind-os', 'О mind-os') },
         { type: 'separator' },
-        { role: 'hide', label: 'Скрыть mind-os' },
-        { role: 'hideOthers', label: 'Скрыть остальные' },
-        { role: 'unhide', label: 'Показать все' },
+        { role: 'hide', label: L('Hide mind-os', 'Скрыть mind-os') },
+        { role: 'hideOthers', label: L('Hide Others', 'Скрыть остальные') },
+        { role: 'unhide', label: L('Show All', 'Показать все') },
         { type: 'separator' },
-        { role: 'quit', label: 'Выйти из mind-os' }
+        { role: 'quit', label: L('Quit mind-os', 'Выйти из mind-os') }
       ]
     }] : []),
     {
-      label: 'Файл',
+      label: L('File', 'Файл'),
       submenu: [
-        { label: 'Новая заметка', accelerator: 'CmdOrCtrl+N', click: () => sendMenu('new-note') },
-        { label: 'Открыть папку хранилища…', accelerator: 'CmdOrCtrl+O', click: () => sendMenu('open-vault') },
-        { label: 'Обновить из папки', accelerator: 'CmdOrCtrl+Shift+R', click: () => sendMenu('reload-vault') },
+        { label: L('New Note', 'Новая заметка'), accelerator: 'CmdOrCtrl+N', click: () => sendMenu('new-note') },
+        { label: L('Open Vault Folder…', 'Открыть папку хранилища…'), accelerator: 'CmdOrCtrl+O', click: () => sendMenu('open-vault') },
+        { label: L('Reload Vault', 'Обновить из папки'), accelerator: 'CmdOrCtrl+Shift+R', click: () => sendMenu('reload-vault') },
         { type: 'separator' },
-        isMac ? { role: 'close', label: 'Закрыть окно' } : { role: 'quit', label: 'Выход' }
+        isMac ? { role: 'close', label: L('Close Window', 'Закрыть окно') } : { role: 'quit', label: L('Quit', 'Выход') }
       ]
     },
     {
-      label: 'Правка',
+      label: L('Edit', 'Правка'),
       submenu: [
-        { role: 'undo', label: 'Отменить' },
-        { role: 'redo', label: 'Повторить' },
+        { role: 'undo', label: L('Undo', 'Отменить') },
+        { role: 'redo', label: L('Redo', 'Повторить') },
         { type: 'separator' },
-        { role: 'cut', label: 'Вырезать' },
-        { role: 'copy', label: 'Копировать' },
-        { role: 'paste', label: 'Вставить' },
-        { role: 'selectAll', label: 'Выделить всё' }
+        { role: 'cut', label: L('Cut', 'Вырезать') },
+        { role: 'copy', label: L('Copy', 'Копировать') },
+        { role: 'paste', label: L('Paste', 'Вставить') },
+        { role: 'selectAll', label: L('Select All', 'Выделить всё') }
       ]
     },
     {
-      label: 'Вид',
+      label: L('View', 'Вид'),
       submenu: [
-        { label: 'Граф', accelerator: 'CmdOrCtrl+1', click: () => sendMenu('mode-graph') },
-        { label: 'Разделённый экран', accelerator: 'CmdOrCtrl+2', click: () => sendMenu('mode-split') },
-        { label: 'Редактор', accelerator: 'CmdOrCtrl+3', click: () => sendMenu('mode-editor') },
+        { label: L('Graph', 'Граф'), accelerator: 'CmdOrCtrl+1', click: () => sendMenu('mode-graph') },
+        { label: L('Split View', 'Разделённый экран'), accelerator: 'CmdOrCtrl+2', click: () => sendMenu('mode-split') },
+        { label: L('Editor', 'Редактор'), accelerator: 'CmdOrCtrl+3', click: () => sendMenu('mode-editor') },
         { type: 'separator' },
-        { label: 'Режим чтения / правки', accelerator: 'CmdOrCtrl+E', click: () => sendMenu('toggle-preview') },
-        { label: 'Переключить тему', accelerator: 'CmdOrCtrl+Shift+L', click: () => sendMenu('toggle-theme') },
+        { label: L('Toggle Reading / Edit View', 'Режим чтения / правки'), accelerator: 'CmdOrCtrl+E', click: () => sendMenu('toggle-preview') },
+        { label: L('Toggle Theme', 'Переключить тему'), accelerator: 'CmdOrCtrl+Shift+L', click: () => sendMenu('toggle-theme') },
         { type: 'separator' },
-        { role: 'togglefullscreen', label: 'Полноэкранный режим' },
-        { role: 'toggleDevTools', label: 'Инструменты разработчика' }
+        { role: 'togglefullscreen', label: L('Toggle Full Screen', 'Полноэкранный режим') },
+        { role: 'toggleDevTools', label: L('Developer Tools', 'Инструменты разработчика') }
       ]
     }
   ];
@@ -437,6 +448,8 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(() => {
+    const cfg = loadConfig();
+    currentLang = cfg.lang === 'ru' ? 'ru' : 'en';
     registerIpc();
     buildMenu();
     createWindow();
